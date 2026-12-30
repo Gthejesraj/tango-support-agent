@@ -100,7 +100,7 @@ class OfflineLLM:
             return Decision(move="answer", draft=say("declined", lang), check_in=False, reason="They said no to the offer.")
         if u.still_stuck:
             return Decision(move="clarify", draft=say("still_stuck", lang), reason="The last answer didn't help.")
-        if p["issue"] == "other":
+        if "other" in (p["issue"], u.issue):
             # A basic question: read out the help article when its title clearly matches. Articles are in English only.
             asked = set(re.findall(r"[a-z]{4,}", p["history"][-1]["text"].lower()))
             best = next((a for a in ev["help"] if len(asked & set(re.findall(r"[a-z]{4,}", a["title"].lower()))) >= 1), None)

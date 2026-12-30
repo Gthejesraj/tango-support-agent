@@ -12189,7 +12189,7 @@ function rulesModel(kit, spoken) {
 		if (u.finished) return D("answer", "They are done.", "", quiet);
 		if (u.reply_to_offer === "no") return D("answer", "They said no to the offer.", say("declined", lang), quiet);
 		if (u.still_stuck) return D("clarify", "The last answer didn't help.", say("still_stuck", lang));
-		if (p.issue === "other") {
+		if (p.issue === "other" || u.issue === "other") {
 			const four = (s) => new Set(s.toLowerCase().match(/[a-z]{4,}/g) ?? []), asked = four(p.history.at(-1).text);
 			const best = ev.help.find((x) => [...four(x.title)].some((w) => asked.has(w)));
 			return best && (spoken?.() ?? lang) === "en" ? D("answer", `The help article "${best.title}" covers this.`, best.body) : D("clarify", "The topic is not clear yet.", say("clarify_issue", lang));
