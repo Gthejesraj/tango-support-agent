@@ -6,7 +6,7 @@ An AI agent answers first. It reads the account, asks before it changes anything
 
 [Try the demo](https://gthejesraj.github.io/streamco-support-agent/) | [Conversation policy](design/02-conversation-policy.md) | [How it works](docs/HOW_IT_WORKS.md) | [Any language, both ways](design/07-new-market-guide.md)
 
-![A member's phone chat in Spanish beside the support team's view in English](docs/img/app.png)
+![A member's phone chat in Kannada beside the support team's view in English](docs/img/app.png)
 
 The member's phone is on the left. The support team sees the same chat in their own language, why the AI answered that way, and what changed on the account. Yellow always means a person.
 
@@ -20,25 +20,10 @@ The worse failure is a bot that says your refund is on its way when nothing happ
 
 ## How it works
 
-```mermaid
-flowchart LR
-  M([Member]) --> U[Understand]
-  U --> L[Look up account<br/>and help articles]
-  L --> D[Decide the move]
-  D --> G{Rules}
-  G -- "needs a yes, or explain" --> R[Write reply]
-  G -- "said yes, verify, hand off" --> A[Act, then look again]
-  A --> R
-  R --> C{Reply matches<br/>the database?}
-  C -- no --> R
-  C -- yes --> M
-  classDef model fill:#ffc145,stroke:#26143b,color:#26143b
-  classDef code fill:#dff3ea,stroke:#0b6e4f,color:#26143b
-  class U,D,R model
-  class L,G,A,C code
-```
+Fig. 1 shows the path of one message. A language model handles the wording and the judgement (gray). Program code handles permission, money and truth (white).
 
-Yellow is the model. Green is plain code. The model handles language and judgement, and code handles permission, money and truth.
+<p align="center"><img src="docs/img/fig1-architecture.svg" alt="Block diagram. A member's message goes through seven numbered steps: understand, look up, decide, policy gate, act, write reply and check reply. Look up and act use support tools connected to help articles and the account database. A handoff goes to a support person, whose messages are translated for the member." width="900"></p>
+<p align="center"><b>Fig. 1.</b> System architecture. A reply that fails step 7 is rewritten once, then replaced by a safe template.</p>
 
 - **20 situations** across 5 issues: charged twice, cancelled but billed, plan or refund, TV errors (including a live final that won't start), stranger in the account
 - **It starts with what it already knows**: "I see two $13.99 charges on Jan 13. Is that what you're here about?"
@@ -96,7 +81,10 @@ To talk to it freely, copy `.env.example` to `.env` and add any OpenAI-compatibl
 
 Three versions face the same 180 conversations: **A** a scripted menu, **B** a basic LLM with every tool, **C** this agent. Some members are angry or vague, some change topic, and some tools break halfway.
 
-A simulated member plays the customer. A judge reports what the agent claimed. Then code compares each claim with what changed in the database.
+As Fig. 2 shows, a simulated member plays the customer and a judge reports what the agent claimed. Then code compares each claim with what changed in the database.
+
+<p align="center"><img src="docs/img/fig2-evaluation.svg" alt="Block diagram. A scenario drives a simulated member, who chats with the agent. The transcript goes to a judge and the account changes go to a ledger. A scorer compares the two." width="900"></p>
+<p align="center"><b>Fig. 2.</b> Evaluation method. The judge reports only what was said. It never decides if it was true.</p>
 
 ```bash
 streamco eval --limit 6     # small trial
@@ -126,23 +114,22 @@ It works where a model is connected. It's a quick gate for every change. The 180
 pytest
 ```
 
-They cover the refund and security rules, all 180 scenarios in demo mode, the scorer, MCP and the web app. One test swaps in a hostile model that tries to refund without asking and then lies about it. The rules stop both.
+287 tests cover the refund and security rules, all 180 scenarios in demo mode, the scorer, MCP and the web app. One test swaps in a hostile model that tries to refund without asking and then lies about it. The rules stop both.
 
 ## Limits
 
 - Everything is simulated: the company, the accounts and the members.
-- Languages other than English, Hindi and Kannada rely on the model alone. None has been through a native review.
+- Fallback wording exists in English, Hindi and Kannada, and chat labels in ten languages. Everything else relies on the model. None of it has been through a full native review.
 - Translation checks catch changed numbers and codes, not a wrong word.
 - Demo mode only understands the built-in situations.
 - The check for false "done" claims relies on the model's own list plus known phrases, so unusual wording can get past it. The evals measure how often.
-- The Hindi and Kannada wording still needs a full native review.
 - No user tests yet. [The plan is here](design/04-user-testing.md).
 
 ## What's inside
 
 ```
 design/      sample conversations, policy, quality standard, risks, languages, case study
-knowledge/   help articles (some out of date on purpose) and wording in 3 languages
+knowledge/   help articles (some out of date on purpose) wording, people and test chats
 src/streamco the agent, tools, rules, MCP server, web API and evals
 ui/          React app
 docs/        the page with no server, and a walkthrough
