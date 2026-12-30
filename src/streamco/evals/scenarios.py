@@ -91,6 +91,12 @@ GLITCH = {
 }
 
 
+@lru_cache(maxsize=1)
+def markets() -> dict:
+    """Countries, and the member chat's own wording per language."""
+    return yaml.safe_load((ROOT / "knowledge" / "markets.yaml").read_text(encoding="utf-8"))
+
+
 @dataclass(frozen=True)
 class Scenario:
     id: str

@@ -70,3 +70,15 @@ def test_spanish_member_gets_spanish(chat):
 
     turns, ledger = chat("true_duplicate", ["¿Por qué me cobraron dos veces?", "sí"], llm=Spanish())
     assert ledger == ["refund:ch_2"] and turns[-1].text.startswith("Listo") and turns[-1].language == "es" and turns[-1].trace["checks"] == []
+
+
+def test_every_country_starts_in_english_and_one_local_language():
+    from streamco.evals.scenarios import markets, openers
+    from streamco.worlds import WORLDS
+
+    m = markets()
+    for c in m["countries"]:
+        assert set(m["labels"][c["local"]]) == set(m["labels"]["en"]), c["name"]
+        for w in WORLDS.values():
+            first = openers()[w.key] | openers()["more"][w.issue]
+            assert first["en"] and in_language(first[c["local"]], c["local"]), (c["name"], w.key)

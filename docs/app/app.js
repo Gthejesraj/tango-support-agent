@@ -12022,8 +12022,9 @@ async function live(sample, onStep) {
 	return {
 		kind: "live",
 		situations: kit.situations,
+		market: kit,
 		deskLanguages: Object.keys(kit.languages),
-		note: "Live. Claude answers and translates, using your own Claude account. The company and accounts are made up.",
+		note: "Live on Claude, using your account. The company and the member are made up.",
 		async start(situation) {
 			owner = "ai";
 			agent = new Agent(kit, model, kit.situations.find((s) => s.key === situation).rows, onStep);
@@ -12100,8 +12101,12 @@ async function recorded() {
 	return {
 		kind: "recorded",
 		situations: d.info.situations,
+		market: {
+			...d.info,
+			countries: d.info.countries.filter((c) => c.code === "US" || langs.includes(c.local))
+		},
 		deskLanguages: langs,
-		note: "Recorded demo. Pick a reply and you'll see what the real agent answered, in English, Hindi or Kannada. Any other language needs the live version.",
+		note: "Recorded demo in English, Hindi and Kannada. Tap a reply to see what the agent answered.",
 		async start(s) {
 			situation = s;
 			path = [];
@@ -12177,30 +12182,45 @@ async function connect(onStep) {
 function describe(action) {
 	const [kind, what] = action.split(":");
 	return {
-		refund: `refunded ${what}`,
-		plan: `plan set to ${what}`,
-		cancel: "membership cancelled",
-		sign_out: `signed out ${what}`,
-		sign_out_all: "all devices signed out",
-		handoff: `handed to ${what}`
+		refund: "Refunded one charge",
+		plan: `Plan set to ${what}`,
+		cancel: "Membership cancelled",
+		sign_out: "Signed out one device",
+		sign_out_all: "Signed out every device",
+		handoff: `Passed to ${what}`
 	}[kind] ?? action;
 }
 var MOVES = {
-	answer: "Explain",
+	answer: "Explain it",
 	clarify: "Ask one question",
-	confirm: "Offer a change and wait for a yes",
+	confirm: "Offer a fix and wait for a yes",
 	act: "Make the change",
 	verify: "Check who this is",
-	escalate: "Hand to a person"
+	escalate: "Bring in a person"
 };
-var names = new Intl.DisplayNames(["en"], { type: "language" });
-function language(code) {
+var STEPS = {
+	read: "The AI is reading the message",
+	check: "The AI is checking the account",
+	write: "The AI is writing",
+	send: "Sending"
+};
+var day = (d) => (/* @__PURE__ */ new Date(`${d}T00:00`)).toLocaleDateString("en-US", {
+	month: "short",
+	day: "numeric"
+});
+var name = (code, inLang) => {
 	try {
-		return names.of(code) ?? code;
+		return new Intl.DisplayNames([inLang], { type: "language" }).of(code) ?? code;
 	} catch {
 		return code;
 	}
-}
+};
+var language = (code) => name(code, "en");
+/** "हिन्दी (Hindi)", so a person can spot their own language in the list. */
+var ownName = (code) => {
+	const own = name(code, code), en = language(code);
+	return own === en ? en : `${en}, ${own}`;
+};
 // node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
@@ -12233,15 +12253,123 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// src/main.tsx
+// src/CasePanel.tsx
 var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
-var STEPS = {
-	read: "Reading the message",
-	check: "Checking the account",
-	write: "Writing the reply"
+/** What the team needs beside the chat: why the AI said that, the account, and what changed. */
+function CasePanel({ account: a, line, truth, open }) {
+	const t = line?.trace, note = a?.handoffs.at(-1);
+	const looked = [...new Set((t?.tools ?? []).filter((x) => x.ok && LOOKED[x.tool]).map((x) => LOOKED[x.tool]))];
+	const failed = (t?.tools ?? []).filter((x) => !x.ok);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("aside", {
+		className: "case",
+		"aria-label": "Case",
+		children: [
+			truth && /* @__PURE__ */ import_jsx_runtime.jsxs("section", { children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: "What's really going on" }),
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: truth }),
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "quiet",
+					children: "The AI doesn't know this. It has to work it out from the account."
+				})
+			] }),
+			note && open && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "handoff",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("h2", { children: [
+						"For ",
+						note.queue,
+						note.priority === "urgent" && ", urgent"
+					] }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: note.packet.summary }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: note.packet.tried }),
+					note.packet.open_question && /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: /* @__PURE__ */ import_jsx_runtime.jsx("b", { children: note.packet.open_question }) })
+				]
+			}),
+			t?.decision && /* @__PURE__ */ import_jsx_runtime.jsxs("section", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: "Why the AI said that" }), /* @__PURE__ */ import_jsx_runtime.jsxs("ol", {
+				className: "path",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "Looked at" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [looked.join(", ") || "The account", !!t.sources?.length && `, and help on "${t.sources[0].title}"`] })] }),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "Decided" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+						MOVES[t.decision.move] ?? t.decision.move,
+						". ",
+						t.decision.reason
+					] })] }),
+					!!t.rules?.length && /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
+						className: "rule",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "Rule" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.rules.map((r) => RULES[r] ?? r.replace(/^P\d /, "")).join(". ") })]
+					}),
+					failed.map((x, i) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
+						className: "bad",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "Failed" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+							x.tool,
+							": ",
+							String(x.result)
+						] })]
+					}, i)),
+					!!t.checks?.length && /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
+						className: "rule",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "Reworded" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.checks.map((c) => c.replace(/^C\d /, "")).map((c) => c[0].toUpperCase() + c.slice(1)).join(". ") })]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("li", {
+						className: line?.changed?.length ? "done" : "",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "Changed" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: line?.changed?.length ? line.changed.map(describe).join(", ") : "Nothing" })]
+					})
+				]
+			})] }),
+			a && /* @__PURE__ */ import_jsx_runtime.jsxs("section", { children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: "Account" }),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
+					a.plan,
+					" plan, ",
+					a.status,
+					a.renews_on && `, renews ${day(a.renews_on)}`,
+					a.access_until && `, access until ${day(a.access_until)}`,
+					a.next_plan && `, moves to ${a.next_plan} then`
+				] }),
+				/* @__PURE__ */ import_jsx_runtime.jsx("table", { children: /* @__PURE__ */ import_jsx_runtime.jsx("tbody", { children: a.charges.map((c) => /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
+					className: c.status,
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("td", { children: day(c.date) }),
+						/* @__PURE__ */ import_jsx_runtime.jsx("td", { children: c.amount }),
+						/* @__PURE__ */ import_jsx_runtime.jsx("td", { children: c.status })
+					]
+				}, c.id)) }) }),
+				/* @__PURE__ */ import_jsx_runtime.jsx("ul", { children: a.devices.map((x) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [
+					x.name,
+					", ",
+					x.city
+				] }, x.id)) }),
+				a.note && /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: a.note })
+			] }),
+			/* @__PURE__ */ import_jsx_runtime.jsx("footer", { children: /* @__PURE__ */ import_jsx_runtime.jsx("a", {
+				href: "https://github.com/Gthejesraj/streamco-support-agent",
+				children: "Code and design notes"
+			}) })
+		]
+	});
+}
+var LOOKED = {
+	list_charges: "Charges",
+	list_devices: "Devices",
+	check_service_status: "Service status",
+	find_related_accounts: "Other accounts on the card",
+	verify_code: "The code"
 };
+var RULES = {
+	"P1 asked for a person": "They asked for a person, so they get one",
+	"P2 confirmed offer": "They said yes, so only that offer runs",
+	"P3 account data unavailable": "Part of the account won't load, so no guessing",
+	"P4 email was changed, no code sent": "The email was changed, so no code was sent",
+	"P4 identity not proven, nothing changed": "Not proven who this is, so nothing changes",
+	"P4 verify first": "Check who this is before any change",
+	"P5 refund needs a person": "This refund needs a person's OK",
+	"P5 removed an action the system would refuse": "Dropped an offer the system would refuse",
+	"P6 needs a yes first": "Nothing changes without a yes",
+	"P7 question limit": "Two questions is enough"
+};
+// src/main.tsx
 var ISSUES = {
 	double_charge: "Charged twice",
 	cancelled_but_billed: "Cancelled but billed",
@@ -12250,8 +12378,15 @@ var ISSUES = {
 	account_security: "Someone in the account"
 };
 var nextId = 1;
+/** Start from the visitor's own browser setting. Nothing is looked up. */
+function homeCountry(codes) {
+	if (navigator.languages.some((l) => l.startsWith("kn"))) return "IN-KA";
+	const region = navigator.language.split("-")[1]?.toUpperCase() ?? "";
+	return codes.includes(region) ? region : "US";
+}
 function App() {
 	const [backend, setBackend] = import_react.useState();
+	const [country, setCountry] = import_react.useState("US");
 	const [situation, setSituation] = import_react.useState("true_duplicate");
 	const [lines, setLines] = import_react.useState([]);
 	const [account, setAccount] = import_react.useState();
@@ -12261,13 +12396,19 @@ function App() {
 	const [choices, setChoices] = import_react.useState([]);
 	const [memberText, setMemberText] = import_react.useState("");
 	const [deskText, setDeskText] = import_react.useState("");
-	const [step, setStep] = import_react.useState("");
+	const [step, setStep] = import_react.useState();
 	const [sending, setSending] = import_react.useState(false);
 	const [error, setError] = import_react.useState("");
+	const [picked, setPicked] = import_react.useState();
+	const [originals, setOriginals] = import_react.useState(true);
+	const [view, setView] = import_react.useState("member");
 	const run = import_react.useRef(0), asked = import_react.useRef(/* @__PURE__ */ new Set());
 	const memberLog = import_react.useRef(null), deskLog = import_react.useRef(null);
 	import_react.useEffect(() => {
-		connect((s) => setStep(STEPS[s])).then(setBackend).catch((e) => setError(e.message));
+		connect(setStep).then((b) => {
+			setBackend(b);
+			setCountry(homeCountry(b.market.countries.map((c) => c.code)));
+		}).catch((e) => setError(e.message));
 	}, []);
 	const start = import_react.useCallback(async () => {
 		if (!backend) return;
@@ -12277,11 +12418,12 @@ function App() {
 		setOwner("ai");
 		setMemberLang("en");
 		setChoices([]);
-		setStep("");
+		setStep(void 0);
 		setSending(false);
 		setError("");
 		setDeskText("");
 		setMemberText("");
+		setPicked(void 0);
 		try {
 			const a = await backend.start(situation);
 			if (mine === run.current) setAccount(a);
@@ -12291,20 +12433,21 @@ function App() {
 	}, [backend, situation]);
 	import_react.useEffect(() => {
 		start();
-	}, [start]);
+	}, [start, country]);
 	import_react.useEffect(() => {
 		for (const r of [memberLog, deskLog]) r.current?.scrollTo({ top: r.current.scrollHeight });
 	}, [
 		lines.length,
 		step,
-		sending
+		sending,
+		view
 	]);
 	import_react.useEffect(() => {
 		if (!backend) return;
 		const mine = run.current;
 		for (const l of lines) {
-			const written = l.wrote?.lang === desk, key = `${l.id}:${desk}`;
-			if (l.lang === desk || written || l.seen[desk] || asked.current.has(key)) continue;
+			const key = `${l.id}:${desk}`;
+			if (l.lang === desk || l.wrote?.lang === desk || l.seen[desk] || asked.current.has(key)) continue;
 			asked.current.add(key);
 			backend.translate(l.text, desk, l.from === "member" ? "member" : "support").catch(() => ({
 				text: l.text,
@@ -12324,25 +12467,52 @@ function App() {
 		lines,
 		desk
 	]);
+	const recorded = backend?.kind === "recorded";
 	const now = backend?.situations.find((s) => s.key === situation);
+	const place = backend?.market.countries.find((c) => c.code === country);
+	const local = place && (!recorded || backend.deskLanguages.includes(place.local)) ? place.local : "en";
+	const labels = backend?.market.labels ?? {};
+	const spoken = lines.length ? memberLang : local;
+	const t = labels[spoken] ?? labels.en;
+	const lastLine = lines.at(-1);
+	const offered = lastLine?.from === "ai" && lastLine.trace?.decision?.move === "confirm" && owner === "ai";
+	const picks = step ? [] : lines.length === 0 ? [.../* @__PURE__ */ new Set(["en", local])].flatMap((l) => {
+		const text = l === "en" && ![
+			"en",
+			"hi",
+			"kn"
+		].includes(local) ? now?.openers.en_general : now?.openers[l];
+		return text ? [{
+			key: `open:${l}`,
+			text
+		}] : [];
+	}) : recorded ? choices : offered && labels[memberLang] ? [{
+		key: "yes",
+		text: labels[memberLang].yes
+	}, {
+		key: "no",
+		text: labels[memberLang].no
+	}] : [];
 	async function memberSays(text, choice) {
 		const said = text.trim();
 		if (!backend || !said || step) return;
 		const mine = run.current, id = nextId++, before = account?.ledger.length ?? 0;
+		const lang = choice?.startsWith("open:") ? choice.slice(5) : memberLang;
 		setLines((x) => [...x, {
 			id,
 			from: "member",
 			text: said,
-			lang: choice?.startsWith("open:") ? choice.slice(5) : memberLang,
+			lang,
 			seen: { [desk]: {
 				text: "",
 				problems: []
 			} }
 		}]);
+		if (choice?.startsWith("open:")) setMemberLang(lang);
 		setMemberText("");
 		setChoices([]);
 		setError("");
-		setStep(owner === "ai" ? STEPS.read : "Sending");
+		setStep(owner === "ai" ? "read" : "send");
 		try {
 			const r = await backend.member(said, desk, choice);
 			if (mine !== run.current) return;
@@ -12350,6 +12520,7 @@ function App() {
 			setOwner(r.owner);
 			setAccount(r.account);
 			setChoices(r.choices ?? []);
+			setPicked(void 0);
 			setLines((x) => [...x.map((l) => l.id === id ? {
 				...l,
 				lang: r.language,
@@ -12369,7 +12540,7 @@ function App() {
 			setLines((x) => x.filter((l) => l.id !== id));
 			setMemberText(said);
 		} finally {
-			if (mine === run.current) setStep("");
+			if (mine === run.current) setStep(void 0);
 		}
 	}
 	async function personSays(text, choice) {
@@ -12381,8 +12552,7 @@ function App() {
 		setDeskText("");
 		try {
 			const r = await backend.person(said, desk, memberLang, choice);
-			if (mine !== run.current) return;
-			setLines((x) => [...x, {
+			if (mine === run.current) setLines((x) => [...x, {
 				id: nextId++,
 				from: "person",
 				text: r.text,
@@ -12408,132 +12578,170 @@ function App() {
 		await backend?.owner(to);
 		setOwner(to);
 	}
-	const recorded = backend?.kind === "recorded";
-	const openers = now ? Object.entries(now.openers).filter(([l]) => !recorded || backend.deskLanguages.includes(l)).map(([l, text]) => ({
-		key: `open:${l}`,
-		text
-	})) : [];
-	const packet = account?.handoffs.at(-1);
+	const shown = lines.find((l) => l.id === picked) ?? lines.findLast((l) => l.from === "ai");
+	const queue = account?.handoffs.at(-1)?.queue ?? "support";
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "app",
+		"data-view": view,
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("header", { children: [
-				/* @__PURE__ */ import_jsx_runtime.jsx("h1", { children: "StreamCo support" }),
-				/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-					htmlFor: "situation",
-					children: "What's going on with this account"
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("select", {
-					id: "situation",
-					value: situation,
-					onChange: (e) => setSituation(e.target.value),
-					children: Object.entries(ISSUES).map(([k, n]) => /* @__PURE__ */ import_jsx_runtime.jsx("optgroup", {
-						label: n,
-						children: backend?.situations.filter((s) => s.issue === k).map((s) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-							value: s.key,
-							children: s.title
-						}, s.key))
-					}, k))
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					onClick: () => void start(),
-					children: "Start over"
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: backend?.note ?? (error || "Connecting") })
-			] }),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("main", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				className: "member",
-				"aria-label": "Member's chat",
+			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
+				className: "top",
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "title",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: "Member" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: recorded ? "English, Hindi or Kannada" : "Writes in any language" })]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "log",
-						ref: memberLog,
-						"aria-live": "polite",
-						children: [
-							lines.length === 0 && backend && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "first",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: recorded ? "Pick a first message." : "Pick a first message, or write your own in any language." }), openers.map((o) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									lang: o.key.slice(5),
-									dir: "auto",
-									onClick: () => void memberSays(o.text, o.key),
-									children: o.text
-								}, o.key))]
-							}),
-							lines.map((l) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: `line ${l.from}`,
-								children: [l.from === "person" && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "who",
-									children: "Sam"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("h1", { children: "StreamCo support" }),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("label", { children: ["Member is in", /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+						id: "country",
+						value: country,
+						onChange: (e) => setCountry(e.target.value),
+						children: backend?.market.countries.map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+							value: c.code,
+							children: c.name
+						}, c.code))
+					})] }),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("label", { children: ["Situation", /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+						id: "situation",
+						value: situation,
+						onChange: (e) => setSituation(e.target.value),
+						children: Object.entries(ISSUES).map(([k, n]) => /* @__PURE__ */ import_jsx_runtime.jsx("optgroup", {
+							label: n,
+							children: backend?.situations.filter((s) => s.issue === k).map((s) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+								value: s.key,
+								children: s.title
+							}, s.key))
+						}, k))
+					})] }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => void start(),
+						children: "Start over"
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
+				"aria-label": "Views",
+				children: [
+					["member", "Member"],
+					["chat", "Support chat"],
+					["case", "Case"]
+				].map(([k, n]) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					"aria-pressed": view === k,
+					onClick: () => setView(k),
+					children: [n, k === "chat" && owner === "waiting" && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "dot",
+						children: " needs you"
+					})]
+				}, k))
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "stage",
+				"aria-label": "Member's chat",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "phone",
+					lang: spoken,
+					dir: [
+						"ar",
+						"he",
+						"fa",
+						"ur"
+					].includes(spoken) ? "rtl" : "ltr",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "phone-top",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "StreamCo" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person) })]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "log",
+							ref: memberLog,
+							"aria-live": "polite",
+							children: [
+								lines.length === 0 && t && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "hello",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										lang: "en",
+										dir: "ltr",
+										children: labels.en.hello
+									}), local !== "en" && /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: t.hello })]
+								}),
+								lines.map((l) => /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: `bubble ${l.from}`,
 									lang: l.lang,
 									dir: "auto",
 									children: l.text
-								})]
-							}, l.id)),
-							step && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "wait",
-								children: step
-							})
-						]
-					}),
-					recorded ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "picks",
-						children: [!step && choices.map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							lang: memberLang,
-							dir: "auto",
-							onClick: () => void memberSays(c.text, c.key),
-							children: c.text
-						}, c.key)), !step && lines.length > 0 && !choices.length && /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: owner === "waiting" ? "Take over on the support side to answer." : "That's the end of this one. Start over or change the account." })]
-					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-						onSubmit: (e) => {
-							e.preventDefault();
-							memberSays(memberText);
-						},
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							id: "member-message",
-							value: memberText,
-							onChange: (e) => setMemberText(e.target.value),
-							dir: "auto",
-							maxLength: 1e3,
-							"aria-label": "Message as the member",
-							placeholder: "Write in any language",
-							autoComplete: "off"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							disabled: !backend || !!step || !memberText.trim(),
-							children: "Send"
-						})]
-					})
-				]
-			}), /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+								}, l.id)),
+								step && step !== "send" && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "bubble ai typing",
+									"aria-label": "Typing",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("i", {}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("i", {}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("i", {})
+									]
+								})
+							]
+						}),
+						picks.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "picks",
+							children: picks.map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								lang: c.key.startsWith("open:") ? c.key.slice(5) : spoken,
+								dir: "auto",
+								onClick: () => void memberSays(c.text, recorded || c.key.startsWith("open:") ? c.key : void 0),
+								children: c.text
+							}, c.key))
+						}),
+						recorded ? lines.length > 0 && !step && !picks.length && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "end",
+							lang: "en",
+							dir: "ltr",
+							children: owner === "waiting" ? "Take over on the support side to answer." : "End of this chat. Start over to try another."
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+							onSubmit: (e) => {
+								e.preventDefault();
+								memberSays(memberText);
+							},
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								id: "member-message",
+								value: memberText,
+								onChange: (e) => setMemberText(e.target.value),
+								dir: "auto",
+								maxLength: 1e3,
+								"aria-label": "Message as the member",
+								placeholder: t?.write,
+								autoComplete: "off"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								disabled: !backend || !!step || !memberText.trim(),
+								children: t?.send ?? "Send"
+							})]
+						})
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "note",
+					children: backend?.note ?? (error || "Connecting")
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "desk",
 				"aria-label": "Support desk",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "title",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: "Support team" }), /* @__PURE__ */ import_jsx_runtime.jsxs("label", { children: ["Reads in ", /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+						className: "desk-top",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: "Maya" }), /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [place?.name.split(",")[0], lines.length > 0 && `. Writes in ${language(memberLang)}`] })] }), /* @__PURE__ */ import_jsx_runtime.jsxs("label", { children: ["I read ", /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 							id: "desk-language",
 							value: desk,
 							onChange: (e) => setDesk(e.target.value),
 							children: (backend?.deskLanguages ?? ["en"]).map((l) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
 								value: l,
-								children: language(l)
+								children: ownName(l)
 							}, l))
 						})] })]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: `state ${owner}`,
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [owner === "ai" ? "The AI is answering." : owner === "waiting" ? `The AI needs a person from ${packet?.queue ?? "support"}.` : "You have this chat. The AI is quiet.", lines.length > 0 && ` Member writes in ${language(memberLang)}.`] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						className: `owner ${owner}`,
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: step && step !== "send" ? STEPS[step] : owner === "ai" ? "The AI has this chat" : owner === "waiting" ? `Needs a person from ${queue}` : "You have this chat" }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							disabled: !lines.length || !!step,
 							onClick: () => void give(owner === "person" ? "ai" : "person"),
-							children: owner === "person" ? "Give back to the AI" : "Take over"
+							children: owner === "person" ? "Give back to AI" : "Take over"
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -12541,64 +12749,33 @@ function App() {
 						ref: deskLog,
 						children: [
 							lines.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "first",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "The other half of the conversation. Whatever language the member uses, your team reads it in theirs, and the member gets the answer in their own." }), now && /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "What's really going on:" }),
-									" ",
-									now.truth,
-									" The AI has to work that out."
-								] })]
+								className: "empty",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", { children: "Same chat, your language" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "Maya writes in hers, you read it in yours. If you take over, your reply reaches her in her language." })]
 							}),
 							lines.map((l) => /* @__PURE__ */ import_jsx_runtime.jsx(DeskLine, {
 								line: l,
-								desk
+								desk,
+								originals,
+								on: l.id === shown?.id,
+								pick: () => {
+									setPicked(l.id);
+									if (innerWidth < 1080) setView("case");
+								}
 							}, l.id)),
 							sending && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "wait",
-								children: "Translating and checking"
-							}),
-							packet && owner !== "ai" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "packet",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("h3", { children: [
-										"Handoff to ",
-										packet.queue,
-										packet.priority === "urgent" && ", urgent"
-									] }),
-									/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: packet.packet.summary }),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: ["Tried: ", packet.packet.tried] }),
-									packet.packet.open_question && /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("b", { children: ["To do: ", packet.packet.open_question] }) })
-								]
+								className: "quiet",
+								children: "Translating and checking the numbers"
 							})
 						]
 					}),
-					account && /* @__PURE__ */ import_jsx_runtime.jsxs("details", {
-						className: "account",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("summary", { children: [
-							"Account: ",
-							account.plan,
-							", ",
-							account.status,
-							". ",
-							account.ledger.length ? `Changed: ${account.ledger.map(describe).join(", ")}` : "Nothing changed"
-						] }), /* @__PURE__ */ import_jsx_runtime.jsxs("ul", { children: [
-							account.charges.map((c) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [
-								c.id,
-								": ",
-								c.amount,
-								" on ",
-								c.date,
-								", ",
-								c.status
-							] }, c.id)),
-							account.devices.map((x) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [
-								x.name,
-								", ",
-								x.city
-							] }, x.id)),
-							account.renews_on && /* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: ["Renews ", account.renews_on] }),
-							account.note && /* @__PURE__ */ import_jsx_runtime.jsx("li", { children: account.note })
-						] })]
+					lines.some((l) => l.lang !== desk) && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+						className: "check",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							id: "originals",
+							type: "checkbox",
+							checked: originals,
+							onChange: (e) => setOriginals(e.target.checked)
+						}), " Show what was really written"]
 					}),
 					owner === "person" && (recorded ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "picks",
@@ -12628,71 +12805,75 @@ function App() {
 						})]
 					}))
 				]
-			})] }),
-			error && backend && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(CasePanel, {
+				account,
+				line: shown,
+				truth: lines.length ? void 0 : now?.truth,
+				open: owner !== "ai"
+			}),
+			error && backend && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 				className: "error",
 				role: "alert",
-				children: error
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("footer", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "The AI reads the account before it answers, asks before it changes anything, and checks that a change really happened before it says \"done\". If a translation changes an amount, a code or a date, your team gets a warning." }), /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("a", {
-				href: "https://github.com/Gthejesraj/streamco-support-agent",
-				children: "Code and design notes"
-			}), " by Thejes Raj Gangadhar. StreamCo isn't a real company."] })] })
+				children: [
+					error,
+					" ",
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setError(""),
+						children: "Close"
+					})
+				]
+			})
 		]
 	});
 }
-function DeskLine({ line: l, desk }) {
+function DeskLine({ line: l, desk, originals, on, pick }) {
 	const own = l.wrote?.lang === desk, seen = l.seen[desk];
 	const text = own ? l.wrote.text : l.lang === desk ? l.text : seen?.text;
 	const problems = [...l.lang !== desk && !own ? seen?.problems ?? [] : [], ...l.problems ?? []];
-	const t = l.trace;
+	const small = (cls, body, lang) => /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+		className: cls,
+		lang,
+		dir: "auto",
+		children: body
+	});
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: `line ${l.from}`,
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "who",
-				children: {
-					member: "Member",
+		className: `said ${l.from}`,
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: on ? "box on" : "box",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					lang: desk,
+					dir: "auto",
+					children: text || /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "quiet",
+						children: "Translating"
+					})
+				}),
+				originals && l.lang !== desk && l.text !== text && small("original", l.text, l.lang),
+				own && l.readsBack && small("original", `Reads back as: ${l.readsBack}`),
+				problems.map((p) => /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+					className: "warn",
+					children: ["Check this one. ", p.replace(/^T\d (.)/, (_, c) => c.toUpperCase())]
+				}, p))
+			]
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+			className: "by",
+			children: [
+				{
+					member: "Maya",
 					ai: "AI",
 					person: "You"
-				}[l.from]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-				lang: desk,
-				dir: "auto",
-				children: text || /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-					className: "wait",
-					children: "Translating"
+				}[l.from],
+				!!l.changed?.length && /* @__PURE__ */ import_jsx_runtime.jsx("b", { children: l.changed.map(describe).join(", ") }),
+				l.trace?.decision && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: pick,
+					children: "Why this reply"
 				})
-			}),
-			l.lang !== desk && l.text !== text && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-				className: "original",
-				lang: l.lang,
-				dir: "auto",
-				children: l.text
-			}),
-			own && l.readsBack && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-				className: "back",
-				children: ["Reads back as: ", l.readsBack]
-			}),
-			problems.map((p) => /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-				className: "warn",
-				children: ["Check this translation. ", p.replace(/^T\d /, "")]
-			}, p)),
-			!!l.changed?.length && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-				className: "changed",
-				children: ["Changed on the account: ", l.changed.map(describe).join(", ")]
-			}),
-			t?.decision && /* @__PURE__ */ import_jsx_runtime.jsxs("details", { children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("summary", { children: ["Why: ", MOVES[t.decision.move] ?? t.decision.move] }),
-				/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: t.decision.reason }),
-				!!t.rules?.length && /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: ["Rules that stepped in: ", t.rules.join(", ")] }),
-				!!t.checks?.length && /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: ["Wording it had to fix: ", t.checks.join(". ")] }),
-				!!t.sources?.length && /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: ["Help articles: ", t.sources.map((s) => s.title).join(", ")] }),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: ["Tools: ", t.tools?.map((x) => x.ok ? x.tool : `${x.tool} (${String(x.result)})`).join(", ")] })
-			] })
-		]
+			]
+		})]
 	});
 }
-document.title = "StreamCo support";
 import_client.createRoot(document.getElementById("root")).render(/* @__PURE__ */ import_jsx_runtime.jsx(App, {}));

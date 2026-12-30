@@ -17,7 +17,7 @@ from sqlalchemy import Engine, select
 
 from .db import drop_session, handoffs, ledger_actions, load_rows, session_engine
 from .evals.run import AGENTS
-from .evals.scenarios import openers
+from .evals.scenarios import markets, openers
 from .languages import LANGUAGES, resolve
 from .llm import LLMError, from_env
 from .mcp_server import McpTools
@@ -71,7 +71,7 @@ class Lines(BaseModel):
 def info() -> dict:
     offline = isinstance(llm, OfflineLLM)
     return {
-        "model": llm.name, "offline": offline, "versions": ["A", "C"] if offline else ["A", "B", "C"], "languages": {k: v[0] for k, v in LANGUAGES.items()},
+        "model": llm.name, "offline": offline, "versions": ["A", "C"] if offline else ["A", "B", "C"], **markets(), "languages": {k: v[0] for k, v in LANGUAGES.items()},
         "situations": [{"key": w.key, "issue": w.issue, "title": w.title, "truth": w.truth, "openers": openers()[w.key] | openers()["more"][w.issue]} for w in WORLDS.values()],
     }
 

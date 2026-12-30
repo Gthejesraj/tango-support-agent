@@ -1,18 +1,18 @@
 export function describe(action: string): string {
   const [kind, what] = action.split(":");
   const words: Record<string, string> = {
-    refund: `refunded ${what}`, plan: `plan set to ${what}`, cancel: "membership cancelled", sign_out: `signed out ${what}`,
-    sign_out_all: "all devices signed out", handoff: `handed to ${what}`,
+    refund: "Refunded one charge", plan: `Plan set to ${what}`, cancel: "Membership cancelled", sign_out: "Signed out one device",
+    sign_out_all: "Signed out every device", handoff: `Passed to ${what}`,
   };
   return words[kind] ?? action;
 }
-
 export const MOVES: Record<string, string> = {
-  answer: "Explain", clarify: "Ask one question", confirm: "Offer a change and wait for a yes", act: "Make the change",
-  verify: "Check who this is", escalate: "Hand to a person",
+  answer: "Explain it", clarify: "Ask one question", confirm: "Offer a fix and wait for a yes", act: "Make the change", verify: "Check who this is", escalate: "Bring in a person",
 };
+export const STEPS = { read: "The AI is reading the message", check: "The AI is checking the account", write: "The AI is writing", send: "Sending" };
+export const day = (d: string) => new Date(`${d}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-const names = new Intl.DisplayNames(["en"], { type: "language" });
-export function language(code: string): string {
-  try { return names.of(code) ?? code; } catch { return code; }
-}
+const name = (code: string, inLang: string) => { try { return new Intl.DisplayNames([inLang], { type: "language" }).of(code) ?? code; } catch { return code; } };
+export const language = (code: string) => name(code, "en");
+/** "हिन्दी (Hindi)", so a person can spot their own language in the list. */
+export const ownName = (code: string) => { const own = name(code, code), en = language(code); return own === en ? en : `${en}, ${own}`; };

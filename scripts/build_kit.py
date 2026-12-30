@@ -10,7 +10,7 @@ from streamco import languages, policy, tools, translate, worlds
 from streamco.agents import designed
 from streamco.copydeck import MONTHS, deck
 from streamco.db import TODAY, meta
-from streamco.evals.scenarios import openers
+from streamco.evals.scenarios import markets, openers
 from streamco.retrieval import STOP, HelpIndex
 from streamco.schemas import Decision, Reply, Understanding
 
@@ -26,7 +26,7 @@ def full_rows(w):
 
 
 kit = {
-    "today": TODAY, "prices": worlds.PRICES, "streams": worlds.STREAMS,
+    **markets(), "today": TODAY, "prices": worlds.PRICES, "streams": worlds.STREAMS,
     "situations": [{"key": w.key, "issue": w.issue, "title": w.title, "truth": w.truth, "rows": full_rows(w),
                     "openers": openers()[w.key] | openers()["more"][w.issue]} for w in worlds.WORLDS.values()],
     "limits": {"window": tools.REFUND_WINDOW_DAYS, "duplicate": tools.DUPLICATE_WINDOW_DAYS, "cooldown": tools.REFUND_COOLDOWN_DAYS,

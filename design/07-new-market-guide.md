@@ -2,6 +2,18 @@
 
 A member can write in any language. The person behind the chat reads everything in theirs. This is how it works, where it can go wrong, and how to take a language from "it works" to "it's good".
 
+## What the member sees first
+
+One message in English and one in the local language, based on the country. Not a list of languages.
+
+- **Two is enough.** A long list makes people hunt for theirs, and it says "demo", not "for you".
+- **It's a starting point, not a limit.** A Hindi speaker in Germany can just write in Hindi.
+- **The window follows the member.** The greeting, buttons and quick replies switch to the language they write in. Languages without written labels fall back to English for the buttons only.
+- **It always says who is answering:** the AI, or Sam from the support team.
+- **A country isn't a language.** India has two entries here and needs many more. In a real product the account's language setting should win over the country.
+
+Adding a country is one line in `markets.yaml`, plus labels and first messages if the language is new. A test checks that nothing is missing.
+
 ## What happens to one message
 
 1. The model names the language. Code checks the letters: a message in Tamil script isn't Spanish, whatever the model says.
@@ -52,4 +64,5 @@ Don't promise "we support 50 languages" when it means level one.
 ## Open questions
 
 - Romanised Hindi and Kannada get answers in native script. Is that what people want?
+- The local labels and first messages in `markets.yaml` and `openers.yaml` are drafts and need a native speaker.
 - Should the member be told a person's messages are translated? I think yes. It isn't built.

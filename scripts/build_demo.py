@@ -11,7 +11,7 @@ from streamco.agents.designed import DesignedAgent
 from streamco.api import _account
 from streamco.copydeck import LANGS
 from streamco.db import load_rows, make_engine
-from streamco.evals.scenarios import openers
+from streamco.evals.scenarios import markets, openers
 from streamco.offline import OfflineLLM
 from streamco.tools import SupportTools
 from streamco.worlds import WORLDS
@@ -62,7 +62,7 @@ for world in WORLDS.values():
         chats[f"{world.key}.{lang}"] = {"start": keep(start), "nodes": nodes}
 
 info = {
-    "model": "offline demo rules", "offline": True, "versions": ["C"], "languages": LANGS,
+    **markets(), "model": "offline demo rules", "offline": True, "versions": ["C"], "languages": LANGS,
     "situations": [{"key": w.key, "issue": w.issue, "title": w.title, "truth": w.truth, "openers": openers()[w.key]} for w in WORLDS.values()],
 }
 out = Path(__file__).parents[1] / "ui" / "demo" / "demo-data.json"

@@ -109,30 +109,45 @@ lines:
 # First messages in more languages, for the live chat. One per issue.
 more:
   double_charge:
+    en_general: "Why was I charged twice this month?"  # says the same as the lines below
+    de: "Warum wurde mir diesen Monat zweimal Geld abgebucht?"
+    ko: "이번 달에 왜 두 번 결제됐나요?"
     es: "¿Por qué me cobraron dos veces este mes?"
     fr: "Pourquoi ai-je été débité deux fois ce mois-ci ?"
     pt: "Por que fui cobrado duas vezes este mês?"
     ar: "لماذا تم خصم المبلغ مرتين هذا الشهر؟"
     ja: "今月、二重に請求されているのはなぜですか？"
   cancelled_but_billed:
+    en_general: "I cancelled, but I'm still being charged."  # says the same as the lines below
+    de: "Ich habe gekündigt, aber es wird weiter abgebucht."
+    ko: "해지했는데 계속 결제되고 있어요."
     es: "Cancelé, pero me siguen cobrando."
     fr: "J'ai résilié, mais on continue à me débiter."
     pt: "Eu cancelei, mas ainda estão me cobrando."
     ar: "ألغيت الاشتراك وما زلتم تخصمون مني."
     ja: "解約したのに、まだ請求されています。"
   plan_change:
+    en_general: "I'd like to change my plan or get my money back."  # says the same as the lines below
+    de: "Ich möchte mein Abo wechseln oder mein Geld zurück."
+    ko: "요금제를 바꾸거나 환불받고 싶어요."
     es: "Quiero cambiar de plan o que me devuelvan el dinero."
     fr: "Je voudrais changer de forfait ou être remboursé."
     pt: "Quero mudar de plano ou receber reembolso."
     ar: "أريد تغيير الباقة أو استرداد المبلغ."
     ja: "プランを変更するか、返金してほしいです。"
   playback:
+    en_general: "StreamCo isn't working on my TV."  # says the same as the lines below
+    de: "StreamCo läuft auf meinem Fernseher nicht."
+    ko: "TV에서 StreamCo가 재생되지 않아요."
     es: "StreamCo no funciona en mi televisor."
     fr: "StreamCo ne marche pas sur ma télé."
     pt: "O StreamCo não funciona na minha TV."
     ar: "ستريم كو لا يعمل على تلفازي."
     ja: "テレビでStreamCoが再生できません。"
   account_security:
+    en_general: "I think someone is using my account."  # says the same as the lines below
+    de: "Ich glaube, jemand benutzt mein Konto."
+    ko: "누가 제 계정을 쓰고 있는 것 같아요."
     es: "Creo que alguien está usando mi cuenta."
     fr: "Je crois que quelqu'un utilise mon compte."
     pt: "Acho que alguém está usando a minha conta."

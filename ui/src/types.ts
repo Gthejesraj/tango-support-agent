@@ -9,6 +9,9 @@ export type Account = {
   handoffs: { queue: string; priority: string; packet: { summary: string; tried: string; open_question: string } }[];
 };
 export type Situation = { key: string; issue: string; title: string; truth: string; openers: Record<string, string> };
+export type Country = { code: string; name: string; local: string };
+export type Labels = Record<"hello" | "write" | "send" | "ai" | "person" | "waiting" | "yes" | "no", string>;
+export type Market = { countries: Country[]; labels: Record<string, Labels> };
 export type Owner = "ai" | "waiting" | "person";
 export type Seen = { text: string; problems: string[] };
 export type Choice = { key: string; text: string };
@@ -26,6 +29,7 @@ export interface Backend {
   kind: "server" | "live" | "recorded";
   note: string;
   situations: Situation[];
+  market: Market;
   /** Languages the support person can read in. */
   deskLanguages: string[];
   start(situation: string): Promise<Account>;
@@ -36,3 +40,9 @@ export interface Backend {
   personChoices?(desk: string): Choice[];
 }
 export type OnStep = (step: "read" | "check" | "write") => void;
+
+/** One message. `text` is what the member reads. `seen` is the same message in other languages. */
+export type Line = {
+  id: number; from: "member" | "ai" | "person"; text: string; lang: string; seen: Record<string, Seen>;
+  wrote?: { text: string; lang: string }; readsBack?: string | null; problems?: string[]; trace?: Trace; changed?: string[];
+};

@@ -6,9 +6,11 @@ An AI agent answers first. It reads the account, asks before it changes anything
 
 [Try the demo](https://gthejesraj.github.io/streamco-support-agent/) | [Conversation policy](design/02-conversation-policy.md) | [How it works](docs/HOW_IT_WORKS.md) | [Any language, both ways](design/07-new-market-guide.md)
 
-![Member's chat in Kannada on the left, the support team's view in English on the right](docs/img/app.png)
+![A member's phone chat in Spanish beside the support team's view in English](docs/img/app.png)
 
-White is the member's side. Yellow is the support team's side: the same chat in their language, why the AI answered that way, and what changed on the account.
+The member's phone is on the left. The support team sees the same chat in their own language, why the AI answered that way, and what changed on the account. Yellow always means a person.
+
+Pick a country, and the member starts with one message in English and one in the local language. They can still write in anything.
 
 ## The problem
 
@@ -54,6 +56,7 @@ Yellow is the model. Green is plain code. The model handles language and judgeme
 | When should it explain, ask, act or hand off? What does it remember? | [Conversation policy](design/02-conversation-policy.md) |
 | What does "good" mean, and what blocks a release? | [Quality standard](design/05-quality-standard.md) |
 | Where could it hurt someone? | [Risks](design/06-risks.md) |
+| What does a member see first in each country? | [`markets.yaml`](knowledge/markets.yaml) |
 | How does it work in any language, for both sides? | [Any language, both ways](design/07-new-market-guide.md) |
 | Do real people understand it? | [User testing plan](design/04-user-testing.md), not run yet |
 | What did the evidence change? | [Case study](design/03-case-study.md), waiting for the first real run |
