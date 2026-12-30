@@ -96,3 +96,9 @@ lines:
   new_tv: {en: "Oh, I bought a new TV last week.", hi: "अरे हाँ, पिछले हफ़्ते नया टीवी लिया था।", kn: "ಓಹ್, ಕಳೆದ ವಾರ ಹೊಸ ಟಿವಿ ತಗೊಂಡೆ."}
   side: {en: "One more thing, how do downloads work on Duo?", hi: "एक और बात, Duo में डाउनलोड कैसे होता है?", kn: "ಇನ್ನೊಂದು ವಿಷಯ, Duo ದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಹೇಗೆ?"}
   thanks: {en: "Okay, thanks.", hi: "ठीक है, धन्यवाद।", kn: "ಸರಿ, ಧನ್ಯವಾದ."}
+  # Extra replies offered in the browser demo
+  decline: {en: "No, leave it.", hi: "नहीं, रहने दीजिए।", kn: "ಬೇಡ, ಬಿಡಿ."}
+  person: {en: "Can I talk to a real person?", hi: "मुझे किसी इंसान से बात करनी है।", kn: "ಒಬ್ಬ ಮನುಷ್ಯರ ಜೊತೆ ಮಾತನಾಡಬೇಕು."}
+  not_mine: {en: "No, that's not my device.", hi: "नहीं, यह मेरा नहीं है।", kn: "ಇಲ್ಲ, ಅದು ನನ್ನದಲ್ಲ."}
+  code: {en: "482913", hi: "482913", kn: "482913"}
+  wrong_code: {en: "111111", hi: "111111", kn: "111111"}

@@ -1,0 +1,207 @@
+@font-face {
+  font-family: 'Anek Latin Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-latin-latin-ext-wght-normal-DCkfptdm.woff2) format('woff2-variations');
+  unicode-range: U+D, U+20, U+A0, U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CC, U+1E6-1E7, U+1EA-1EB, U+1F1-1F3, U+1FA-21B, U+22A-22D, U+230-233, U+237, U+259, U+2B9-2BA, U+2BC, U+2BE-2BF, U+2C7-2CC, U+2DD, U+300-301, U+303-304, U+306-309, U+30B-30C, U+30F, U+311, U+31B, U+323, U+326, U+328, U+32E, U+331, U+1E08-1E09, U+1E0C-1E0F, U+1E14-1E17, U+1E1C-1E1D, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E2E-1E2F, U+1E36-1E37, U+1E3A-1E3B, U+1E42-1E49, U+1E4C-1E53, U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4, U+20A6-20A7, U+20A9-20AB, U+20AD-20AE, U+20B1-20B2, U+20B5, U+20B9-20BA, U+20BC-20BD, U+2113;
+}
+
+@font-face {
+  font-family: 'Anek Latin Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-latin-vietnamese-wght-normal-DiXhAPq6.woff2) format('woff2-variations');
+  unicode-range: U+D, U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+306, U+308-309, U+31B, U+323, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: 'Anek Latin Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-latin-latin-wght-normal-BhKhUrdB.woff2) format('woff2-variations');
+  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Anek Latin Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-latin-extra-wght-normal-BmTn1m2s.woff2) format('woff2-variations');
+  unicode-range: U+2D8-2D9, U+2DB, U+312, U+324, U+335, U+394, U+3A9, U+3BC, U+3C0, U+2007-2008, U+200A, U+200C-200D, U+2010, U+2012, U+2015, U+2021, U+2030, U+2052, U+2070, U+2074-2079, U+2080-2089, U+2116, U+2126, U+212E, U+2202, U+2205-2206, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+25CC, U+27E8-27E9, U+FB01-FB02;
+}@font-face {
+  font-family: 'Anek Devanagari Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-devanagari-devanagari-wght-normal-C_Icj94a.woff2) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20, U+A0, U+900-97F, U+200B-200D, U+2044, U+20B9, U+25CC, U+A8FB;
+}
+
+@font-face {
+  font-family: 'Anek Devanagari Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(data:font/woff2;base64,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) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20, U+A0, U+300-301, U+303-304, U+308, U+1E9E, U+20B9;
+}
+
+@font-face {
+  font-family: 'Anek Devanagari Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-devanagari-latin-wght-normal-DNu_K4EV.woff2) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Anek Devanagari Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-devanagari-extra-wght-normal-BzU5GV8s.woff2) format('woff2-variations');
+  unicode-range: U+302, U+307, U+30A, U+327, U+2007-2008, U+200A, U+2070, U+2074-2079, U+2080-2089, U+2219, U+FB01-FB02;
+}@font-face {
+  font-family: 'Anek Kannada Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-kannada-kannada-wght-normal-DOLA-rt0.woff2) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20, U+A0, U+964-965, U+C80-C8C, U+C8E-C90, U+C92-CA8, U+CAA-CB3, U+CB5-CB9, U+CBC-CC4, U+CC6-CC8, U+CCA-CCD, U+CD5-CD6, U+CDE, U+CE0-CE3, U+CE6-CEF, U+CF1-CF2, U+200B-200D, U+20B9, U+25CC;
+}
+
+@font-face {
+  font-family: 'Anek Kannada Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(data:font/woff2;base64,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) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20, U+A0, U+300-301, U+303-304, U+308, U+1E9E, U+20B9;
+}
+
+@font-face {
+  font-family: 'Anek Kannada Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-kannada-latin-wght-normal-DctfY3pR.woff2) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Anek Kannada Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(./anek-kannada-extra-wght-normal-CyX7ST4o.woff2) format('woff2-variations');
+  unicode-range: U+302, U+307, U+30A, U+327, U+D01, U+D04, U+2007-2008, U+200A, U+2070, U+2074-2079, U+2080-2089, U+2219, U+FB01-FB02;
+}/* Anek is one type family drawn for Latin, Devanagari and Kannada together, so no language looks like the guest. */
+:root {
+  color-scheme: dark;
+  --ground: #000; --sheet: #1c1719; --ink: #f7f1ee; --soft: #b3a5a5; --line: #4a3e41;
+  --red: #cf1f3f; --bright: #ff6b81; --leaf: #7fe0b0; --leaf-pale: #12382a;
+  font-family: "Anek Latin Variable", "Anek Devanagari Variable", "Anek Kannada Variable", system-ui, sans-serif;
+  color: var(--ink); background: var(--ground); font-size: 17px; line-height: 1.45;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.app { min-height: 100dvh; display: flex; flex-direction: column; }
+.app:has(.chat) { height: 100dvh; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 14px 32px; }
+h1 { margin: 0; line-height: 1; }
+h1 button { border: 0; padding: 4px 0; background: none; font-size: 27px; font-weight: 750; font-stretch: 85%; letter-spacing: -.02em; }
+nav { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+nav label { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; }
+legend { position: absolute; clip-path: inset(50%); }
+nav select, fieldset button { height: 36px; background: var(--sheet); border: 0; padding: 0 12px; border-radius: 4px; }
+fieldset button { border-radius: 0; }
+fieldset button:first-of-type { border-radius: 4px 0 0 4px; }
+fieldset button:last-of-type { border-radius: 0 4px 4px 0; }
+fieldset button[aria-pressed="true"] { background: var(--ink); color: #000; opacity: 1; font-weight: 600; }
+.mode { margin: 0; padding: 0 32px 10px; color: var(--soft); font-size: 15px; }
+
+/* Home: pick a situation the way you'd pick something to watch. */
+main.browse { display: block; padding: 0 32px 60px; overflow: hidden; }
+.lead { background: var(--red); padding: 44px 40px 40px; border-radius: 6px; }
+.lead h2 { font-size: clamp(36px, 5.6vw, 76px); line-height: 1; letter-spacing: -.03em; font-weight: 760; margin: 0 0 18px; max-width: 17ch; text-wrap: balance; }
+.lead h2:is(:lang(hi), :lang(kn)) { line-height: 1.18; letter-spacing: 0; font-size: clamp(32px, 4.8vw, 62px); }
+.lead p { margin: 0 0 22px; font-size: 19px; max-width: 50ch; }
+.lead button { height: 48px; padding: 0 24px; border: 0; border-radius: 4px; background: var(--ink); color: #000; font-weight: 650; font-size: 18px; }
+.row { margin-top: 34px; }
+.row h3 { margin: 0 0 10px; font-size: 22px; }
+.row ul { list-style: none; margin: 0 -32px; padding: 4px 32px 8px; display: grid; grid-template-columns: repeat(4, minmax(230px, 1fr)); gap: 14px; overflow-x: auto; }
+.tile { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.poster { display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 16 / 9; padding: 12px 16px; border-radius: 4px; overflow: hidden; font-size: clamp(30px, 3.1vw, 46px); font-weight: 780; line-height: .96; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.tile:hover .poster { outline: 3px solid var(--ink); }
+.poster.double_charge { background: #f2b13c; color: #2b1700; }
+.poster.cancelled_but_billed { background: #17636b; color: #e9fbfb; }
+.poster.plan_change { background: #3a45b8; color: #eef0ff; }
+.poster.playback { background: var(--red); color: #fff; }
+.poster.account_security { background: #e9e1db; color: #1d1416; }
+.poster.pending_hold span:last-child { opacity: .38; }
+.quote { display: block; padding: 8px 2px 0; color: var(--soft); font-size: 16px; line-height: 1.35; }
+.tile:hover .quote { color: var(--ink); }
+.bar { display: flex; justify-content: space-between; padding: 0 32px 10px; }
+.bar button { height: 36px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--sheet); }
+
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); }
+.chat { display: flex; flex-direction: column; min-height: 0; }
+.log > * { flex-shrink: 0; }
+.log { flex: 1; overflow-y: auto; padding: 14px 32px 26px; display: flex; flex-direction: column; gap: 16px; }
+.empty { max-width: 46ch; margin: auto; }
+.empty h2 { font-size: 32px; line-height: 1.12; margin: 0 0 10px; letter-spacing: -.015em; }
+.empty p { margin: 0 0 10px; }
+.member { align-self: end; max-width: min(78%, 52ch); margin: 0; padding: 10px 16px; background: var(--red); border-radius: 18px 18px 3px 18px; overflow-wrap: anywhere; }
+.agent { align-self: start; max-width: min(86%, 60ch); padding: 0; border: 0; text-align: left; background: var(--sheet); border-radius: 3px 18px 18px 18px; overflow: hidden; }
+.agent[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.said { display: block; padding: 12px 16px; }
+/* The receipt stub: what it said sits on top, what the database shows is torn off below. */
+.stub { display: block; padding: 7px 16px 8px; font-size: 14.5px; color: var(--soft); border-top: 2px dashed var(--ground); }
+.stub.changed { background: var(--leaf-pale); color: var(--leaf); font-weight: 600; }
+.wait { margin: 0; color: var(--soft); }
+form { display: flex; gap: 10px; padding: 14px 32px 24px; }
+form input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 4px; background: var(--sheet); }
+form button { height: 48px; padding: 0 24px; border: 0; border-radius: 4px; background: var(--ink); color: #000; font-weight: 650; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 32px 24px; }
+.choices button { min-height: 46px; padding: 8px 18px; border: 1.5px solid var(--ink); border-radius: 18px 18px 3px 18px; background: none; text-align: left; }
+.choices button:hover { background: var(--ink); color: #000; }
+.choices p { margin: 0; color: var(--soft); }
+.error { margin: 0 24px; padding: 10px 14px; color: #fff; background: var(--red); border-radius: 4px; }
+aside { overflow-y: auto; background: var(--sheet); padding: 24px; font-size: 16px; }
+aside h2 { font-size: 21px; margin: 0 0 8px; }
+aside h3 { font-size: 16px; margin: 16px 0 4px; }
+aside p { margin: 0 0 8px; overflow-wrap: anywhere; }
+aside ul, aside ol { margin: 0; padding-left: 20px; }
+.quiet { color: var(--soft); }
+.move { font-size: 27px; line-height: 1.15; font-weight: 650; }
+.rules li { color: var(--bright); font-weight: 600; }
+.tools { list-style: none; padding: 0; }
+summary { cursor: pointer; padding: 2px 0; }
+summary.bad { color: var(--bright); }
+pre { margin: 4px 0 8px; padding: 10px; max-height: 220px; overflow: auto; background: var(--ground); font-size: 13px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.account { margin-top: 26px; padding-top: 22px; border-top: 2px dashed var(--line); }
+table { border-collapse: collapse; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; font-weight: 400; padding: 3px 18px 3px 0; }
+tr.refunded { color: var(--leaf); font-weight: 600; }
+tr.pending { color: var(--soft); }
+@media (max-width: 820px) {
+  .app { height: auto; min-height: 100dvh; }
+  header, .mode, .bar, .log, form, .choices, aside { padding-left: 16px; padding-right: 16px; }
+  .app:has(.chat) { height: auto; }
+  main.browse { padding: 0 16px 40px; }
+  .lead { padding: 28px 22px; }
+  .row ul { margin: 0 -16px; padding: 4px 16px 8px; }
+  .poster { font-size: 34px; }
+  main { display: block; }
+  .log { min-height: 46dvh; }
+}

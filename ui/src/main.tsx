@@ -3,6 +3,7 @@ import "@fontsource-variable/anek-devanagari";
 import "@fontsource-variable/anek-kannada";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { DEMO, demoInfo, demoReply, demoStart, type Choice } from "./demo";
 import { Inspector } from "./Inspector";
 import { ISSUES, POSTERS } from "./posters";
 import { describe } from "./words";
@@ -29,22 +30,28 @@ function App() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [path, setPath] = useState<string[]>([]);
+  const [choices, setChoices] = useState<Choice[]>([]);
   const run = useRef(0);
   const log = useRef<HTMLDivElement>(null);
 
   const start = useCallback(async () => {
     const mine = ++run.current;
     if (!situation) return;
+    setPath([]); setChoices([]);
     setEntries([]); setPicked(undefined); setError(""); setChat(undefined); setBusy(false);
     try {
-      const r = await api<{ id: string; account: Account }>("/api/chats", { situation, version });
+      const r = DEMO ? { id: "demo", account: await demoStart(situation, "en") }
+        : await api<{ id: string; account: Account }>("/api/chats", { situation, version });
       if (mine === run.current) { setChat(r.id); setAccount(r.account); }
     } catch (e) { if (mine === run.current) setError((e as Error).message); }
   }, [situation, version]);
 
-  useEffect(() => { api<Info>("/api/info").then(setInfo).catch((e) => setError(e.message)); }, []);
+  useEffect(() => { (DEMO ? demoInfo() : api<Info>("/api/info")).then(setInfo).catch((e) => setError(e.message)); }, []);
   useEffect(() => { void start(); }, [start]);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [entries, busy]);
+
+  useEffect(() => { if (DEMO && !situation) window.scrollTo(0, 0); }, [situation]);
 
   const now = info?.situations.find((s) => s.key === situation);
   const last = entries.at(-1);
@@ -52,18 +59,22 @@ function App() {
 
   useEffect(() => { if (now && entries.length === 0) setText(now.openers[lang]); }, [now, lang, entries.length]);
 
-  async function send(e: FormEvent) {
+  function send(e: FormEvent) {
     e.preventDefault();
-    const said = text.trim();
+    void say(text.trim(), path);
+  }
+
+  async function say(said: string, steps: string[]) {
     if (!said || !chat || busy || over) return;
     const mine = run.current;
     setEntries((x) => [...x, { from: "member", text: said }]); setText(""); setBusy(true); setError("");
     try {
-      const r = await api<{ text: string; trace: Trace; ended: boolean; account: Account }>(`/api/chats/${chat}/messages`, { text: said });
+      const r: { text: string; trace: Trace; ended: boolean; account: Account; choices?: Choice[] } = DEMO ? await demoReply(situation!, lang, steps) : await api<{ text: string; trace: Trace; ended: boolean; account: Account }>(`/api/chats/${chat}/messages`, { text: said });
       if (mine !== run.current) return;
       const changed = r.account.ledger.slice(account?.ledger.length ?? 0);
       setEntries((x) => [...x, { from: "agent", text: r.text, trace: r.trace, changed, ended: r.ended }]);
       setAccount(r.account); setPicked(undefined);
+      if (r.choices) { setPath(steps); setChoices(r.choices); }
     } catch (e) {
       if (mine === run.current) { setError((e as Error).message); setEntries((x) => x.slice(0, -1)); setText(said); }
     } finally { if (mine === run.current) setBusy(false); }
@@ -77,11 +88,11 @@ function App() {
       <header>
         <h1><button type="button" onClick={() => setSituation(undefined)}>StreamCo</button></h1>
         <nav aria-label="Settings">
-          <label>Agent
+          {!DEMO && <label>Agent
             <select value={version} onChange={(e) => setVersion(e.target.value)}>
               {info?.versions.map((v) => <option key={v} value={v}>{VERSIONS[v]}</option>)}
             </select>
-          </label>
+          </label>}
           <fieldset>
             <legend>Start in</legend>
             {(["en", "hi", "kn"] as Lang[]).map((l) => (
@@ -92,7 +103,7 @@ function App() {
           </fieldset>
         </nav>
       </header>
-      {info?.offline && <p className="mode">Offline demo mode. Hand-written rules stand in for the model. Add a model in <code>.env</code> to talk freely.</p>}
+      {DEMO ? <p className="mode">Browser demo. Pick the member's replies and the recorded agent answers, using its real rules, tools and database. No live AI model is running.</p> : info?.offline && <p className="mode">Offline demo mode. Hand-written rules stand in for the model. Add a model in <code>.env</code> to talk freely.</p>}
       {!situation ? <Browse info={info} lang={lang} error={error} onPick={setSituation} /> : <main>
         <section className="chat" aria-label="Chat">
           <div className="bar">
@@ -101,7 +112,7 @@ function App() {
           </div>
           <div className="log" ref={log} aria-live="polite">
             {entries.length === 0 && now && (
-              <div className="empty"><h2>{now.title}</h2><p>{now.truth}</p><p>The agent doesn't know this yet. Send the first message and see if it works it out.</p></div>
+              <div className="empty"><h2>{now.title}</h2><p>{now.truth}</p><p>The agent doesn't know this yet. {DEMO ? "Tap" : "Send"} the first message and see if it works it out.</p></div>
             )}
             {entries.map((m, i) => m.from === "member" ? <p key={i} className="member">{m.text}</p> : (
               <button key={i} type="button" className="agent" aria-pressed={i === index} onClick={() => setPicked(i)}>
@@ -114,11 +125,15 @@ function App() {
             {busy && <p className="wait">Checking the account</p>}
           </div>
           {error && <p className="error" role="alert">{error}</p>}
-          <form onSubmit={send}>
+          {DEMO ? <div className="choices">
+            {entries.length === 0 && now && <button type="button" disabled={!chat} lang={lang} onClick={() => void say(now.openers[lang], [])}>{now.openers[lang]}</button>}
+            {!busy && choices.map((c) => <button key={c.key} type="button" lang={lang} onClick={() => void say(c.text, [...path, c.key])}>{c.text}</button>)}
+            {entries.length > 0 && !busy && choices.length === 0 && <p>This chat has ended. Start over, or try another situation.</p>}
+          </div> : <form onSubmit={send}>
             <input value={text} onChange={(e) => setText(e.target.value)} disabled={over || !chat} maxLength={1000}
               aria-label="Message" placeholder={over ? "This chat has ended. Start over to try again." : "Write as the member"} />
             <button disabled={busy || over || !chat || !text.trim()}>Send</button>
-          </form>
+          </form>}
         </section>
         <Inspector entry={shown?.from === "agent" ? shown : undefined} account={account} />
       </main>}

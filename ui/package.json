@@ -2,7 +2,7 @@
   "name": "streamco-ui",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc --noEmit && vite build" },
+  "scripts": { "dev": "vite", "build": "tsc --noEmit && vite build", "build:demo": "tsc --noEmit && vite build --mode demo" },
   "dependencies": {
     "@fontsource-variable/anek-devanagari": "^6.0.0",
     "@fontsource-variable/anek-kannada": "^6.0.0",

@@ -4,7 +4,7 @@
 
 It works in English, Hindi and Kannada for a made-up streaming service, and comes with the conversation design and the evals behind it.
 
-[Project page](https://gthejesraj.github.io/streamco-support-agent/) | [Conversation policy](design/02-conversation-policy.md) | [How it works](docs/HOW_IT_WORKS.md) | [Sample conversations](design/01-sample-conversations.md)
+[Try the demo](https://gthejesraj.github.io/streamco-support-agent/demo/) | [Project page](https://gthejesraj.github.io/streamco-support-agent/) | [Conversation policy](design/02-conversation-policy.md) | [How it works](docs/HOW_IT_WORKS.md) | [Sample conversations](design/01-sample-conversations.md)
 
 ![Home screen: pick a situation the way you'd pick something to watch](docs/img/home.png)
 
@@ -75,6 +75,8 @@ pip install -e '.[dev]'
 (cd ui && npm ci && npm run build)
 streamco serve
 ```
+
+The browser demo in `docs/demo` needs no server. It replays the real agent's answers for a set of member replies. Rebuild it with `python scripts/build_demo.py`, then `npm run build:demo` in `ui/`.
 
 To talk to it freely, copy `.env.example` to `.env` and add any OpenAI-compatible model (OpenAI, Ollama, vLLM and others).
 
