@@ -41,12 +41,14 @@ This is the moment most bots say "all set".
 
 Show enough of the email to jog their memory, never the whole thing.
 
-**5. The last step was missed**
+**5. Someone restarted it**
 
-> **Member:** I cancelled last week but I still got billed.
-> **Agent:** The cancellation was started but the last step was never confirmed, so it renewed on Jan 12 for $13.99. I can finish the cancellation and refund the $13.99. Should I go ahead?
+> *Cancelled Jan 5, restarted Jan 12 from the living room TV.*
+> **Agent:** I see a $13.99 charge on Jan 12, after you cancelled. Is that what you're here about?
+> **Member:** Yes, that's it
+> **Agent:** Your cancellation worked, but the membership was restarted on Jan 12 from the living room TV. That's why you were charged $13.99. I can cancel it again and refund $13.99. Should I go ahead?
 
-One offer for both things. No "you failed to confirm".
+The agent speaks first, because the account already tells the story. No hint of whose fault it was.
 
 **6. We got it wrong**
 

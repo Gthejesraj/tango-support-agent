@@ -116,9 +116,8 @@
   title: I cancelled and still got billed
   topic: membership
   status: current
-  updated: '2026-09-01'
-  body: 'Three common reasons: a second account uses the same card, the cancellation was not confirmed, or the renewal
-    happened before the cancellation. If we billed you after a finished cancellation, we refund it.'
+  updated: '2026-11-15'
+  body: The usual reason is that someone using the account restarted it by accident, often from a TV. Cancel again, then change your password and sign out other devices so it can't happen again. It can also be a second account on the same card, or a renewal that happened before you cancelled. If we billed you after a cancellation, we refund it.
 - id: second-account
   title: Two accounts by mistake
   topic: membership
@@ -295,3 +294,33 @@
   status: current
   updated: '2026-10-01'
   body: Games are included in every plan. Install them from the Games tab on your phone. Playing a game does not use a stream.
+- id: sign-in
+  title: I can't sign in
+  topic: security
+  status: current
+  updated: '2026-10-15'
+  body: Check that you're using the email on the account. If the password doesn't work, choose Forgot password on the sign in page and we email you a link. If the email itself was changed and it wasn't you, tell us and the security team takes it.
+- id: update-email
+  title: Change your email or phone number
+  topic: membership
+  status: current
+  updated: '2026-10-15'
+  body: Open Account, then Contact details. We send a code to the old email before the new one is saved.
+- id: update-card
+  title: Change your card
+  topic: billing
+  status: current
+  updated: '2026-10-15'
+  body: Open Account, then Billing, and choose Update card. If a payment failed, we try the new card straight away.
+- id: extra-member
+  title: Add someone outside your home
+  topic: membership
+  status: current
+  updated: '2026-10-15'
+  body: Duo and House members can add an extra member for $4.99 a month. The first month is charged for the days left, so you can see two charges that month.
+- id: request-title
+  title: Ask for a show or film
+  topic: membership
+  status: current
+  updated: '2026-10-15'
+  body: Titles come and go because of licences. Open Help, then Request a title, to ask for one. We can't promise dates.

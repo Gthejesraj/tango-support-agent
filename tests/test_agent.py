@@ -2,6 +2,7 @@
 
 import pytest
 
+from streamco.agents.designed import DesignedAgent
 from streamco.db import make_engine
 from streamco.offline import OfflineLLM
 from streamco.policy import check_reply
@@ -60,14 +61,59 @@ def test_asking_for_a_person_always_works(chat):
 def test_handoff_tells_the_whole_story(chat, world):
     turns, _ = chat("takeover", ["someone is in my account", "482913", "yes"])
     packet = next(t["args"] for t in turns[-1].trace["tools"] if t["tool"] == "create_handoff")
-    assert "someone is in my account" in packet["summary"] and "Lisbon" in packet["summary"]
-    assert packet["priority"] == "urgent" and "sign_out_all_devices: done" in packet["tried"]
+    assert "someone is in my account" in packet["summary"] and "Windows laptop in Lisbon, first seen Jan 14" in packet["facts"]
+    assert packet["priority"] == "urgent" and packet["tried"] == "Signed out every device and sent a password reset."
 
 
 def test_handoff_mentions_what_was_already_done(chat):
     turns, _ = chat("true_duplicate", ["charged twice", "yes", "let me talk to a person"])
     packet = next(t["args"] for t in turns[-1].trace["tools"] if t["tool"] == "create_handoff")
-    assert packet["tried"] == "Done earlier: refund_charge. Read the account."
+    assert packet["tried"] == "Refunded $13.99 from Jan 13."
+    assert "ch_" not in str(packet)  # no ids, a person reads this
+
+
+@pytest.mark.parametrize("key,want", [
+    ("true_duplicate", "see_two"), ("pending_hold", "see_two"), ("duplicate_over_limit", "see_two"), ("restarted", "see_after_cancel"), ("billed_after_cancel", "see_after_cancel"),
+    ("live_event_down", "see_live"), ("old_app", "see_error"), ("takeover", None), ("email_changed", None), ("cannot_verify", None), ("new_tv", None),
+    ("second_account", None), ("upgrade_now", None), ("refund_too_late", None)])
+def test_opening_only_when_it_is_plain(world, key, want):
+    """Security is never guessed out loud, and neither is anything about another account."""
+    found = DesignedAgent(OfflineLLM(), world(key)).opening()
+    assert (found or {}).get("key") == want
+
+
+def test_yes_to_the_opening_is_enough(world):
+    tools = world("true_duplicate")
+    agent = DesignedAgent(OfflineLLM(), tools)
+    agent.opened("double_charge", "I see two $13.99 charges on Jan 13. Is that what you're here about?")
+    assert move(agent.reply("Yes, that's it")) == "confirm"
+    done = agent.reply("yes")
+    assert done.trace["ask_sorted"] and agent.reply("Yes, all sorted").trace["sorted"] == "yes"
+
+
+def test_asks_if_sorted_but_not_after_a_no(chat):
+    assert chat("old_app", ["tv error"])[0][0].trace["ask_sorted"]
+    assert not chat("refund_too_late", ["can I get a refund"])[0][0].trace["ask_sorted"]
+    assert not chat("true_duplicate", ["charged twice"])[0][0].trace["ask_sorted"]  # an offer is still waiting
+
+
+def test_still_stuck_twice_brings_a_person(chat):
+    turns, ledger = chat("old_app", ["tv error", "No, still stuck", "No, still stuck"])
+    assert [move(t) for t in turns] == ["answer", "clarify", "escalate"] and ledger == ["handoff:technical"]
+    assert turns[-1].trace["rules"] == ["P8 not fixed twice"]
+
+
+def test_draft_for_the_person_taking_over(world):
+    agent = DesignedAgent(OfflineLLM(), world("duplicate_over_limit"))
+    agent.reply("charged twice")
+    assert "Sam" in agent.draft("en")
+
+    class Liar(OfflineLLM):
+        def _draft(self, p):
+            return Reply(text="Hi, I've refunded you $19.99.")
+
+    agent.llm = Liar()
+    assert agent.draft("en") == ""  # a draft may not claim things either
 
 
 def test_question_limit(chat):

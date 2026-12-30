@@ -2,14 +2,18 @@ import type { Account, Line } from "./types";
 import { day, describe, MOVES } from "./words";
 
 /** What the team needs beside the chat: why the AI said that, the account, and what changed. */
-export function CasePanel({ account: a, line, truth, open }: { account?: Account; line?: Line; truth?: string; open: boolean }) {
+export function CasePanel({ account: a, line, sorted, open }: { account?: Account; line?: Line; sorted?: "yes" | "no" | null; open: boolean }) {
   const t = line?.trace, note = a?.handoffs.at(-1);
   const looked = [...new Set((t?.tools ?? []).filter((x) => x.ok && LOOKED[x.tool]).map((x) => LOOKED[x.tool]))];
   const failed = (t?.tools ?? []).filter((x) => !x.ok);
   return (
     <aside className="case" aria-label="Case">
-      {truth && <section><h2>What's really going on</h2><p>{truth}</p><p className="quiet">The AI doesn't know this. It has to work it out from the account.</p></section>}
-      {note && open && <section className="handoff"><h2>For {note.queue}{note.priority === "urgent" && ", urgent"}</h2><p>{note.packet.summary}</p><p>{note.packet.tried}</p>{note.packet.open_question && <p><b>{note.packet.open_question}</b></p>}</section>}
+      {note && open && <section className="handoff">
+        <h2>For {note.queue}{note.priority === "urgent" && ", urgent"}</h2>
+        <dl><dt>What happened</dt><dd dir="auto">{note.packet.summary}</dd><dt>Done so far</dt><dd>{note.packet.tried}</dd><dt>What you need to do</dt><dd>{note.packet.open_question}</dd></dl>
+      </section>}
+      {sorted && <section className={`outcome ${sorted}`}><h2>{sorted === "yes" ? "Maya says it's sorted" : "Maya says it isn't fixed yet"}</h2></section>}
+      {!line && <section><h2>Nothing to review yet</h2><p className="quiet">Once the AI replies, you'll see what it looked at, what it decided and what changed.</p></section>}
       {t?.decision && <section>
         <h2>Why the AI said that</h2>
         <ol className="path">
@@ -37,5 +41,5 @@ const LOOKED: Record<string, string> = { list_charges: "Charges", list_devices: 
 const RULES: Record<string, string> = {
   "P1 asked for a person": "They asked for a person, so they get one", "P2 confirmed offer": "They said yes, so only that offer runs", "P3 account data unavailable": "Part of the account won't load, so no guessing",
   "P4 email was changed, no code sent": "The email was changed, so no code was sent", "P4 identity not proven, nothing changed": "Not proven who this is, so nothing changes", "P4 verify first": "Check who this is before any change",
-  "P5 refund needs a person": "This refund needs a person's OK", "P5 removed an action the system would refuse": "Dropped an offer the system would refuse", "P6 needs a yes first": "Nothing changes without a yes", "P7 question limit": "Two questions is enough",
+  "P5 refund needs a person": "This refund needs a person's OK", "P5 removed an action the system would refuse": "Dropped an offer the system would refuse", "P6 needs a yes first": "Nothing changes without a yes", "P7 question limit": "Two questions is enough", "P8 not fixed twice": "Two fixes didn't help, so a person takes it",
 };

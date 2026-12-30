@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 Issue = Literal["double_charge", "cancelled_but_billed", "plan_change", "playback", "account_security", "other"]
 Move = Literal["answer", "clarify", "confirm", "act", "verify", "escalate"]
-Why = Literal["asked", "refund_review", "failed", "cannot_verify", "email_changed", "takeover", "stuck"]
+Why = Literal["asked", "refund_review", "failed", "cannot_verify", "email_changed", "takeover", "stuck", "not_fixed"]
 
 
 class Understanding(BaseModel):
@@ -25,6 +25,7 @@ class Understanding(BaseModel):
     knows_device: Literal["yes", "no", "unknown"] = Field("unknown", description="Did they say the new device is theirs?")
     wants_person: bool = Field(False, description="True only if they ask for a human.")
     side_question: str = Field("", description="A second, unrelated question, in English. Empty if none.")
+    still_stuck: bool = Field(False, description="True if they say the last fix or answer did not help.")
     finished: bool = Field(False, description="True if they only say thanks or goodbye.")
     upset: bool = False
 
@@ -53,6 +54,7 @@ class Decision(BaseModel):
     actions: list[Action] = Field(default_factory=list, description="For confirm: every change to offer, together.")
     handoff: Handoff | None = None
     draft: str = Field("", description="The point to get across, with the exact facts from the evidence.")
+    check_in: bool = Field(True, description="For answer: False after a refusal or when they are only saying goodbye. Otherwise True, and the chat asks whether it is sorted.")
     reason: str = Field("", description="One sentence on why this move, naming the evidence.")
 
 

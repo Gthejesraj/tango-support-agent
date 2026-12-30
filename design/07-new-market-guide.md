@@ -4,7 +4,7 @@ A member can write in any language. The person behind the chat reads everything 
 
 ## What the member sees first
 
-One message in English and one in the local language, based on the country. Not a list of languages.
+The local language first, then English, based on the country. Not a list of languages.
 
 - **Two is enough.** A long list makes people hunt for theirs, and it says "demo", not "for you".
 - **It's a starting point, not a limit.** A Hindi speaker in Germany can just write in Hindi.
@@ -65,4 +65,3 @@ Don't promise "we support 50 languages" when it means level one.
 
 - Romanised Hindi and Kannada get answers in native script. Is that what people want?
 - The local labels and first messages in `markets.yaml` and `openers.yaml` are drafts and need a native speaker.
-- Should the member be told a person's messages are translated? I think yes. It isn't built.

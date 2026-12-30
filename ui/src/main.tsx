@@ -3,8 +3,8 @@ import { FormEvent, ReactNode, useCallback, useEffect, useRef, useState } from "
 import { createRoot } from "react-dom/client";
 import { connect } from "./backends";
 import { CasePanel } from "./CasePanel";
-import type { Account, Backend, Choice, Line, Owner } from "./types";
-import { describe, language, ownName, STEPS } from "./words";
+import type { Account, Backend, Choice, Line, Moments, Opening, Owner } from "./types";
+import { describe, language, ownName, STEPS, whenIn } from "./words";
 import "./style.css";
 
 const ISSUES: Record<string, string> = { double_charge: "Charged twice", cancelled_but_billed: "Cancelled but billed", plan_change: "Plan or refund", playback: "TV won't play", account_security: "Someone in the account" };
@@ -32,6 +32,8 @@ function App() {
   const [step, setStep] = useState<keyof typeof STEPS>();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [opening, setOpening] = useState<Opening | null>(null);
+  const [drafting, setDrafting] = useState(false);
   const [picked, setPicked] = useState<number>();
   const [originals, setOriginals] = useState(true);
   const [view, setView] = useState<"member" | "chat" | "case">("member");
@@ -47,11 +49,12 @@ function App() {
     const mine = ++run.current;
     asked.current.clear();
     setLines([]); setOwner("ai"); setMemberLang("en"); setChoices([]); setStep(undefined); setSending(false); setError(""); setDeskText(""); setMemberText(""); setPicked(undefined);
-    try { const a = await backend.start(situation); if (mine === run.current) setAccount(a); } catch (e) { setError((e as Error).message); }
+    setOpening(null); setDrafting(false);
+    try { const r = await backend.start(situation); if (mine === run.current) { setAccount(r.account); setOpening(r.opening); } } catch (e) { setError((e as Error).message); }
   }, [backend, situation]);
   useEffect(() => { void start(); }, [start, country]);
 
-  useEffect(() => { for (const r of [memberLog, deskLog]) r.current?.scrollTo({ top: r.current.scrollHeight }); }, [lines.length, step, sending, view]);
+  useEffect(() => { for (const r of [memberLog, deskLog]) r.current?.scrollTo({ top: r.current.scrollHeight }); }, [lines.length, step, sending, view, owner, deskText.length > 50]);
 
   // Fill in any message the support person can't read yet.
   useEffect(() => {
@@ -77,22 +80,36 @@ function App() {
   const lastLine = lines.at(-1);
   const offered = lastLine?.from === "ai" && lastLine.trace?.decision?.move === "confirm" && owner === "ai";
 
-  const picks: Choice[] = step ? [] : lines.length === 0
-    ? [...new Set(["en", local])].flatMap((l) => {
+  const moments = backend?.market.moments ?? {};
+  /** Our first guess, in one language. */
+  const guess = (l: string) => opening && moments[l] ? moments[l][opening.key].replace(/\{(\w+)\}/g, (_, k: keyof Opening) => (k === "date" ? whenIn(l, opening.date!) : opening[k] ?? "")) : "";
+  const asking: Moments | undefined = lastLine?.from === "ai" && lastLine.trace?.ask_sorted && owner === "ai" && !step ? moments[memberLang] : undefined;
+
+  const picks: Choice[] = step ? [] : lines.length === 0 && opening
+    ? [...[...new Set([local, "en"])].map((l) => ({ key: `that:${l}`, text: moments[l].that })), { key: "other", text: moments[local].other }]
+    : lines.length === 0
+    ? [...new Set([local, "en"])].flatMap((l) => {
       // Both messages should say the same thing, so English matches whatever the local line says.
       const text = l === "en" && !["en", "hi", "kn"].includes(local) ? now?.openers.en_general : now?.openers[l];
       return text ? [{ key: `open:${l}`, text }] : [];
     })
     : recorded ? choices
+    : asking ? [{ key: "sorted", text: asking.sorted }, { key: "stuck", text: asking.stuck }]
     : offered && labels[memberLang] ? [{ key: "yes", text: labels[memberLang].yes }, { key: "no", text: labels[memberLang].no }] : [];
 
   async function memberSays(text: string, choice?: string) {
     const said = text.trim();
     if (!backend || !said || step) return;
+    if (choice === "other") { setOpening(null); return; }
     const mine = run.current, id = nextId++, before = account?.ledger.length ?? 0;
-    const lang = choice?.startsWith("open:") ? choice.slice(5) : memberLang;
+    const lang = choice?.includes(":") ? choice.split(":")[1] : memberLang;
+    if (lines.length === 0 && opening) { // our guess is the first message of the chat
+      const first = choice?.includes(":") ? lang : local, words = guess(first);
+      setLines([{ id: nextId++, from: "ai", text: words, lang: first, seen: Object.fromEntries(Object.keys(moments).map((l) => [l, { text: guess(l), problems: [] }])) }]);
+      try { await backend.opened(opening.issue, words); } catch (e) { setError((e as Error).message); return; }
+    }
     setLines((x) => [...x, { id, from: "member", text: said, lang, seen: { [desk]: { text: "", problems: [] } } }]);
-    if (choice?.startsWith("open:")) setMemberLang(lang);
+    if (choice?.includes(":")) setMemberLang(lang);
     setMemberText(""); setChoices([]); setError(""); setStep(owner === "ai" ? "read" : "send");
     try {
       const r = await backend.member(said, desk, choice);
@@ -120,15 +137,25 @@ function App() {
     finally { if (mine === run.current) setSending(false); }
   }
 
-  async function give(to: "ai" | "person") { await backend?.owner(to); setOwner(to); }
+  async function give(to: "ai" | "person") {
+    await backend?.owner(to); setOwner(to);
+    if (to === "person" && !deskText) void draft();
+  }
+  async function draft() {
+    if (!backend || recorded) return;
+    const mine = run.current;
+    setDrafting(true);
+    const text = await backend.draft(desk).catch(() => "");
+    if (mine === run.current) { setDrafting(false); if (text) setDeskText((x) => x || text); }
+  }
 
   const shown = lines.find((l) => l.id === picked) ?? lines.findLast((l) => l.from === "ai");
   const queue = account?.handoffs.at(-1)?.queue ?? "support";
 
   return (
     <div className="app" data-view={view}>
-      <header className="top">
-        <h1>StreamCo support</h1>
+      <header className="setup">
+        <h1>Demo setup</h1>
         <label>Member is in
           <select id="country" value={country} onChange={(e) => setCountry(e.target.value)}>{backend?.market.countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select>
         </label>
@@ -138,18 +165,20 @@ function App() {
           </select>
         </label>
         <button type="button" onClick={() => void start()}>Start over</button>
+        {now && <details><summary>What's really going on</summary><p>{now.truth} The AI isn't told this.</p></details>}
       </header>
       <nav aria-label="Views">{([["member", "Member"], ["chat", "Support chat"], ["case", "Case"]] as const).map(([k, n]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{n}{k === "chat" && owner === "waiting" && <span className="dot"> needs you</span>}</button>)}</nav>
 
       <section className="stage" aria-label="Member's chat">
         <div className="phone" lang={spoken} dir={["ar", "he", "fa", "ur"].includes(spoken) ? "rtl" : "ltr"}>
-          <div className="phone-top"><b>StreamCo</b><span>{t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person)}</span></div>
+          <div className="phone-top"><b>StreamCo</b><span>{t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person)}</span>{owner === "person" && desk !== memberLang && moments[memberLang] && <span className="translated">{moments[memberLang].translated}</span>}</div>
           <div className="log" ref={memberLog} aria-live="polite">
-            {lines.length === 0 && t && <div className="hello"><p lang="en" dir="ltr">{labels.en.hello}</p>{local !== "en" && <p>{t.hello}</p>}</div>}
+            {lines.length === 0 && t && <div className="hello"><p dir="auto">{opening ? guess(local) : t.hello}</p>{local !== "en" && <p lang="en" dir="ltr">{opening ? guess("en") : labels.en.hello}</p>}</div>}
             {lines.map((l) => <p key={l.id} className={`bubble ${l.from}`} lang={l.lang} dir="auto">{l.text}</p>)}
             {step && step !== "send" && <p className="bubble ai typing" aria-label="Typing"><i /><i /><i /></p>}
           </div>
-          {picks.length > 0 && <div className="picks">{picks.map((c) => <button key={c.key} type="button" lang={c.key.startsWith("open:") ? c.key.slice(5) : spoken} dir="auto" onClick={() => void memberSays(c.text, recorded || c.key.startsWith("open:") ? c.key : undefined)}>{c.text}</button>)}</div>}
+          {asking && <p className="asking">{asking.check}</p>}
+          {picks.length > 0 && <div className="picks">{picks.map((c) => <button key={c.key} type="button" lang={c.key.split(":")[1] ?? spoken} dir="auto" onClick={() => void memberSays(c.text, recorded || c.key.includes(":") || c.key === "other" ? c.key : undefined)}>{c.text}</button>)}</div>}
           {recorded ? (lines.length > 0 && !step && !picks.length && <p className="end" lang="en" dir="ltr">{owner === "waiting" ? "Take over on the support side to answer." : "End of this chat. Start over to try another."}</p>)
             : <form onSubmit={(e: FormEvent) => { e.preventDefault(); void memberSays(memberText); }}>
               <input id="member-message" value={memberText} onChange={(e) => setMemberText(e.target.value)} dir="auto" maxLength={1000} aria-label="Message as the member" placeholder={t?.write} autoComplete="off" />
@@ -176,12 +205,12 @@ function App() {
         {lines.some((l) => l.lang !== desk) && <label className="check"><input id="originals" type="checkbox" checked={originals} onChange={(e) => setOriginals(e.target.checked)} /> Show what was really written</label>}
         {owner === "person" && (recorded ? <div className="picks">{!sending && backend?.personChoices?.(desk).map((c) => <button key={c.key} type="button" lang={desk} onClick={() => void personSays(c.text, c.key)}>{c.text}</button>)}</div>
           : <form onSubmit={(e: FormEvent) => { e.preventDefault(); void personSays(deskText); }}>
-            <input id="desk-message" value={deskText} onChange={(e) => setDeskText(e.target.value)} dir="auto" maxLength={1000} aria-label="Message as support" placeholder={`Reply in ${language(desk)}`} autoComplete="off" />
+            <textarea rows={deskText.length > 50 ? 5 : 1} id="desk-message" value={deskText} onChange={(e) => setDeskText(e.target.value)} dir="auto" maxLength={1000} aria-label="Message as support" placeholder={drafting ? "Drafting a first reply" : `Reply in ${language(desk)}`} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void personSays(deskText); } }} />
             <button disabled={sending || !deskText.trim()}>Send in {language(memberLang)}</button>
           </form>)}
       </section>
 
-      <CasePanel account={account} line={shown} truth={lines.length ? undefined : now?.truth} open={owner !== "ai"} />
+      <CasePanel account={account} line={shown} sorted={lines.findLast((l) => l.from === "ai")?.trace?.sorted} open={owner !== "ai"} />
       {error && backend && <p className="error" role="alert">{error} <button type="button" onClick={() => setError("")}>Close</button></p>}
     </div>
   );

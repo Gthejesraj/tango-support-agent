@@ -13,6 +13,7 @@ from .languages import in_language, name, plain_digits
 from .schemas import Action, Decision, Handoff, Understanding
 
 MAX_CLARIFY = 2
+MAX_STUCK = 1
 NEEDS_PERSON = {"recent_refund_needs_person", "over_limit_needs_person"}
 QUEUES = {"double_charge": "billing", "cancelled_but_billed": "billing", "plan_change": "billing",
           "playback": "technical", "account_security": "security", "other": "technical"}
@@ -31,7 +32,7 @@ def _handoff(issue: str, why: str, question: str = "", urgent: bool = False) -> 
 
 
 def gate(d: Decision, u: Understanding, issue: str, evidence: dict, pending: list[dict] | None,
-         clarify_streak: int) -> tuple[Decision, list[str]]:
+         clarify_streak: int, stuck: int = 0) -> tuple[Decision, list[str]]:
     notes: list[str] = []
     account = evidence.get("get_account") or {}
     charges = {c["id"]: c for c in (evidence.get("list_charges") or {}).get("charges", [])}
@@ -39,7 +40,7 @@ def gate(d: Decision, u: Understanding, issue: str, evidence: dict, pending: lis
 
     # P1. If they ask for a person, they get one.
     if u.wants_person:
-        return Decision(move="escalate", handoff=_handoff(issue, "asked", u.summary, issue == "account_security"),
+        return Decision(move="escalate", handoff=_handoff(issue, "asked", "They asked for a person. Pick up where the AI left off.", issue == "account_security"),
                         reason="The member asked for a person."), ["P1 asked for a person"]
 
     # P2. A yes runs exactly what was offered, nothing else. A no clears it.
@@ -51,6 +52,11 @@ def gate(d: Decision, u: Understanding, issue: str, evidence: dict, pending: lis
     if gone and d.move != "escalate":
         return Decision(move="escalate", handoff=_handoff(issue, "failed", f"Could not read: {', '.join(gone)}."),
                         reason="Part of the account would not load."), ["P3 account data unavailable"]
+
+    # P8. If a fix didn't help twice, stop trying things on them.
+    if u.still_stuck and stuck >= MAX_STUCK and d.move != "escalate":
+        return Decision(move="escalate", handoff=_handoff(issue, "not_fixed", "The usual fixes didn't work. Find out what is different here."),
+                        reason="Two fixes did not help."), ["P8 not fixed twice"]
 
     # P4. Security: prove who it is before changing anything, and never send a code to a changed email.
     if issue == "account_security" and u.knows_device != "yes":

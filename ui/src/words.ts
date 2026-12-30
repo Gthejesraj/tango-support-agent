@@ -12,6 +12,9 @@ export const MOVES: Record<string, string> = {
 export const STEPS = { read: "The AI is reading the message", check: "The AI is checking the account", write: "The AI is writing", send: "Sending" };
 export const day = (d: string) => new Date(`${d}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
+/** A date the way that language writes it: "13 de enero", "1月13日". */
+export const whenIn = (lang: string, d: string) => new Intl.DateTimeFormat(lang, { month: lang === "en" ? "short" : "long", day: "numeric" }).format(new Date(`${d}T00:00`));
+
 const name = (code: string, inLang: string) => { try { return new Intl.DisplayNames([inLang], { type: "language" }).of(code) ?? code; } catch { return code; } };
 export const language = (code: string) => name(code, "en");
 /** "हिन्दी (Hindi)", so a person can spot their own language in the list. */

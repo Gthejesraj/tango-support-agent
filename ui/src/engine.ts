@@ -5,7 +5,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 export type Kit = Row;
-export type Model = (task: "understand" | "decide" | "respond" | "translate", system: string, payload: Row, schema: Row) => Promise<Row>;
+export type Model = (task: "understand" | "decide" | "respond" | "translate" | "draft", system: string, payload: Row, schema: Row) => Promise<Row>;
 
 class Refused extends Error { code: string; constructor(code: string) { super(code); this.code = code; } }
 
@@ -199,8 +199,8 @@ export class Tools {
     if (ok) a.verified = true; else a.verify_failures++;
     return { verified: ok };
   }
-  create_handoff({ queue, priority, summary, tried, open_question }: Row): Row {
-    this.handoffs.push({ queue, priority, packet: { summary, tried, open_question } }); this.ledger.push(`handoff:${queue}`);
+  create_handoff({ queue, priority, summary, tried, open_question, facts }: Row): Row {
+    this.handoffs.push({ queue, priority, packet: { summary, tried, open_question, facts } }); this.ledger.push(`handoff:${queue}`);
     return { handoff_id: this.handoffs.length, queue, priority };
   }
   view(): Row { return { ...this.get_account(), ...this.list_charges(), ...this.list_devices(), ledger: [...this.ledger], handoffs: this.handoffs }; }
@@ -210,15 +210,17 @@ export class Tools {
 const ARGS = ["charge_id", "plan", "device_id"];
 const argsOf = (a: Row) => Object.fromEntries(ARGS.filter((k) => a[k] != null).map((k) => [k, a[k]]));
 
-export function gate(kit: Kit, d: Row, u: Row, issue: string, ev: Row, pending: Row[], streak: number): [Row, string[]] {
+export function gate(kit: Kit, d: Row, u: Row, issue: string, ev: Row, pending: Row[], streak: number, stuck = 0): [Row, string[]] {
   const account = ev.get_account ?? {}, notes: string[] = [];
   const charges: Row = Object.fromEntries((ev.list_charges?.charges ?? []).map((c: Row) => [c.id, c]));
   const devices = (ev.list_devices?.devices ?? []).map((x: Row) => x.id);
   const hand = (why: string, q = "", urgent = false) => ({ queue: kit.queues[issue], priority: urgent ? "urgent" : "normal", why, open_question: q });
   const D = (move: string, more: Row = {}): Row => ({ move, actions: [], handoff: null, draft: "", reason: "", ...more });
 
-  if (u.wants_person) return [D("escalate", { handoff: hand("asked", u.summary, issue === "account_security"), reason: "The member asked for a person." }), ["P1 asked for a person"]];
+  if (u.wants_person) return [D("escalate", { handoff: hand("asked", "They asked for a person. Pick up where the AI left off.", issue === "account_security"), reason: "The member asked for a person." }), ["P1 asked for a person"]];
   if (pending.length && u.reply_to_offer === "yes") return [D("act", { actions: pending, reason: "The member said yes to this offer." }), ["P2 confirmed offer"]];
+
+  if (u.still_stuck && stuck >= kit.limits.stuck && d.move !== "escalate") return [D("escalate", { handoff: hand("not_fixed", "The usual fixes didn't work. Find out what is different here."), reason: "Two fixes did not help." }), ["P8 not fixed twice"]];
 
   if (issue === "account_security" && u.knows_device !== "yes") {
     const lock = d.actions.some((a: Row) => a.name === "sign_out_all_devices") || d.move === "verify";
@@ -268,17 +270,32 @@ export function checkReply(kit: Kit, L: Languages, text: string, says: string[],
 
 // ---- designed.py ----
 const HIDDEN = ["create_handoff", "send_verification_code", "verify_code"];
-const U0: Row = { language: "en", english: "", issue: "other", summary: "", help_query: "", reply_to_offer: "none", wants: [], new_plan: null, code: null, cannot_get_code: false, knows_device: "unknown", wants_person: false, side_question: "", finished: false, upset: false };
+const U0: Row = { language: "en", english: "", issue: "other", summary: "", help_query: "", reply_to_offer: "none", wants: [], new_plan: null, code: null, cannot_get_code: false, knows_device: "unknown", wants_person: false, side_question: "", still_stuck: false, finished: false, upset: false };
 const MOVES = ["answer", "clarify", "confirm", "act", "verify", "escalate"];
 
 export type Step = "read" | "check" | "write";
 export class Agent {
   L: Languages; tools: Tools; lang = "en";
   private history: Row[] = []; private issue = "other"; private pending: Row[] = []; private streak = 0; private problem = ""; private done: string[] = [];
+  private stuck = 0; private words: string[] = []; private opened: Row | null = null; private brief: Row | null = null; private seen: Row = {};
   private kit: Kit; private model: Model; private onStep: (s: Step) => void;
   constructor(kit: Kit, model: Model, rows: Row, onStep: (s: Step) => void = () => {}) { this.kit = kit; this.model = model; this.onStep = onStep; this.L = new Languages(kit); this.tools = new Tools(kit, rows); }
 
   note(role: "member" | "agent", text: string) { this.history.push({ role, text }); this.pending = []; }
+
+  opening(): Row | null {
+    return opening({ get_account: this.tools.call("get_account"), list_charges: this.tools.call("list_charges"), list_devices: this.tools.call("list_devices"), check_service_status: this.tools.call("check_service_status") });
+  }
+  setOpened(issue: string, text: string) { this.history = [{ role: "agent", text }]; this.opened = { issue, text }; }
+
+  /** A first message for the person taking over, in their own language. Empty if it claims something untrue. */
+  async draft(lang: string): Promise<string> {
+    const { kit, L } = this;
+    const payload = { language: L.name(lang), history: this.history.slice(-8), problem: this.problem, done: this.words, to_do: this.brief?.open_question ?? "", account: this.seen.get_account ? facts(kit, this.seen) : "" };
+    const r = await this.model("draft", kit.prompts.draft.replaceAll("{language}", L.name(lang)), payload, kit.schemas.draft);
+    const text = String(r.text ?? "");
+    return checkReply(kit, L, text, r.says_done ?? [], this.done, "answer", lang, payload, this.history.map((h) => h.text).join(" "), r.english ?? "").length ? "" : text;
+  }
 
   private write(name: string, args: Row, log: Row[]): Row {
     try { const result = this.tools.call(name, args); log.push({ tool: name, args, ok: true, result }); return { tool: name, status: "done", result, args }; }
@@ -290,7 +307,7 @@ export class Agent {
     // Work on copies, so a failed model call leaves the conversation as it was.
     const { kit, L } = this, log: Row[] = [];
     this.onStep("read");
-    const u: Row = { ...U0, ...await this.model("understand", kit.prompts.understand, { history: this.history.slice(-8), message: said, issue_so_far: this.issue, offer_waiting: this.pending.length ? this.pending : null, language_so_far: this.lang }, kit.schemas.understand) };
+    const u: Row = { ...U0, ...await this.model("understand", kit.prompts.understand, { history: this.history.slice(-8), message: said, issue_so_far: this.issue, offer_waiting: this.pending.length ? this.pending : null, language_so_far: this.lang, opened_with: this.opened }, kit.schemas.understand) };
     if (!(u.issue in kit.queues)) u.issue = "other";
     const lang = L.resolve(said, String(u.language ?? ""), this.lang), issue = u.issue !== "other" ? u.issue : this.issue;
     const problem = this.problem || (u.issue !== "other" ? u.summary : ""), history = [...this.history, { role: "member", text: said }];
@@ -306,35 +323,39 @@ export class Agent {
     ev.help = [];
     for (const q of [`${u.help_query || u.summary} ${errors}`, u.side_question]) if (q.trim()) for (const a of this.read("search_help", log, { query: q }).articles) if (a.status === "current" && !ev.help.some((x: Row) => x.id === a.id)) ev.help.push(a);
 
-    let d: Row = { move: this.pending.length ? "act" : "escalate", actions: [], handoff: null, draft: "", reason: "" };
-    if (!(this.pending.length && u.reply_to_offer === "yes") && !u.wants_person) {
+    let d: Row = { move: this.pending.length ? "act" : "escalate", actions: [], handoff: null, draft: "", check_in: true, reason: "" };
+    if (u.finished && !this.pending.length && !u.still_stuck && !u.side_question && !u.wants_person) d = { ...d, move: "answer", check_in: false, reason: "They are done." };
+    else if (!(this.pending.length && u.reply_to_offer === "yes") && !u.wants_person) {
       d = { ...d, ...await this.model("decide", kit.prompts.decide, { history: history.slice(-8), member: u, issue, evidence: ev, offer_waiting: this.pending.length ? this.pending : null, done_so_far: this.done, language: lang }, kit.schemas.decide) };
       if (!MOVES.includes(d.move)) d.move = "clarify";
       d.actions = Array.isArray(d.actions) ? d.actions : [];
     }
     let notes: string[];
-    [d, notes] = gate(kit, d, u, issue, ev, this.pending, this.streak);
+    [d, notes] = gate(kit, d, u, issue, ev, this.pending, this.streak, this.stuck);
     let pending: Row[] = d.move === "confirm" ? d.actions : [];
     if (["clarify", "answer"].includes(d.move) && this.pending.length && ["unclear", "none"].includes(u.reply_to_offer)) pending = this.pending;
     const streak = d.move === "clarify" ? this.streak + 1 : 0;
 
     const out: Row[] = [];
+    let brief = this.brief;
     if (["act", "verify", "escalate"].includes(d.move)) {
       let h = d.handoff;
       if (d.move === "verify" && !ev.get_account.code_sent) out.push(this.write("send_verification_code", {}, log));
       if (d.move === "act") for (const a of d.actions) out.push(this.write(a.name, argsOf(a), log));
       const failed = out.filter((r) => r.status === "failed").map((r) => r.tool);
-      if (d.move === "act" && failed.length) h = { queue: ({ playback: "technical", account_security: "security" } as Row)[issue] ?? "billing", priority: "normal", why: "failed", open_question: `Please finish: ${failed.join(", ")}.` };
+      if (d.move === "act" && failed.length) h = { queue: ({ playback: "technical", account_security: "security" } as Row)[issue] ?? "billing", priority: "normal", why: "failed", open_question: "Please finish what didn't go through." };
       else if (out.some((r) => r.tool === "sign_out_all_devices" && r.status === "done")) h = { queue: "security", priority: "urgent", why: "takeover", open_question: "How did they get in, and is anything else affected?" };
       if (h) {
-        const earlier = this.done.filter((x) => !HIDDEN.includes(x));
-        const tried = (earlier.length ? `Done earlier: ${earlier.join(", ")}. ` : "") + (out.map((r) => `${r.tool} ${Object.values(r.args).join(" ")}`.trim() + `: ${r.status}`).join("; ") || (earlier.length ? "Read the account." : "Read the account. Changed nothing."));
-        const latest = u.summary === problem ? "" : ` Latest: ${u.summary}`;
-        out.push(this.write("create_handoff", { queue: h.queue, priority: h.priority, tried, open_question: h.open_question ?? "", summary: `${problem || u.summary}${latest} Speaks ${L.name(lang)}. ${facts(ev)}` }, log));
+        const tried = [...this.words, ...out.filter((r) => r.tool !== "send_verification_code").map((r) => did(kit, r, ev))].join(" ") || "Nothing has changed on the account.";
+        brief = { queue: h.queue, priority: h.priority, tried, open_question: h.open_question ?? "", summary: `${problem || u.summary} Writes in ${L.name(lang)}.`, facts: facts(kit, ev) };
+        out.push(this.write("create_handoff", brief, log));
       }
       d = { ...d, handoff: h };
     }
     const done = [...this.done, ...out.filter((r) => r.status === "done").map((r) => r.tool)];
+
+    const words = [...this.words, ...out.filter((r) => r.status === "done" && !["create_handoff", "send_verification_code"].includes(r.tool)).map((r) => did(kit, r, ev))];
+    const stuck = this.stuck + (u.still_stuck ? 1 : 0);
 
     this.onStep("write");
     const shown = out.filter((r) => !HIDDEN.includes(r.tool)), s = { d, ev, u, pending, out };
@@ -355,9 +376,10 @@ export class Agent {
       text = template; english = this.template(s, "en"); checks.push("used the safe template instead");
       if (!kit.months[lang]) { const t = await translate(kit, this.model, text, lang, "support").catch(() => null); if (t && !t.problems.length) text = t.text; }
     }
-    Object.assign(this, { lang, issue, problem, pending, streak, done, history: [...history, { role: "agent", text }] });
+    Object.assign(this, { lang, issue, problem, pending, streak, done, stuck, words, brief, seen: ev, opened: null, history: [...history, { role: "agent", text }] });
     return { text, english, language: lang, handoff: !!d.handoff, understood: u,
-      trace: { decision: d, rules: notes, tools: log, checks, sources: ev.help.map((a: Row) => ({ id: a.id, title: a.title, updated: a.updated })) } };
+      trace: { ask_sorted: !d.handoff && !(u.finished && !pending.length) && !pending.length && (d.move === "act" || (d.move === "answer" && d.check_in !== false)),
+        sorted: u.still_stuck ? "no" : u.finished ? "yes" : null, decision: d, rules: notes, tools: log, checks, sources: ev.help.map((a: Row) => ({ id: a.id, title: a.title, updated: a.updated })) } };
   }
 
   private say(key: string, lang: string, v: Row = {}): string {
@@ -393,9 +415,32 @@ export class Agent {
   }
 }
 
-function facts(ev: Row): string {
-  const parts = (ev.list_charges?.charges ?? []).map((c: Row) => `${c.id} ${c.amount} on ${c.date}, ${c.status}${c.looks_duplicate ? ", looks duplicate" : ""}`);
-  parts.push(...(ev.list_devices?.devices ?? []).map((x: Row) => `${x.id} ${x.name} in ${x.city}, first seen ${x.first_seen}`));
-  if (ev.get_account.note) parts.push(ev.get_account.note);
-  return parts.length ? `On the account: ${parts.join("; ")}` : "";
+const dayOf = (kit: Kit, iso: string) => `${kit.months.en[+iso.slice(5, 7) - 1]} ${+iso.slice(8)}`;
+
+function did(kit: Kit, r: Row, ev: Row): string {
+  const a = r.args, c = ev.list_charges?.charges.find((x: Row) => x.id === a.charge_id), charge = c ? `${c.amount} from ${dayOf(kit, c.date)}` : "a charge";
+  const device = ev.list_devices?.devices.find((x: Row) => x.id === a.device_id)?.name ?? "device";
+  const [done, todo] = ({
+    refund_charge: [`Refunded ${charge}.`, `refund ${charge}`], change_plan: [`Changed the plan to ${a.plan}.`, `change the plan to ${a.plan}`],
+    cancel_membership: ["Cancelled the membership.", "cancel the membership"], sign_out_device: [`Signed out ${device}.`, `sign out ${device}`],
+    sign_out_all_devices: ["Signed out every device and sent a password reset.", "sign out every device"],
+  } as Row)[r.tool];
+  return r.status === "done" ? done : `Tried to ${todo}. It didn't go through.`;
+}
+
+function facts(kit: Kit, ev: Row): string {
+  const parts = (ev.list_charges?.charges ?? []).map((c: Row) => `${c.amount} on ${dayOf(kit, c.date)}, ${c.status}${c.looks_duplicate ? ", looks like a duplicate" : ""}`);
+  parts.push(...(ev.list_devices?.devices ?? []).map((x: Row) => `${x.name} in ${x.city}, first seen ${dayOf(kit, x.first_seen)}`));
+  if (ev.get_account.note) parts.push(ev.get_account.note.replace(/\.+$/, ""));
+  return parts.join("; ");
+}
+
+export function opening(ev: Row): Row | null {
+  const a = ev.get_account, rows: Row[] = ev.list_charges.charges, devices: Row[] = ev.list_devices.devices, note = a.note ?? "";
+  if (note.includes("Email address changed") || devices.some((d) => days(a.today, d.first_seen) <= 7)) return null;
+  for (const [i, c] of rows.entries()) if (rows.slice(i + 1).some((o) => o.amount === c.amount && o.date === c.date && o.status !== "refunded" && c.status !== "refunded")) return { issue: "double_charge", key: "see_two", amount: c.amount, date: c.date };
+  if (rows[0]?.status === "settled" && (note.includes("Restarted on") || (a.cancelled_on && rows[0].date > a.cancelled_on))) return { issue: "cancelled_but_billed", key: "see_after_cancel", amount: rows[0].amount, date: rows[0].date };
+  const tv = devices.find((d) => d.last_error);
+  if (tv && ev.check_service_status.components.some((x: Row) => x.status === "outage")) return { issue: "playback", key: "see_live", device: tv.name };
+  return tv ? { issue: "playback", key: "see_error", device: tv.name, error: tv.last_error } : null;
 }

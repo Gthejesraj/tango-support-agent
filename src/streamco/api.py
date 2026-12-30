@@ -58,6 +58,15 @@ class Message(BaseModel):
     desk_lang: str = Field("en", max_length=8)
 
 
+class Opened(BaseModel):
+    issue: str = Field(max_length=40)
+    text: str = Field(max_length=400)
+
+
+class DeskLang(BaseModel):
+    desk_lang: str = Field("en", max_length=8)
+
+
 class Owner(BaseModel):
     owner: Literal["ai", "person"]
 
@@ -100,7 +109,7 @@ def start(body: NewChat) -> dict:
     for c in old:
         c.tools.close()
         drop_session(c.engine, DB_URL, c.id)
-    return {"id": cid, "account": _account(engine), "owner": "ai"}
+    return {"id": cid, "account": _account(engine), "owner": "ai", "opening": chats[cid].agent.opening() if body.version == "C" else None}
 
 
 def _chat(cid: str) -> Chat:
@@ -146,6 +155,18 @@ def member_says(cid: str, body: Message) -> dict:
             "member_seen": _seen(body.text, chat.lang, body.desk_lang, "member", (turn.trace.get("understood") or {}).get("english", "")),
             "reply": {"text": turn.text, "trace": turn.trace, "seen": _seen(turn.text, chat.lang, body.desk_lang, "support", turn.trace.get("english", ""))},
         }
+
+
+@app.post("/api/chats/{cid}/opened")
+def opened(cid: str, body: Opened) -> dict:
+    """The member agreed with our first guess, so the agent should know what they are agreeing to."""
+    _chat(cid).agent.opened(body.issue, body.text)
+    return {}
+
+
+@app.post("/api/chats/{cid}/draft")
+def draft(cid: str, body: DeskLang) -> dict:
+    return {"text": _chat(cid).agent.draft(body.desk_lang)}
 
 
 @app.post("/api/chats/{cid}/owner")

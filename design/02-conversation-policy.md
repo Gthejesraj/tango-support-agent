@@ -22,6 +22,21 @@ The rules the agent follows on every turn, and who enforces each one. "Code" rul
 | Act | They said yes to a waiting offer | Run the refund |
 | Hand off | A person has to decide | Second refund in 90 days |
 
+## How it starts and ends
+
+**Start with what we already know.** When the account makes the problem plain, say it: "I see two $13.99 charges on Jan 13. Is that what you're here about?" One tap says yes, and "Something else" is always there.
+
+- Only for charges and playback errors on this account.
+- Never for security. If a stranger is in the account, they may be the one reading.
+- Never about another account. That would leak it.
+- If nothing is plain, ask openly.
+
+**End by checking.** After a fix or an answer: "Is that sorted now?" If not, try the next thing. If that doesn't help either, bring in a person. Don't ask after a no. "Is that sorted?" under a refused refund is insulting.
+
+## What the person taking over gets
+
+What happened, what's done, what they need to do, and a draft first message to edit. No ids or tool names. The draft goes through the same checks as the AI's own replies, so it can't claim something is done when it isn't.
+
 ## Rules in code (`policy.py`)
 
 | Rule | What it does |
@@ -33,6 +48,7 @@ The rules the agent follows on every turn, and who enforces each one. "Code" rul
 | P5 | Never offer what the system will refuse. |
 | P6 | Every change needs a yes first, however sure the model is. |
 | P7 | After two questions in a row that don't settle it, hand off. |
+| P8 | After two fixes that didn't help, bring in a person. |
 
 ## Checks on the wording
 
@@ -87,6 +103,7 @@ More in [Any language, both ways](07-new-market-guide.md).
 - They can take over at any time, not only when the AI asks.
 - While they have it, the AI says nothing and changes nothing. Any offer it had open is dropped.
 - They write in their language and see how it reads back.
+- The member is told the messages are translated.
 - They can give the chat back. The AI keeps the full history.
 
 **Open item:** the Hindi and Kannada lines still need a full read by a native speaker.

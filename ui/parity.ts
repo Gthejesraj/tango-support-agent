@@ -14,12 +14,14 @@ for (const c of cases) {
     assert.equal(task, t);
     return structuredClone(out);
   }, kit.situations.find((s: any) => s.key === c.world).rows);
+  assert.deepEqual(JSON.parse(JSON.stringify(agent.opening())), c.opening);
+  if (c.opened) agent.setOpened(c.opening.issue, "Is that it?");
   for (const t of c.turns) {
     queue = [...t.model];
     turns++;
     try {
       const r = await agent.reply(t.text);
-      const got = { reply: r.text, language: r.language, move: r.trace.decision.move, rules: r.trace.rules, checks: r.trace.checks, ledger: agent.tools.ledger,
+      const got = { reply: r.text, language: r.language, move: r.trace.decision.move, rules: r.trace.rules, ask: r.trace.ask_sorted, sorted: r.trace.sorted, checks: r.trace.checks, ledger: agent.tools.ledger,
         sources: r.trace.sources.map((s: any) => s.id), tools: r.trace.tools.map((x: any) => [x.tool, x.args, x.result]) };
       assert.deepEqual(JSON.parse(JSON.stringify(got)), t.want);
       assert.equal(queue.length, 0);

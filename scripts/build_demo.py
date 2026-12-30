@@ -16,12 +16,22 @@ from streamco.offline import OfflineLLM
 from streamco.tools import SupportTools
 from streamco.worlds import WORLDS
 
-NEXT = {
-    "confirm": ["go_ahead", "decline", "side", "person"], "verify": ["code", "wrong_code", "no_email", "person"],
-    "clarify": ["new_tv", "not_mine", "person"], "answer": ["side", "thanks", "person"], "act": ["side", "thanks", "person"],
-}
+MOMENTS = markets()["moments"]
+LINES = openers()["lines"] | {k: {x: MOMENTS[x][k] for x in LANGS} for k in ("that", "sorted", "stuck")}
 DEPTH = 5
-LINES = openers()["lines"]
+
+
+def choices(turn, issue, path):
+    move = turn.trace["decision"]["move"]
+    if move == "confirm":
+        out = ["go_ahead", "decline", "side", "person"]
+    elif move == "verify":
+        out = ["code", "wrong_code", "no_email", "person"]
+    elif move == "clarify":
+        out = ["new_tv", "not_mine", "person"] if issue == "account_security" else ["stuck", "person"]
+    else:
+        out = ["sorted", "stuck", "side", "person"] if turn.trace["ask_sorted"] else ["side", "thanks", "person"]
+    return [o for o in out if path.count(o) < (2 if o == "stuck" else 1)]
 
 
 def play(world, lang, path):
@@ -29,14 +39,20 @@ def play(world, lang, path):
     load_rows(engine, world.rows)
     start = _account(engine)
     agent = DesignedAgent(OfflineLLM(), SupportTools(engine, "acc_1"))
-    turn = agent.reply(openers()[world.key][lang])
-    for step in path:
+    first = agent.opening()
+    steps = list(path)
+    if steps and steps[0] == "that":
+        agent.opened(first["issue"], MOMENTS[lang][first["key"]])
+        turn = agent.reply(LINES[steps.pop(0)][lang])
+    else:
+        turn = agent.reply(openers()[world.key][lang])
+    for step in steps:
         turn = agent.reply(LINES[step][lang])
     account = _account(engine)
     engine.dispose()
     t = turn.trace
-    trace = {k: t[k] for k in ("decision", "rules", "tools", "sources", "checks")}
-    return start, {"text": turn.text, "ended": turn.ended, "trace": trace, "account": account}
+    trace = {k: t[k] for k in ("decision", "rules", "tools", "sources", "checks", "ask_sorted", "sorted")}
+    return start, first, turn, {"text": turn.text, "ended": turn.ended, "trace": trace, "account": account}
 
 
 pool: dict[str, int] = {}  # many branches share an answer, so store each one once
@@ -49,17 +65,16 @@ def keep(value) -> int:
 chats, count = {}, 0
 for world in WORLDS.values():
     for lang in LANGS:
-        nodes, queue = {}, [()]
+        nodes, queue = {}, [(), ("that",)] if play(world, lang, ())[1] else [()]
         while queue:
             path = queue.pop(0)
-            start, answer = play(world, lang, path)
-            move = answer["trace"]["decision"]["move"]
-            options = [] if answer["ended"] or len(path) + 1 >= DEPTH else [o for o in NEXT.get(move, []) if o not in path]
+            start, first, turn, answer = play(world, lang, path)
+            options = [] if answer["ended"] or len(path) >= DEPTH else choices(turn, world.issue, path)
             answer["account"], answer["trace"]["tools"] = keep(answer["account"]), [keep(x) for x in answer["trace"]["tools"]]
             nodes["/".join(path)] = [keep(answer), options]
             queue += [(*path, o) for o in options]
             count += 1
-        chats[f"{world.key}.{lang}"] = {"start": keep(start), "nodes": nodes}
+        chats[f"{world.key}.{lang}"] = {"start": keep(start), "opening": first, "nodes": nodes}
 
 info = {
     **markets(), "model": "offline demo rules", "offline": True, "versions": ["C"], "languages": LANGS,

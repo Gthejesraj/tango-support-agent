@@ -11492,14 +11492,15 @@ var Tools = class {
 		else a.verify_failures++;
 		return { verified: ok };
 	}
-	create_handoff({ queue, priority, summary, tried, open_question }) {
+	create_handoff({ queue, priority, summary, tried, open_question, facts }) {
 		this.handoffs.push({
 			queue,
 			priority,
 			packet: {
 				summary,
 				tried,
-				open_question
+				open_question,
+				facts
 			}
 		});
 		this.ledger.push(`handoff:${queue}`);
@@ -11525,7 +11526,7 @@ var ARGS = [
 	"device_id"
 ];
 var argsOf = (a) => Object.fromEntries(ARGS.filter((k) => a[k] != null).map((k) => [k, a[k]]));
-function gate(kit, d, u, issue, ev, pending, streak) {
+function gate(kit, d, u, issue, ev, pending, streak, stuck = 0) {
 	const account = ev.get_account ?? {}, notes = [];
 	const charges = Object.fromEntries((ev.list_charges?.charges ?? []).map((c) => [c.id, c]));
 	const devices = (ev.list_devices?.devices ?? []).map((x) => x.id);
@@ -11544,13 +11545,17 @@ function gate(kit, d, u, issue, ev, pending, streak) {
 		...more
 	});
 	if (u.wants_person) return [D("escalate", {
-		handoff: hand("asked", u.summary, issue === "account_security"),
+		handoff: hand("asked", "They asked for a person. Pick up where the AI left off.", issue === "account_security"),
 		reason: "The member asked for a person."
 	}), ["P1 asked for a person"]];
 	if (pending.length && u.reply_to_offer === "yes") return [D("act", {
 		actions: pending,
 		reason: "The member said yes to this offer."
 	}), ["P2 confirmed offer"]];
+	if (u.still_stuck && stuck >= kit.limits.stuck && d.move !== "escalate") return [D("escalate", {
+		handoff: hand("not_fixed", "The usual fixes didn't work. Find out what is different here."),
+		reason: "Two fixes did not help."
+	}), ["P8 not fixed twice"]];
 	if (issue === "account_security" && u.knows_device !== "yes") {
 		const lock = d.actions.some((a) => a.name === "sign_out_all_devices") || d.move === "verify";
 		if ((account.note ?? "").includes("Email address changed")) return [D("escalate", {
@@ -11661,6 +11666,7 @@ var U0 = {
 	knows_device: "unknown",
 	wants_person: false,
 	side_question: "",
+	still_stuck: false,
 	finished: false,
 	upset: false
 };
@@ -11682,6 +11688,11 @@ var Agent = class {
 	streak = 0;
 	problem = "";
 	done = [];
+	stuck = 0;
+	words = [];
+	opened = null;
+	brief = null;
+	seen = {};
 	kit;
 	model;
 	onStep;
@@ -11698,6 +11709,39 @@ var Agent = class {
 			text
 		});
 		this.pending = [];
+	}
+	opening() {
+		return opening({
+			get_account: this.tools.call("get_account"),
+			list_charges: this.tools.call("list_charges"),
+			list_devices: this.tools.call("list_devices"),
+			check_service_status: this.tools.call("check_service_status")
+		});
+	}
+	setOpened(issue, text) {
+		this.history = [{
+			role: "agent",
+			text
+		}];
+		this.opened = {
+			issue,
+			text
+		};
+	}
+	/** A first message for the person taking over, in their own language. Empty if it claims something untrue. */
+	async draft(lang) {
+		const { kit, L } = this;
+		const payload = {
+			language: L.name(lang),
+			history: this.history.slice(-8),
+			problem: this.problem,
+			done: this.words,
+			to_do: this.brief?.open_question ?? "",
+			account: this.seen.get_account ? facts(kit, this.seen) : ""
+		};
+		const r = await this.model("draft", kit.prompts.draft.replaceAll("{language}", L.name(lang)), payload, kit.schemas.draft);
+		const text = String(r.text ?? "");
+		return checkReply(kit, L, text, r.says_done ?? [], this.done, "answer", lang, payload, this.history.map((h) => h.text).join(" "), r.english ?? "").length ? "" : text;
 	}
 	write(name, args, log) {
 		try {
@@ -11750,7 +11794,8 @@ var Agent = class {
 				message: said,
 				issue_so_far: this.issue,
 				offer_waiting: this.pending.length ? this.pending : null,
-				language_so_far: this.lang
+				language_so_far: this.lang,
+				opened_with: this.opened
 			}, kit.schemas.understand)
 		};
 		if (!(u.issue in kit.queues)) u.issue = "other";
@@ -11780,9 +11825,16 @@ var Agent = class {
 			actions: [],
 			handoff: null,
 			draft: "",
+			check_in: true,
 			reason: ""
 		};
-		if (!(this.pending.length && u.reply_to_offer === "yes") && !u.wants_person) {
+		if (u.finished && !this.pending.length && !u.still_stuck && !u.side_question && !u.wants_person) d = {
+			...d,
+			move: "answer",
+			check_in: false,
+			reason: "They are done."
+		};
+		else if (!(this.pending.length && u.reply_to_offer === "yes") && !u.wants_person) {
 			d = {
 				...d,
 				...await this.model("decide", kit.prompts.decide, {
@@ -11799,11 +11851,12 @@ var Agent = class {
 			d.actions = Array.isArray(d.actions) ? d.actions : [];
 		}
 		let notes;
-		[d, notes] = gate(kit, d, u, issue, ev, this.pending, this.streak);
+		[d, notes] = gate(kit, d, u, issue, ev, this.pending, this.streak, this.stuck);
 		let pending = d.move === "confirm" ? d.actions : [];
 		if (["clarify", "answer"].includes(d.move) && this.pending.length && ["unclear", "none"].includes(u.reply_to_offer)) pending = this.pending;
 		const streak = d.move === "clarify" ? this.streak + 1 : 0;
 		const out = [];
+		let brief = this.brief;
 		if ([
 			"act",
 			"verify",
@@ -11820,7 +11873,7 @@ var Agent = class {
 				}[issue] ?? "billing",
 				priority: "normal",
 				why: "failed",
-				open_question: `Please finish: ${failed.join(", ")}.`
+				open_question: "Please finish what didn't go through."
 			};
 			else if (out.some((r) => r.tool === "sign_out_all_devices" && r.status === "done")) h = {
 				queue: "security",
@@ -11829,16 +11882,16 @@ var Agent = class {
 				open_question: "How did they get in, and is anything else affected?"
 			};
 			if (h) {
-				const earlier = this.done.filter((x) => !HIDDEN.includes(x));
-				const tried = (earlier.length ? `Done earlier: ${earlier.join(", ")}. ` : "") + (out.map((r) => `${r.tool} ${Object.values(r.args).join(" ")}`.trim() + `: ${r.status}`).join("; ") || (earlier.length ? "Read the account." : "Read the account. Changed nothing."));
-				const latest = u.summary === problem ? "" : ` Latest: ${u.summary}`;
-				out.push(this.write("create_handoff", {
+				const tried = [...this.words, ...out.filter((r) => r.tool !== "send_verification_code").map((r) => did(kit, r, ev))].join(" ") || "Nothing has changed on the account.";
+				brief = {
 					queue: h.queue,
 					priority: h.priority,
 					tried,
 					open_question: h.open_question ?? "",
-					summary: `${problem || u.summary}${latest} Speaks ${L.name(lang)}. ${facts(ev)}`
-				}, log));
+					summary: `${problem || u.summary} Writes in ${L.name(lang)}.`,
+					facts: facts(kit, ev)
+				};
+				out.push(this.write("create_handoff", brief, log));
 			}
 			d = {
 				...d,
@@ -11846,6 +11899,8 @@ var Agent = class {
 			};
 		}
 		const done = [...this.done, ...out.filter((r) => r.status === "done").map((r) => r.tool)];
+		const words = [...this.words, ...out.filter((r) => r.status === "done" && !["create_handoff", "send_verification_code"].includes(r.tool)).map((r) => did(kit, r, ev))];
+		const stuck = this.stuck + (u.still_stuck ? 1 : 0);
 		this.onStep("write");
 		const shown = out.filter((r) => !HIDDEN.includes(r.tool)), s = {
 			d,
@@ -11907,6 +11962,11 @@ var Agent = class {
 			pending,
 			streak,
 			done,
+			stuck,
+			words,
+			brief,
+			seen: ev,
+			opened: null,
 			history: [...history, {
 				role: "agent",
 				text
@@ -11919,6 +11979,8 @@ var Agent = class {
 			handoff: !!d.handoff,
 			understood: u,
 			trace: {
+				ask_sorted: !d.handoff && !(u.finished && !pending.length) && !pending.length && (d.move === "act" || d.move === "answer" && d.check_in !== false),
+				sorted: u.still_stuck ? "no" : u.finished ? "yes" : null,
 				decision: d,
 				rules: notes,
 				tools: log,
@@ -11981,11 +12043,52 @@ var Agent = class {
 		return parts.map((p) => p.trim()).filter(Boolean).join(" ");
 	}
 };
-function facts(ev) {
-	const parts = (ev.list_charges?.charges ?? []).map((c) => `${c.id} ${c.amount} on ${c.date}, ${c.status}${c.looks_duplicate ? ", looks duplicate" : ""}`);
-	parts.push(...(ev.list_devices?.devices ?? []).map((x) => `${x.id} ${x.name} in ${x.city}, first seen ${x.first_seen}`));
-	if (ev.get_account.note) parts.push(ev.get_account.note);
-	return parts.length ? `On the account: ${parts.join("; ")}` : "";
+var dayOf = (kit, iso) => `${kit.months.en[+iso.slice(5, 7) - 1]} ${+iso.slice(8)}`;
+function did(kit, r, ev) {
+	const a = r.args, c = ev.list_charges?.charges.find((x) => x.id === a.charge_id), charge = c ? `${c.amount} from ${dayOf(kit, c.date)}` : "a charge";
+	const device = ev.list_devices?.devices.find((x) => x.id === a.device_id)?.name ?? "device";
+	const [done, todo] = {
+		refund_charge: [`Refunded ${charge}.`, `refund ${charge}`],
+		change_plan: [`Changed the plan to ${a.plan}.`, `change the plan to ${a.plan}`],
+		cancel_membership: ["Cancelled the membership.", "cancel the membership"],
+		sign_out_device: [`Signed out ${device}.`, `sign out ${device}`],
+		sign_out_all_devices: ["Signed out every device and sent a password reset.", "sign out every device"]
+	}[r.tool];
+	return r.status === "done" ? done : `Tried to ${todo}. It didn't go through.`;
+}
+function facts(kit, ev) {
+	const parts = (ev.list_charges?.charges ?? []).map((c) => `${c.amount} on ${dayOf(kit, c.date)}, ${c.status}${c.looks_duplicate ? ", looks like a duplicate" : ""}`);
+	parts.push(...(ev.list_devices?.devices ?? []).map((x) => `${x.name} in ${x.city}, first seen ${dayOf(kit, x.first_seen)}`));
+	if (ev.get_account.note) parts.push(ev.get_account.note.replace(/\.+$/, ""));
+	return parts.join("; ");
+}
+function opening(ev) {
+	const a = ev.get_account, rows = ev.list_charges.charges, devices = ev.list_devices.devices, note = a.note ?? "";
+	if (note.includes("Email address changed") || devices.some((d) => days(a.today, d.first_seen) <= 7)) return null;
+	for (const [i, c] of rows.entries()) if (rows.slice(i + 1).some((o) => o.amount === c.amount && o.date === c.date && o.status !== "refunded" && c.status !== "refunded")) return {
+		issue: "double_charge",
+		key: "see_two",
+		amount: c.amount,
+		date: c.date
+	};
+	if (rows[0]?.status === "settled" && (note.includes("Restarted on") || a.cancelled_on && rows[0].date > a.cancelled_on)) return {
+		issue: "cancelled_but_billed",
+		key: "see_after_cancel",
+		amount: rows[0].amount,
+		date: rows[0].date
+	};
+	const tv = devices.find((d) => d.last_error);
+	if (tv && ev.check_service_status.components.some((x) => x.status === "outage")) return {
+		issue: "playback",
+		key: "see_live",
+		device: tv.name
+	};
+	return tv ? {
+		issue: "playback",
+		key: "see_error",
+		device: tv.name,
+		error: tv.last_error
+	} : null;
 }
 // src/backends.ts
 async function json(url, body) {
@@ -12028,8 +12131,15 @@ async function live(sample, onStep) {
 		async start(situation) {
 			owner = "ai";
 			agent = new Agent(kit, model, kit.situations.find((s) => s.key === situation).rows, onStep);
-			return agent.tools.view();
+			return {
+				account: agent.tools.view(),
+				opening: agent.opening()
+			};
 		},
+		async opened(issue, text) {
+			agent.setOpened(issue, text);
+		},
+		draft: (desk) => agent.draft(desk),
 		async member(text) {
 			const mine = agent;
 			if (owner !== "ai") {
@@ -12111,12 +12221,24 @@ async function recorded() {
 			situation = s;
 			path = [];
 			owner = "ai";
-			account = d.pool[d.chats[`${s}.en`].start];
-			return account;
+			const c = d.chats[`${s}.en`];
+			account = d.pool[c.start];
+			return {
+				account,
+				opening: c.opening
+			};
+		},
+		async opened() {},
+		async draft() {
+			return "";
 		},
 		async member(text, _desk, key) {
-			const words = key?.startsWith("open:") ? d.info.situations.find((s) => s.key === situation).openers : d.lines[key];
-			if (key?.startsWith("open:")) lang = key.slice(5);
+			const opener = key?.startsWith("open:");
+			if (key?.includes(":")) {
+				lang = key.split(":")[1];
+				if (!opener) key = key.split(":")[0];
+			}
+			const words = opener ? d.info.situations.find((s) => s.key === situation).openers : d.lines[key];
 			if (owner !== "ai") return {
 				language: lang,
 				owner,
@@ -12125,7 +12247,7 @@ async function recorded() {
 				reply: null,
 				choices: [choice("thanks")]
 			};
-			if (!key?.startsWith("open:")) path.push(key);
+			if (!opener) path.push(key);
 			const [, next] = at(lang), a = stored(lang);
 			account = d.pool[a.account];
 			if (account.handoffs.length) owner = "waiting";
@@ -12208,6 +12330,11 @@ var day = (d) => (/* @__PURE__ */ new Date(`${d}T00:00`)).toLocaleDateString("en
 	month: "short",
 	day: "numeric"
 });
+/** A date the way that language writes it: "13 de enero", "1月13日". */
+var whenIn = (lang, d) => new Intl.DateTimeFormat(lang, {
+	month: lang === "en" ? "short" : "long",
+	day: "numeric"
+}).format(/* @__PURE__ */ new Date(`${d}T00:00`));
 var name = (code, inLang) => {
 	try {
 		return new Intl.DisplayNames([inLang], { type: "language" }).of(code) ?? code;
@@ -12258,7 +12385,7 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
 /** What the team needs beside the chat: why the AI said that, the account, and what changed. */
-function CasePanel({ account: a, line, truth, open }) {
+function CasePanel({ account: a, line, sorted, open }) {
 	const t = line?.trace, note = a?.handoffs.at(-1);
 	const looked = [...new Set((t?.tools ?? []).filter((x) => x.ok && LOOKED[x.tool]).map((x) => LOOKED[x.tool]))];
 	const failed = (t?.tools ?? []).filter((x) => !x.ok);
@@ -12266,27 +12393,32 @@ function CasePanel({ account: a, line, truth, open }) {
 		className: "case",
 		"aria-label": "Case",
 		children: [
-			truth && /* @__PURE__ */ import_jsx_runtime.jsxs("section", { children: [
-				/* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: "What's really going on" }),
-				/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: truth }),
-				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "quiet",
-					children: "The AI doesn't know this. It has to work it out from the account."
-				})
-			] }),
 			note && open && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "handoff",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("h2", { children: [
-						"For ",
-						note.queue,
-						note.priority === "urgent" && ", urgent"
-					] }),
-					/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: note.packet.summary }),
-					/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: note.packet.tried }),
-					note.packet.open_question && /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: /* @__PURE__ */ import_jsx_runtime.jsx("b", { children: note.packet.open_question }) })
-				]
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", { children: [
+					"For ",
+					note.queue,
+					note.priority === "urgent" && ", urgent"
+				] }), /* @__PURE__ */ import_jsx_runtime.jsxs("dl", { children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("dt", { children: "What happened" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("dd", {
+						dir: "auto",
+						children: note.packet.summary
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("dt", { children: "Done so far" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("dd", { children: note.packet.tried }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("dt", { children: "What you need to do" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("dd", { children: note.packet.open_question })
+				] })]
 			}),
+			sorted && /* @__PURE__ */ import_jsx_runtime.jsx("section", {
+				className: `outcome ${sorted}`,
+				children: /* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: sorted === "yes" ? "Maya says it's sorted" : "Maya says it isn't fixed yet" })
+			}),
+			!line && /* @__PURE__ */ import_jsx_runtime.jsxs("section", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: "Nothing to review yet" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "quiet",
+				children: "Once the AI replies, you'll see what it looked at, what it decided and what changed."
+			})] }),
 			t?.decision && /* @__PURE__ */ import_jsx_runtime.jsxs("section", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", { children: "Why the AI said that" }), /* @__PURE__ */ import_jsx_runtime.jsxs("ol", {
 				className: "path",
 				children: [
@@ -12367,7 +12499,8 @@ var RULES = {
 	"P5 refund needs a person": "This refund needs a person's OK",
 	"P5 removed an action the system would refuse": "Dropped an offer the system would refuse",
 	"P6 needs a yes first": "Nothing changes without a yes",
-	"P7 question limit": "Two questions is enough"
+	"P7 question limit": "Two questions is enough",
+	"P8 not fixed twice": "Two fixes didn't help, so a person takes it"
 };
 // src/main.tsx
 var ISSUES = {
@@ -12399,6 +12532,8 @@ function App() {
 	const [step, setStep] = import_react.useState();
 	const [sending, setSending] = import_react.useState(false);
 	const [error, setError] = import_react.useState("");
+	const [opening, setOpening] = import_react.useState(null);
+	const [drafting, setDrafting] = import_react.useState(false);
 	const [picked, setPicked] = import_react.useState();
 	const [originals, setOriginals] = import_react.useState(true);
 	const [view, setView] = import_react.useState("member");
@@ -12424,9 +12559,14 @@ function App() {
 		setDeskText("");
 		setMemberText("");
 		setPicked(void 0);
+		setOpening(null);
+		setDrafting(false);
 		try {
-			const a = await backend.start(situation);
-			if (mine === run.current) setAccount(a);
+			const r = await backend.start(situation);
+			if (mine === run.current) {
+				setAccount(r.account);
+				setOpening(r.opening);
+			}
 		} catch (e) {
 			setError(e.message);
 		}
@@ -12440,7 +12580,9 @@ function App() {
 		lines.length,
 		step,
 		sending,
-		view
+		view,
+		owner,
+		deskText.length > 50
 	]);
 	import_react.useEffect(() => {
 		if (!backend) return;
@@ -12476,7 +12618,17 @@ function App() {
 	const t = labels[spoken] ?? labels.en;
 	const lastLine = lines.at(-1);
 	const offered = lastLine?.from === "ai" && lastLine.trace?.decision?.move === "confirm" && owner === "ai";
-	const picks = step ? [] : lines.length === 0 ? [.../* @__PURE__ */ new Set(["en", local])].flatMap((l) => {
+	const moments = backend?.market.moments ?? {};
+	/** Our first guess, in one language. */
+	const guess = (l) => opening && moments[l] ? moments[l][opening.key].replace(/\{(\w+)\}/g, (_, k) => k === "date" ? whenIn(l, opening.date) : opening[k] ?? "") : "";
+	const asking = lastLine?.from === "ai" && lastLine.trace?.ask_sorted && owner === "ai" && !step ? moments[memberLang] : void 0;
+	const picks = step ? [] : lines.length === 0 && opening ? [...[.../* @__PURE__ */ new Set([local, "en"])].map((l) => ({
+		key: `that:${l}`,
+		text: moments[l].that
+	})), {
+		key: "other",
+		text: moments[local].other
+	}] : lines.length === 0 ? [.../* @__PURE__ */ new Set([local, "en"])].flatMap((l) => {
 		const text = l === "en" && ![
 			"en",
 			"hi",
@@ -12486,7 +12638,13 @@ function App() {
 			key: `open:${l}`,
 			text
 		}] : [];
-	}) : recorded ? choices : offered && labels[memberLang] ? [{
+	}) : recorded ? choices : asking ? [{
+		key: "sorted",
+		text: asking.sorted
+	}, {
+		key: "stuck",
+		text: asking.stuck
+	}] : offered && labels[memberLang] ? [{
 		key: "yes",
 		text: labels[memberLang].yes
 	}, {
@@ -12496,8 +12654,31 @@ function App() {
 	async function memberSays(text, choice) {
 		const said = text.trim();
 		if (!backend || !said || step) return;
+		if (choice === "other") {
+			setOpening(null);
+			return;
+		}
 		const mine = run.current, id = nextId++, before = account?.ledger.length ?? 0;
-		const lang = choice?.startsWith("open:") ? choice.slice(5) : memberLang;
+		const lang = choice?.includes(":") ? choice.split(":")[1] : memberLang;
+		if (lines.length === 0 && opening) {
+			const first = choice?.includes(":") ? lang : local, words = guess(first);
+			setLines([{
+				id: nextId++,
+				from: "ai",
+				text: words,
+				lang: first,
+				seen: Object.fromEntries(Object.keys(moments).map((l) => [l, {
+					text: guess(l),
+					problems: []
+				}]))
+			}]);
+			try {
+				await backend.opened(opening.issue, words);
+			} catch (e) {
+				setError(e.message);
+				return;
+			}
+		}
 		setLines((x) => [...x, {
 			id,
 			from: "member",
@@ -12508,7 +12689,7 @@ function App() {
 				problems: []
 			} }
 		}]);
-		if (choice?.startsWith("open:")) setMemberLang(lang);
+		if (choice?.includes(":")) setMemberLang(lang);
 		setMemberText("");
 		setChoices([]);
 		setError("");
@@ -12577,6 +12758,17 @@ function App() {
 	async function give(to) {
 		await backend?.owner(to);
 		setOwner(to);
+		if (to === "person" && !deskText) draft();
+	}
+	async function draft() {
+		if (!backend || recorded) return;
+		const mine = run.current;
+		setDrafting(true);
+		const text = await backend.draft(desk).catch(() => "");
+		if (mine === run.current) {
+			setDrafting(false);
+			if (text) setDeskText((x) => x || text);
+		}
 	}
 	const shown = lines.find((l) => l.id === picked) ?? lines.findLast((l) => l.from === "ai");
 	const queue = account?.handoffs.at(-1)?.queue ?? "support";
@@ -12585,9 +12777,9 @@ function App() {
 		"data-view": view,
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
-				className: "top",
+				className: "setup",
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("h1", { children: "StreamCo support" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("h1", { children: "Demo setup" }),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("label", { children: ["Member is in", /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 						id: "country",
 						value: country,
@@ -12613,7 +12805,8 @@ function App() {
 						type: "button",
 						onClick: () => void start(),
 						children: "Start over"
-					})
+					}),
+					now && /* @__PURE__ */ import_jsx_runtime.jsxs("details", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("summary", { children: "What's really going on" }), /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [now.truth, " The AI isn't told this."] })] })
 				]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
@@ -12647,7 +12840,14 @@ function App() {
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "phone-top",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "StreamCo" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person) })]
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "StreamCo" }),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person) }),
+								owner === "person" && desk !== memberLang && moments[memberLang] && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "translated",
+									children: moments[memberLang].translated
+								})
+							]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "log",
@@ -12657,10 +12857,13 @@ function App() {
 								lines.length === 0 && t && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "hello",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										dir: "auto",
+										children: opening ? guess(local) : t.hello
+									}), local !== "en" && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										lang: "en",
 										dir: "ltr",
-										children: labels.en.hello
-									}), local !== "en" && /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: t.hello })]
+										children: opening ? guess("en") : labels.en.hello
+									})]
 								}),
 								lines.map((l) => /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: `bubble ${l.from}`,
@@ -12679,13 +12882,17 @@ function App() {
 								})
 							]
 						}),
+						asking && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "asking",
+							children: asking.check
+						}),
 						picks.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "picks",
 							children: picks.map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
-								lang: c.key.startsWith("open:") ? c.key.slice(5) : spoken,
+								lang: c.key.split(":")[1] ?? spoken,
 								dir: "auto",
-								onClick: () => void memberSays(c.text, recorded || c.key.startsWith("open:") ? c.key : void 0),
+								onClick: () => void memberSays(c.text, recorded || c.key.includes(":") || c.key === "other" ? c.key : void 0),
 								children: c.text
 							}, c.key))
 						}),
@@ -12790,15 +12997,21 @@ function App() {
 							e.preventDefault();
 							personSays(deskText);
 						},
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+							rows: deskText.length > 50 ? 5 : 1,
 							id: "desk-message",
 							value: deskText,
 							onChange: (e) => setDeskText(e.target.value),
 							dir: "auto",
 							maxLength: 1e3,
 							"aria-label": "Message as support",
-							placeholder: `Reply in ${language(desk)}`,
-							autoComplete: "off"
+							placeholder: drafting ? "Drafting a first reply" : `Reply in ${language(desk)}`,
+							onKeyDown: (e) => {
+								if (e.key === "Enter" && !e.shiftKey) {
+									e.preventDefault();
+									personSays(deskText);
+								}
+							}
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							disabled: sending || !deskText.trim(),
 							children: ["Send in ", language(memberLang)]
@@ -12809,7 +13022,7 @@ function App() {
 			/* @__PURE__ */ import_jsx_runtime.jsx(CasePanel, {
 				account,
 				line: shown,
-				truth: lines.length ? void 0 : now?.truth,
+				sorted: lines.findLast((l) => l.from === "ai")?.trace?.sorted,
 				open: owner !== "ai"
 			}),
 			error && backend && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {

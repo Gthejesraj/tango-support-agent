@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from .copydeck import detect_language, say
+from .copydeck import LANGS, detect_language, say
 from .schemas import Action, Decision, Handoff, Reply, Understanding
 from .worlds import PRICES
 
@@ -19,6 +19,7 @@ WORDS = {  # first match wins, so the order matters
     "double_charge": r"twice|two charges|double|दो बार|दो चार्ज|ಎರಡು ಬಾರಿ|ಎರಡು ಚಾರ್ಜ್",
     "plan_change": r"plan|upgrade|downgrade|refund|Solo|Duo|House|प्लान|रिफंड|ಪ್ಲಾನ್|ರಿಫಂಡ್",
 }
+STUCK = r"still (stuck|not|doesn't|won't)|अब भी (दिक्कत|नहीं)|ಇನ್ನೂ (ಸರಿ|ಸಮಸ್ಯೆ)"
 QUERIES = {
     "double_charge": "charged twice duplicate pending hold", "cancelled_but_billed": "cancelled and still got billed",
     "plan_change": "change plan refund policy", "playback": "error TV supported", "account_security": "unknown device someone in my account",
@@ -46,7 +47,12 @@ class OfflineLLM:
         code = re.search(r"\b\d{6}\b", t)
         plans = re.findall(rf"\b({'|'.join(PRICES)})\b", t)  # "from House to Duo" means Duo
         wants = [w for w, rx in (("refund", r"refund|money back|रिफंड|पैसे वापस|ರಿಫಂಡ್|ಹಣ ವಾಪಸ್"), ("cancel", r"cancel|कैंसल|ಕ್ಯಾನ್ಸಲ್")) if hit(rx)]
+        opened = p.get("opened_with")
+        if opened and yes and issue == "other":
+            issue = opened["issue"]
+        stuck = hit(STUCK)
         return Understanding(
+            still_stuck=stuck,
             language=lang, issue=issue, summary=f"Member says: {t}", help_query=QUERIES.get(issue, t),
             reply_to_offer=("yes" if yes else "no" if no else "unclear") if offer else "none", wants=wants,
             new_plan=plans[-1] if plans and issue == "plan_change" else None, code=code.group() if code else None,
@@ -54,7 +60,13 @@ class OfflineLLM:
             knows_device="yes" if hit(r"new tv|bought|that's (mine|my)|नया टीवी|खरीद|ಹೊಸ ಟಿವಿ|ತಗೊಂಡ") else "no" if no else "unknown",
             wants_person=hit(r"\b(human|real person|talk to (a person|someone)|agent)\b|इंसान से|ವ್ಯಕ್ತಿಯೊಂದಿಗೆ|ಮನುಷ್ಯ"),
             side_question="How do downloads work on each plan?" if hit(r"download|डाउनलोड|ಡೌನ್‌ಲೋಡ್") else "",
-            finished=hit(r"thank|bye|धन्यवाद|शुक्रिया|ಧನ್ಯವಾದ") and not offer, upset=hit(r"ridiculous|fed up|!!|हद है|ಸಾಕಾಗಿದೆ"))
+            finished=hit(r"thank|bye|sorted|धन्यवाद|शुक्रिया|हो गया, ठीक|ಧನ್ಯವಾದ|ಸರಿಯಾಯಿತು") and not offer and not stuck, upset=hit(r"ridiculous|fed up|!!|हद है|ಸಾಕಾಗಿದೆ"))
+
+    def _draft(self, p) -> Reply:
+        from .evals.scenarios import openers
+
+        lang = next((k for k, v in LANGS.items() if v == p["language"]), "en")
+        return Reply(text=openers()["lines"]["desk_hello"][lang])
 
     def _respond(self, p) -> Reply:
         text = p["template"]
@@ -65,9 +77,11 @@ class OfflineLLM:
     def _decide(self, p) -> Decision:
         u, ev, lang = Understanding(**p["member"]), p["evidence"], p["language"]
         if u.finished:
-            return Decision(move="answer", reason="They are done.")
+            return Decision(move="answer", check_in=False, reason="They are done.")
         if u.reply_to_offer == "no":
-            return Decision(move="answer", draft=say("declined", lang), reason="They said no to the offer.")
+            return Decision(move="answer", draft=say("declined", lang), check_in=False, reason="They said no to the offer.")
+        if u.still_stuck:
+            return Decision(move="clarify", draft=say("still_stuck", lang), reason="The last answer didn't help.")
         if p["issue"] == "other":
             return Decision(move="clarify", draft=say("clarify_issue", lang), reason="The topic is not clear yet.")
         if any(isinstance(v, dict) and v.get("unavailable") for v in ev.values()):
@@ -94,14 +108,14 @@ class OfflineLLM:
         c = rows[0]
         if a["status"] == "active":
             acts = [Action(name="cancel_membership")] + ([Action(name="refund_charge", charge_id=c["id"])] if c["refundable"] else [])
-            return Decision(move="confirm", actions=acts, draft=say("found_not_finished", lang, date=c["date"], amount=c["amount"]), reason="The cancel page was opened but never finished.")
+            return Decision(move="confirm", actions=acts, draft=say("found_restarted", lang, date=c["date"], amount=c["amount"]), reason="The membership was cancelled, then restarted from the TV.")
         if c["date"] > a["cancelled_on"] and c["refundable"]:
             return Decision(move="confirm", actions=[Action(name="refund_charge", charge_id=c["id"])],
                             draft=say("found_our_mistake", lang, cancelled=a["cancelled_on"], amount=c["amount"], date=c["date"]), reason="The charge is dated after a finished cancellation.")
         live = next((x for x in other if x["status"] == "active" and x["last_charge"]), None)
         if live:
             return Decision(move="answer", draft=say("explain_second_account", lang, email=live["email"], **live["last_charge"]), reason="Another active account uses the same card.")
-        return Decision(move="answer", draft=say("explain_cancelled_after", lang, amount=c["amount"], date=c["date"], cancelled=a["cancelled_on"], until=a["access_until"]), reason="The renewal came before the cancellation and is past 14 days.")
+        return Decision(move="answer", draft=say("explain_cancelled_after", lang, amount=c["amount"], date=c["date"], cancelled=a["cancelled_on"], until=a["access_until"]), check_in=False, reason="The renewal came before the cancellation and is past 14 days.")
 
     def _d_plan_change(self, u, ev, lang):
         a, c = ev["get_account"], ev["list_charges"]["charges"][0]
@@ -115,7 +129,7 @@ class OfflineLLM:
         if "refund" in u.wants:
             if c["refundable"]:
                 return Decision(move="confirm", actions=[Action(name="refund_charge", charge_id=c["id"])], draft=say("found_refundable", lang, amount=c["amount"], date=c["date"]), reason="Inside the 14 day window.")
-            return Decision(move="answer", draft=say("explain_too_late", lang, amount=c["amount"], date=c["date"], renews=a["renews_on"]), reason=f"Not refundable: {c['why_not']}.")
+            return Decision(move="answer", draft=say("explain_too_late", lang, amount=c["amount"], date=c["date"], renews=a["renews_on"]), check_in=False, reason=f"Not refundable: {c['why_not']}.")
         return Decision(move="clarify", draft=say("clarify_plan", lang, plan=a["plan"]), reason="Which plan is theirs to choose.")
 
     def _d_playback(self, u, ev, lang):

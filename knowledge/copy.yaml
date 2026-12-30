@@ -61,10 +61,10 @@ found_duplicate:
   en: "You're right, there are two settled charges of {amount} on {date}, and one is a mistake."
   hi: "आप सही हैं, {date} को {amount} के दो चार्ज हुए हैं और उनमें से एक गलती से हुआ है।"
   kn: "ನೀವು ಹೇಳಿದ್ದು ಸರಿ, {date} ರಂದು {amount} ಎರಡು ಬಾರಿ ಕಡಿತವಾಗಿದೆ, ಅದರಲ್ಲಿ ಒಂದು ತಪ್ಪಾಗಿ ಆಗಿದೆ."
-found_not_finished:
-  en: "The cancellation was started but the last step was never confirmed, so your membership renewed on {date} for {amount}."
-  hi: "कैंसल करना शुरू हुआ था पर आखिरी स्टेप पूरा नहीं हुआ, इसलिए {date} को {amount} में मेंबरशिप रिन्यू हो गई।"
-  kn: "ಕ್ಯಾನ್ಸಲ್ ಶುರುವಾಗಿತ್ತು, ಆದರೆ ಕೊನೆಯ ಹಂತ ಮುಗಿದಿರಲಿಲ್ಲ, ಹಾಗಾಗಿ {date} ರಂದು {amount} ಗೆ ಮೆಂಬರ್‌ಶಿಪ್ ರಿನ್ಯೂ ಆಯಿತು."
+found_restarted:
+  en: "Your cancellation worked, but the membership was restarted on {date} from the living room TV. That's why you were charged {amount}."
+  hi: "आपका कैंसलेशन हो गया था, पर {date} को लिविंग रूम के टीवी से मेंबरशिप फिर शुरू हो गई। इसीलिए {amount} कटे।"
+  kn: "ನಿಮ್ಮ ಕ್ಯಾನ್ಸಲ್ ಆಗಿತ್ತು, ಆದರೆ {date} ರಂದು ಲಿವಿಂಗ್ ರೂಮ್ ಟಿವಿಯಿಂದ ಮೆಂಬರ್‌ಶಿಪ್ ಮತ್ತೆ ಶುರುವಾಗಿದೆ. ಅದಕ್ಕೇ {amount} ಕಡಿತವಾಗಿದೆ."
 found_our_mistake:
   en: "Your cancellation on {cancelled} was complete, and we still charged you {amount} on {date}. That's our mistake, and I'm sorry."
   hi: "आपकी मेंबरशिप {cancelled} को कैंसल हो चुकी थी, फिर भी हमने {date} को {amount} काट लिए। यह हमारी गलती है, माफ़ कीजिए।"
@@ -96,9 +96,9 @@ do_refund:
   hi: "{amount} का रिफंड कर"
   kn: "{amount} ರಿಫಂಡ್ ಮಾಡಬಹುದು"
 do_cancel:
-  en: "finish the cancellation"
-  hi: "कैंसलेशन पूरा कर"
-  kn: "ಕ್ಯಾನ್ಸಲ್ ಪೂರ್ಣಗೊಳಿಸಬಹುದು"
+  en: "cancel it again"
+  hi: "इसे फिर से कैंसल कर"
+  kn: "ಮತ್ತೆ ಕ್ಯಾನ್ಸಲ್ ಮಾಡಬಹುದು"
 do_plan:
   en: "switch you to {new}"
   hi: "आपको {new} पर बदल"
@@ -248,3 +248,11 @@ handoff_failed:
   en: "I tried to pass this to a person and that didn't go through either. Nothing has changed on your account. Please message us again in a few minutes."
   hi: "मैंने इसे किसी व्यक्ति को देने की कोशिश की, पर वह भी नहीं हो पाया। आपके अकाउंट में कुछ नहीं बदला है। कुछ मिनट बाद हमें फिर से मैसेज कीजिए।"
   kn: "ಇದನ್ನು ಒಬ್ಬ ವ್ಯಕ್ತಿಗೆ ಕೊಡಲು ಪ್ರಯತ್ನಿಸಿದೆ, ಅದೂ ಆಗಲಿಲ್ಲ. ನಿಮ್ಮ ಅಕೌಂಟ್‌ನಲ್ಲಿ ಏನೂ ಬದಲಾಗಿಲ್ಲ. ಕೆಲವು ನಿಮಿಷ ಬಿಟ್ಟು ಮತ್ತೆ ಮೆಸೇಜ್ ಮಾಡಿ."
+still_stuck:
+  en: "Sorry about that. What do you see on the screen now?"
+  hi: "माफ़ कीजिए। अभी स्क्रीन पर क्या दिख रहा है?"
+  kn: "ಕ್ಷಮಿಸಿ. ಈಗ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಏನು ಕಾಣುತ್ತಿದೆ?"
+why_not_fixed:
+  en: "what I tried didn't fix it"
+  hi: "मैंने जो किया उससे यह ठीक नहीं हुआ"
+  kn: "ನಾನು ಮಾಡಿದ್ದರಿಂದ ಇದು ಸರಿಯಾಗಲಿಲ್ಲ"

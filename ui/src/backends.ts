@@ -1,5 +1,5 @@
 import { Agent, Languages, translate, type Kit, type Model } from "./engine";
-import type { Account, Backend, Choice, Market, OnStep, Owner, Reply, Seen, Sent, Situation, Trace } from "./types";
+import type { Account, Backend, Choice, Market, OnStep, Opening, Owner, Reply, Seen, Sent, Situation, Trace } from "./types";
 
 async function json<T>(url: string, body?: unknown): Promise<T> {
   const r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
@@ -14,7 +14,9 @@ export async function server(): Promise<Backend> {
   return {
     kind: "server", situations: info.situations, market: info, deskLanguages: Object.keys(info.languages),
     note: info.offline ? "Demo mode, no AI model connected. It knows English, Hindi and Kannada, and doesn't translate." : `Running on ${info.model}.`,
-    async start(situation) { const r = await json<{ id: string; account: Account }>("/api/chats", { situation }); id = r.id; return r.account; },
+    async start(situation) { const r = await json<{ id: string; account: Account; opening: Opening | null }>("/api/chats", { situation }); id = r.id; return r; },
+    async opened(issue, text) { await json(`/api/chats/${id}/opened`, { issue, text }); },
+    async draft(desk) { return (await json<{ text: string }>(`/api/chats/${id}/draft`, { desk_lang: desk })).text; },
     async member(text, desk) {
       const r = await json<{ language: string; owner: Owner; account: Account; member_seen: Seen | null; reply: { text: string; trace: Trace; seen: Seen | null } | null }>(`/api/chats/${id}/messages`, { text, desk_lang: desk });
       const seen = (s: Seen | null) => (s ? { [desk]: s } : undefined);
@@ -53,7 +55,9 @@ export async function live(sample: Sample, onStep: OnStep): Promise<Backend> {
   return {
     kind: "live", situations: kit.situations, market: kit as unknown as Market, deskLanguages: Object.keys(kit.languages),
     note: "Live on Claude, using your account. The company and the member are made up.",
-    async start(situation) { owner = "ai"; agent = new Agent(kit, model, kit.situations.find((s: Situation) => s.key === situation).rows, onStep); return agent.tools.view() as Account; },
+    async start(situation) { owner = "ai"; agent = new Agent(kit, model, kit.situations.find((s: Situation) => s.key === situation).rows, onStep); return { account: agent.tools.view() as Account, opening: agent.opening() as Opening | null }; },
+    async opened(issue, text) { agent.setOpened(issue, text); },
+    draft: (desk) => agent.draft(desk),
     async member(text) {
       const mine = agent;
       if (owner !== "ai") {
@@ -82,7 +86,7 @@ export async function live(sample: Sample, onStep: OnStep): Promise<Backend> {
 type Stored = { text: string; ended: boolean; account: number; trace: Trace & { tools: unknown } };
 type Data = {
   info: { situations: Situation[] } & Market; lines: Record<string, Record<string, string>>; pool: unknown[];
-  chats: Record<string, { start: number; nodes: Record<string, [number, string[]]> }>;
+  chats: Record<string, { start: number; opening: Opening | null; nodes: Record<string, [number, string[]]> }>;
 };
 export async function recorded(): Promise<Backend> {
   const d = await json<Data>("./demo-data.json"), langs = ["en", "hi", "kn"];
@@ -95,12 +99,15 @@ export async function recorded(): Promise<Backend> {
     kind: "recorded", situations: d.info.situations,
     market: { ...d.info, countries: d.info.countries.filter((c) => c.code === "US" || langs.includes(c.local)) }, deskLanguages: langs,
     note: "Recorded demo in English, Hindi and Kannada. Tap a reply to see what the agent answered.",
-    async start(s) { situation = s; path = []; owner = "ai"; account = d.pool[d.chats[`${s}.en`].start] as Account; return account; },
+    async start(s) { situation = s; path = []; owner = "ai"; const c = d.chats[`${s}.en`]; account = d.pool[c.start] as Account; return { account, opening: c.opening }; },
+    async opened() {},
+    async draft() { return ""; },
     async member(text, _desk, key): Promise<Reply> {
-      const words = key?.startsWith("open:") ? d.info.situations.find((s) => s.key === situation)!.openers : d.lines[key!];
-      if (key?.startsWith("open:")) lang = key.slice(5);
+      const opener = key?.startsWith("open:");
+      if (key?.includes(":")) { lang = key.split(":")[1]; if (!opener) key = key.split(":")[0]; }
+      const words = opener ? d.info.situations.find((s) => s.key === situation)!.openers : d.lines[key!];
       if (owner !== "ai") return { language: lang, owner, account, memberSeen: each((l) => words[l]), reply: null, choices: [choice("thanks")] };
-      if (!key?.startsWith("open:")) path.push(key!);
+      if (!opener) path.push(key!);
       const [, next] = at(lang), a = stored(lang);
       account = d.pool[a.account] as Account;
       if (account.handoffs.length) owner = "waiting";

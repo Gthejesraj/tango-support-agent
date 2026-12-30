@@ -30,12 +30,12 @@ kit = {
     "situations": [{"key": w.key, "issue": w.issue, "title": w.title, "truth": w.truth, "rows": full_rows(w),
                     "openers": openers()[w.key] | openers()["more"][w.issue]} for w in worlds.WORLDS.values()],
     "limits": {"window": tools.REFUND_WINDOW_DAYS, "duplicate": tools.DUPLICATE_WINDOW_DAYS, "cooldown": tools.REFUND_COOLDOWN_DAYS,
-               "max": tools.MAX_REFUND_CENTS, "tries": tools.MAX_VERIFY_FAILURES, "clarify": policy.MAX_CLARIFY},
+               "max": tools.MAX_REFUND_CENTS, "tries": tools.MAX_VERIFY_FAILURES, "clarify": policy.MAX_CLARIFY, "stuck": policy.MAX_STUCK},
     "articles": HelpIndex.default().articles, "stop": sorted(STOP), "copy": deck(), "months": MONTHS,
     "languages": languages.LANGUAGES, "scripts": languages.SCRIPTS, "keep": languages.KEEP,
     "lookups": designed.LOOKUPS, "queues": policy.QUEUES, "needsPerson": sorted(policy.NEEDS_PERSON), "claims": policy.CLAIMS,
-    "prompts": {"understand": designed.UNDERSTAND, "decide": designed.DECIDE, "respond": designed.RESPOND, "translate": translate.TRANSLATE},
-    "schemas": {"understand": Understanding.model_json_schema(), "decide": Decision.model_json_schema(), "respond": Reply.model_json_schema(),
+    "prompts": {"understand": designed.UNDERSTAND, "decide": designed.DECIDE, "respond": designed.RESPOND, "draft": designed.DRAFT, "translate": translate.TRANSLATE},
+    "schemas": {"understand": Understanding.model_json_schema(), "decide": Decision.model_json_schema(), "respond": Reply.model_json_schema(), "draft": Reply.model_json_schema(),
                 "translate": translate.Translation.model_json_schema()},
 }
 out = Path(__file__).parents[1] / "ui" / "demo" / "kit.json"

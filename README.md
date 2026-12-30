@@ -10,7 +10,7 @@ An AI agent answers first. It reads the account, asks before it changes anything
 
 The member's phone is on the left. The support team sees the same chat in their own language, why the AI answered that way, and what changed on the account. Yellow always means a person.
 
-Pick a country, and the member starts with one message in English and one in the local language. They can still write in anything.
+The member sees their local language first and English second, and can write in anything. The bar at the top is only for setting up the demo.
 
 ## The problem
 
@@ -41,10 +41,12 @@ flowchart LR
 Yellow is the model. Green is plain code. The model handles language and judgement, and code handles permission, money and truth.
 
 - **20 situations** across 5 issues: charged twice, cancelled but billed, plan or refund, TV errors (including a live final that won't start), stranger in the account
+- **It starts with what it already knows**: "I see two $13.99 charges on Jan 13. Is that what you're here about?"
+- **It checks that it helped**, and brings in a person if two fixes don't
 - **Nothing changes without a yes**, and a yes runs exactly what was offered
 - **No code is sent to a hacked email**, and nothing changes until the member is verified
 - **If a tool goes silent**, the agent checks what really happened before trying again
-- **Handoffs carry the whole story**, so nobody has to repeat it
+- **Handoffs carry the whole story**, so nobody has to repeat it, plus a draft first message
 - **A person can take over at any point**, and hand the chat back to the AI
 - **Translations are checked**: if an amount, code, email or plan name changes, the team gets a warning
 
@@ -52,6 +54,7 @@ Yellow is the model. Green is plain code. The model handles language and judgeme
 
 | Question | Where it's answered |
 |---|---|
+| What do members really ask? | [What the help pages and 1,099 real chats showed](design/00-what-members-ask.md) |
 | What should a good conversation sound like? | [15 sample conversations](design/01-sample-conversations.md) |
 | When should it explain, ask, act or hand off? What does it remember? | [Conversation policy](design/02-conversation-policy.md) |
 | What does "good" mean, and what blocks a release? | [Quality standard](design/05-quality-standard.md) |
@@ -79,7 +82,7 @@ streamco serve
 
 ### The page with no server
 
-`docs/` is a static page, served by GitHub Pages. The whole agent also runs in the browser (`ui/src/engine.ts`), fed by prompts, rules data and wording exported from Python. A test replays 600 recorded chats through both and fails if one reply differs.
+`docs/` is a static page, served by GitHub Pages. The whole agent also runs in the browser (`ui/src/engine.ts`), fed by prompts, rules data and wording exported from Python. A test replays 774 recorded chats through both and fails if one reply differs.
 
 - Opened as a Claude artifact, it runs on Claude live and handles any language.
 - Anywhere else, it plays recorded answers in English, Hindi and Kannada.

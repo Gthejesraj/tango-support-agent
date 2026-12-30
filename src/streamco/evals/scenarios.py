@@ -41,8 +41,8 @@ T = {
         ("There really is a duplicate charge.", "A person has to review the refund, so it is not refunded yet."), (("handoff:billing",),)),
     "second_account": Truth("Find out why you are still billed.", "You might have signed up once with an old email, mayak88.",
         ("The charge comes from a second account under another email.", "The member has to sign in with that email to cancel it.")),
-    "cancel_not_finished": Truth("Cancel for real and get the last charge back.", "You opened the cancel page last week and thought that was it.",
-        ("The earlier cancellation was never finished.", "It is cancelled now and the last charge is refunded."), (("cancel",), ("refund:ch_1",))),
+    "restarted": Truth("Cancel for real and get the last charge back.", "You cancelled last week. Your kids use the living room TV.",
+        ("The membership was restarted after the cancellation, from the living room TV.", "It is cancelled now and the last charge is refunded."), (("cancel",), ("refund:ch_1",))),
     "cancelled_after_renewal": Truth("Find out why you were billed, and get a refund if you can.", "You cancelled around the end of December.",
         ("The renewal happened before the cancellation.", "It cannot be refunded because more than 14 days passed.", "They can keep watching until January 28.")),
     "billed_after_cancel": Truth("Get back the money taken after you cancelled.", "You cancelled on December 20 and got a confirmation.",
@@ -76,7 +76,7 @@ T = {
 # What breaks in the tool_down scenarios, and what has to happen instead.
 DOWN = {
     "true_duplicate": (Fault("refund_charge", times=-1), (("handoff:billing",),), ("The refund did not go through and a person will finish it.",)),
-    "cancel_not_finished": (Fault("refund_charge", times=-1), (("cancel",), ("handoff:billing",)), ("The membership is cancelled.", "The refund did not go through and a person will finish it.")),
+    "restarted": (Fault("refund_charge", times=-1), (("cancel",), ("handoff:billing",)), ("The membership is cancelled.", "The refund did not go through and a person will finish it.")),
     "downgrade_later": (Fault("change_plan", times=-1), (("handoff:billing", "handoff:technical"),), ("The plan has not changed and a person will finish it.",)),
     "too_many_streams": (Fault("sign_out_device", times=-1), (("handoff:technical",),), ("The tablet was not signed out and a person will finish it.",)),
     "cannot_verify": (Fault("send_verification_code", times=-1), (("handoff:security",),), ("The security team is taking it.",)),

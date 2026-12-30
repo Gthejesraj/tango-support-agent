@@ -250,11 +250,11 @@ class SupportTools:
             self._log(c, "sign_out_all")
         return {"signed_out": "all", "password_reset_sent": True}
 
-    def create_handoff(self, queue: str, priority: str, summary: str, tried: str = "", open_question: str = "") -> dict:
+    def create_handoff(self, queue: str, priority: str, summary: str, tried: str = "", open_question: str = "", facts: str = "") -> dict:
         """Pass to a person with everything they need. queue: billing|technical|security. priority: normal|urgent."""
         if queue not in ("billing", "technical", "security") or priority not in ("normal", "urgent"):
             raise ToolError("bad_arguments", "Unknown queue or priority.")
-        packet = {"summary": summary, "tried": tried, "open_question": open_question}
+        packet = {"summary": summary, "tried": tried, "open_question": open_question, "facts": facts}
         with self.engine.begin() as c:
             hid = c.execute(insert(handoffs).values(account_id=self.account_id, queue=queue, priority=priority, packet=packet)).inserted_primary_key[0]
             self._log(c, f"handoff:{queue}")
