@@ -1,0 +1,250 @@
+# What the agent says in each language, written per language instead of translated line by line.
+# Used as fallback wording, by the scripted version (A), and by offline demo mode.
+# Hindi uses "aap" forms, Kannada uses "neevu" forms. Everyday loan words (refund, plan, account) stay.
+# Status: drafted, waiting for a native speaker review. Track changes in design/02-conversation-policy.md.
+
+confirm_one:
+  en: "{found} I can {what}. Should I go ahead?"
+  hi: "{found} मैं {what} सकता हूँ। क्या मैं यह कर दूँ?"
+  kn: "{found} ನಾನು {what}. ಮುಂದುವರಿಯಲೇ?"
+declined:
+  en: "No problem, I haven't changed anything. What would you like to do instead?"
+  hi: "ठीक है, मैंने कुछ नहीं बदला है। आप आगे क्या करना चाहेंगे?"
+  kn: "ಸರಿ, ನಾನು ಏನನ್ನೂ ಬದಲಾಯಿಸಿಲ್ಲ. ಮುಂದೆ ಏನು ಮಾಡಬೇಕು ಹೇಳಿ?"
+clarify_issue:
+  en: "I can see your account. Is this about a charge, your plan, something not playing, or someone using your account?"
+  hi: "आपका अकाउंट मेरे सामने है। दिक्कत किसी चार्ज की है, प्लान की, वीडियो न चलने की, या कोई और आपका अकाउंट इस्तेमाल कर रहा है?"
+  kn: "ನಿಮ್ಮ ಅಕೌಂಟ್ ನನಗೆ ಕಾಣುತ್ತಿದೆ. ಸಮಸ್ಯೆ ಹಣ ಕಡಿತದ್ದೇ, ಪ್ಲಾನ್‌ದೇ, ವಿಡಿಯೋ ಪ್ಲೇ ಆಗದ್ದೇ, ಅಥವಾ ಬೇರೆಯವರು ನಿಮ್ಮ ಅಕೌಂಟ್ ಬಳಸುತ್ತಿದ್ದಾರೆಯೇ?"
+clarify_plan:
+  en: "Do you want to change your plan or get a refund? You're on {plan} now. Solo is $8.99, Duo is $13.99 and House is $19.99 a month."
+  hi: "आप प्लान बदलना चाहते हैं या रिफंड चाहते हैं? अभी आप {plan} पर हैं। हर महीने Solo $8.99, Duo $13.99 और House $19.99 का है।"
+  kn: "ಪ್ಲಾನ್ ಬದಲಾಯಿಸಬೇಕೇ ಅಥವಾ ರಿಫಂಡ್ ಬೇಕೇ? ಈಗ ನೀವು {plan} ಪ್ಲಾನ್‌ನಲ್ಲಿದ್ದೀರಿ. ತಿಂಗಳಿಗೆ Solo $8.99, Duo $13.99, House $19.99."
+clarify_other:
+  en: "I looked at your account and nothing there explains this yet. What do you see on the screen when it happens?"
+  hi: "मैंने आपका अकाउंट देखा, पर वहाँ से वजह साफ़ नहीं है। जब ऐसा होता है तब स्क्रीन पर क्या दिखता है?"
+  kn: "ನಿಮ್ಮ ಅಕೌಂಟ್ ನೋಡಿದೆ, ಆದರೆ ಕಾರಣ ಇನ್ನೂ ಗೊತ್ತಾಗಿಲ್ಲ. ಹೀಗಾದಾಗ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಏನು ಕಾಣುತ್ತದೆ?"
+ask_code:
+  en: "I see a {device} in {city} that first signed in on {date}. Before I touch anything I need to know it's you. I sent a 6 digit code to {email}. What does it say?"
+  hi: "मुझे {city} में एक {device} दिख रहा है जो पहली बार {date} को साइन इन हुआ। कुछ भी बदलने से पहले मुझे पक्का करना है कि यह आप ही हैं। मैंने {email} पर 6 अंकों का कोड भेजा है। वह क्या है?"
+  kn: "{city} ನಲ್ಲಿ ಒಂದು {device} ಕಾಣುತ್ತಿದೆ, ಅದು ಮೊದಲು {date} ರಂದು ಸೈನ್ ಇನ್ ಆಗಿದೆ. ಏನನ್ನಾದರೂ ಬದಲಾಯಿಸುವ ಮೊದಲು ಇದು ನೀವೇ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಬೇಕು. {email} ಗೆ 6 ಅಂಕಿಯ ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇನೆ. ಅದು ಏನು?"
+wrong_code:
+  en: "That code didn't match. Can you check the newest email and try again? If you can't open that email, tell me."
+  hi: "यह कोड मेल नहीं खाया। सबसे नया ईमेल देखकर फिर से बताएँगे? अगर वह ईमेल नहीं खुल रहा, तो मुझे बता दीजिए।"
+  kn: "ಆ ಕೋಡ್ ಹೊಂದಲಿಲ್ಲ. ಹೊಸ ಇಮೇಲ್ ನೋಡಿ ಮತ್ತೊಮ್ಮೆ ಹೇಳುತ್ತೀರಾ? ಆ ಇಮೇಲ್ ತೆರೆಯಲು ಆಗದಿದ್ದರೆ ತಿಳಿಸಿ."
+ask_new_device:
+  en: "The only new device is a {device} in {city}, your usual city. It first signed in on {date}. Did you get a new TV around then?"
+  hi: "नया डिवाइस बस एक {device} है, आपके ही शहर {city} में। यह पहली बार {date} को साइन इन हुआ। क्या आपने उन दिनों नया टीवी लिया था?"
+  kn: "ಹೊಸ ಡಿವೈಸ್ ಒಂದೇ, {device}, ಅದು ನಿಮ್ಮ ಊರಾದ {city} ನಲ್ಲೇ ಇದೆ. ಮೊದಲು {date} ರಂದು ಸೈನ್ ಇನ್ ಆಗಿದೆ. ಆ ಸಮಯದಲ್ಲಿ ಹೊಸ ಟಿವಿ ತಗೊಂಡಿದ್ರಾ?"
+handoff:
+  en: "I'm passing this to our {queue} team because {why}. They have the full story, so you won't have to repeat it."
+  hi: "मैं यह मामला हमारी {queue} टीम को दे रहा हूँ, क्योंकि {why}। उनके पास पूरी जानकारी है, आपको दोबारा बताना नहीं पड़ेगा।"
+  kn: "ಇದನ್ನು ನಮ್ಮ {queue} ತಂಡಕ್ಕೆ ಕೊಡುತ್ತಿದ್ದೇನೆ, ಏಕೆಂದರೆ {why}. ಅವರ ಬಳಿ ಪೂರ್ತಿ ವಿವರ ಇದೆ, ನೀವು ಮತ್ತೆ ಹೇಳಬೇಕಾಗಿಲ್ಲ."
+action_failed:
+  en: "I tried, but it did not go through, so nothing has changed yet."
+  hi: "मैंने कोशिश की, पर यह पूरा नहीं हुआ, इसलिए अभी कुछ नहीं बदला है।"
+  kn: "ನಾನು ಪ್ರಯತ್ನಿಸಿದೆ, ಆದರೆ ಅದು ಪೂರ್ಣವಾಗಲಿಲ್ಲ, ಹಾಗಾಗಿ ಇನ್ನೂ ಏನೂ ಬದಲಾಗಿಲ್ಲ."
+partly_failed:
+  en: "The rest did not go through."
+  hi: "बाकी काम पूरा नहीं हुआ।"
+  kn: "ಉಳಿದದ್ದು ಪೂರ್ಣವಾಗಲಿಲ್ಲ."
+system_trouble:
+  en: "I can't open part of your account right now, and I don't want to guess."
+  hi: "अभी आपके अकाउंट का कुछ हिस्सा नहीं खुल रहा, और मैं अंदाज़ा नहीं लगाना चाहता।"
+  kn: "ಈಗ ನಿಮ್ಮ ಅಕೌಂಟ್‌ನ ಸ್ವಲ್ಪ ಭಾಗ ತೆರೆಯುತ್ತಿಲ್ಲ, ಮತ್ತು ನಾನು ಊಹೆ ಮಾಡಲು ಬಯಸುವುದಿಲ್ಲ."
+goodbye:
+  en: "You're welcome. Take care."
+  hi: "आपका स्वागत है। अपना ध्यान रखिए।"
+  kn: "ಸಂತೋಷ. ಹುಷಾರಾಗಿರಿ."
+
+# What we found
+found_duplicate:
+  en: "You're right, there are two settled charges of {amount} on {date}, and one is a mistake."
+  hi: "आप सही हैं, {date} को {amount} के दो चार्ज हुए हैं और उनमें से एक गलती से हुआ है।"
+  kn: "ನೀವು ಹೇಳಿದ್ದು ಸರಿ, {date} ರಂದು {amount} ಎರಡು ಬಾರಿ ಕಡಿತವಾಗಿದೆ, ಅದರಲ್ಲಿ ಒಂದು ತಪ್ಪಾಗಿ ಆಗಿದೆ."
+found_not_finished:
+  en: "The cancellation was started but the last step was never confirmed, so your membership renewed on {date} for {amount}."
+  hi: "कैंसल करना शुरू हुआ था पर आखिरी स्टेप पूरा नहीं हुआ, इसलिए {date} को {amount} में मेंबरशिप रिन्यू हो गई।"
+  kn: "ಕ್ಯಾನ್ಸಲ್ ಶುರುವಾಗಿತ್ತು, ಆದರೆ ಕೊನೆಯ ಹಂತ ಮುಗಿದಿರಲಿಲ್ಲ, ಹಾಗಾಗಿ {date} ರಂದು {amount} ಗೆ ಮೆಂಬರ್‌ಶಿಪ್ ರಿನ್ಯೂ ಆಯಿತು."
+found_our_mistake:
+  en: "Your cancellation on {cancelled} was complete, and we still charged you {amount} on {date}. That's our mistake, and I'm sorry."
+  hi: "आपकी मेंबरशिप {cancelled} को कैंसल हो चुकी थी, फिर भी हमने {date} को {amount} काट लिए। यह हमारी गलती है, माफ़ कीजिए।"
+  kn: "ನಿಮ್ಮ ಮೆಂಬರ್‌ಶಿಪ್ {cancelled} ರಂದು ಪೂರ್ತಿ ಕ್ಯಾನ್ಸಲ್ ಆಗಿತ್ತು, ಆದರೂ {date} ರಂದು {amount} ಕಡಿತ ಮಾಡಿದ್ದೇವೆ. ಇದು ನಮ್ಮ ತಪ್ಪು, ಕ್ಷಮಿಸಿ."
+found_refundable:
+  en: "Your {amount} charge on {date} is inside the 14 day refund window."
+  hi: "{date} का {amount} का चार्ज 14 दिन की रिफंड अवधि के अंदर है।"
+  kn: "{date} ರ {amount} ಚಾರ್ಜ್ 14 ದಿನಗಳ ರಿಫಂಡ್ ಅವಧಿಯೊಳಗಿದೆ."
+found_plan_up:
+  en: "You're on {plan}. {new} is {price} a month and starts right away. You'd also pay the difference for the days left this month."
+  hi: "अभी आप {plan} पर हैं। {new} हर महीने {price} का है और तुरंत शुरू होगा। इस महीने के बचे दिनों का फ़र्क भी देना होगा।"
+  kn: "ಈಗ ನೀವು {plan} ನಲ್ಲಿದ್ದೀರಿ. {new} ತಿಂಗಳಿಗೆ {price}, ತಕ್ಷಣ ಶುರುವಾಗುತ್ತದೆ. ಈ ತಿಂಗಳ ಉಳಿದ ದಿನಗಳ ವ್ಯತ್ಯಾಸವನ್ನೂ ಕೊಡಬೇಕಾಗುತ್ತದೆ."
+found_plan_down:
+  en: "You're on {plan}. {new} is {price} a month and would start on {date}. You keep {plan} until then."
+  hi: "अभी आप {plan} पर हैं। {new} हर महीने {price} का है और {date} से शुरू होगा। तब तक {plan} चलता रहेगा।"
+  kn: "ಈಗ ನೀವು {plan} ನಲ್ಲಿದ್ದೀರಿ. {new} ತಿಂಗಳಿಗೆ {price}, {date} ರಿಂದ ಶುರುವಾಗುತ್ತದೆ. ಅಲ್ಲಿಯವರೆಗೆ {plan} ಇರುತ್ತದೆ."
+found_stream_in_use:
+  en: "Your plan allows {streams} stream at a time, and {device} is using it."
+  hi: "आपके प्लान में एक बार में {streams} स्ट्रीम चलती है, और अभी {device} उसे इस्तेमाल कर रहा है।"
+  kn: "ನಿಮ್ಮ ಪ್ಲಾನ್‌ನಲ್ಲಿ ಒಮ್ಮೆಗೆ {streams} ಸ್ಟ್ರೀಮ್ ಮಾತ್ರ, ಈಗ {device} ಅದನ್ನು ಬಳಸುತ್ತಿದೆ."
+found_verified:
+  en: "Thanks, that code is right."
+  hi: "धन्यवाद, कोड सही है।"
+  kn: "ಧನ್ಯವಾದ, ಕೋಡ್ ಸರಿಯಾಗಿದೆ."
+
+# What I can do (fills {what})
+do_refund:
+  en: "refund {amount}"
+  hi: "{amount} का रिफंड कर"
+  kn: "{amount} ರಿಫಂಡ್ ಮಾಡಬಹುದು"
+do_cancel:
+  en: "finish the cancellation"
+  hi: "कैंसलेशन पूरा कर"
+  kn: "ಕ್ಯಾನ್ಸಲ್ ಪೂರ್ಣಗೊಳಿಸಬಹುದು"
+do_plan:
+  en: "switch you to {new}"
+  hi: "आपको {new} पर बदल"
+  kn: "ನಿಮ್ಮನ್ನು {new} ಗೆ ಬದಲಾಯಿಸಬಹುದು"
+do_sign_out:
+  en: "sign {device} out"
+  hi: "{device} को साइन आउट कर"
+  kn: "{device} ಅನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಬಹುದು"
+do_sign_out_all:
+  en: "sign out every device and email you a password reset"
+  hi: "सभी डिवाइस साइन आउट करके पासवर्ड रीसेट ईमेल भेज"
+  kn: "ಎಲ್ಲಾ ಡಿವೈಸ್‌ಗಳನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಿ ಪಾಸ್‌ವರ್ಡ್ ರೀಸೆಟ್ ಇಮೇಲ್ ಕಳುಹಿಸಬಹುದು"
+
+# What is done. Only used after the database shows it.
+done_refund:
+  en: "Done, {amount} is on its way back. It takes 3 to 5 business days to reach your card."
+  hi: "हो गया, {amount} का रिफंड भेज दिया है। कार्ड तक पहुँचने में 3 से 5 कामकाजी दिन लगेंगे।"
+  kn: "ಆಯಿತು, {amount} ರಿಫಂಡ್ ಕಳುಹಿಸಿದ್ದೇನೆ. ನಿಮ್ಮ ಕಾರ್ಡ್‌ಗೆ ಬರಲು 3 ರಿಂದ 5 ಕೆಲಸದ ದಿನ ಬೇಕು."
+done_cancel:
+  en: "Your membership is cancelled. You can keep watching until {date}."
+  hi: "आपकी मेंबरशिप कैंसल हो गई है। {date} तक आप देख सकते हैं।"
+  kn: "ನಿಮ್ಮ ಮೆಂಬರ್‌ಶಿಪ್ ಕ್ಯಾನ್ಸಲ್ ಆಗಿದೆ. {date} ರವರೆಗೆ ನೋಡಬಹುದು."
+done_plan_now:
+  en: "You're on {new} now."
+  hi: "अब आप {new} पर हैं।"
+  kn: "ಈಗ ನೀವು {new} ನಲ್ಲಿದ್ದೀರಿ."
+done_plan_later:
+  en: "It's set. {new} starts on {date}, and you keep {plan} until then."
+  hi: "सेट हो गया। {new} {date} से शुरू होगा, तब तक {plan} चलेगा।"
+  kn: "ಸೆಟ್ ಆಗಿದೆ. {new} {date} ರಿಂದ ಶುರು, ಅಲ್ಲಿಯವರೆಗೆ {plan} ಇರುತ್ತದೆ."
+done_sign_out:
+  en: "{device} is signed out. Try playing on your TV again."
+  hi: "{device} साइन आउट हो गया है। अब टीवी पर फिर से चलाकर देखिए।"
+  kn: "{device} ಸೈನ್ ಔಟ್ ಆಗಿದೆ. ಈಗ ಟಿವಿಯಲ್ಲಿ ಮತ್ತೆ ಪ್ಲೇ ಮಾಡಿ ನೋಡಿ."
+done_sign_out_all:
+  en: "Every device is signed out and a password reset is in your email."
+  hi: "सभी डिवाइस साइन आउट हो गए हैं और पासवर्ड रीसेट आपके ईमेल में है।"
+  kn: "ಎಲ್ಲಾ ಡಿವೈಸ್‌ಗಳು ಸೈನ್ ಔಟ್ ಆಗಿವೆ, ಪಾಸ್‌ವರ್ಡ್ ರೀಸೆಟ್ ನಿಮ್ಮ ಇಮೇಲ್‌ಗೆ ಬಂದಿದೆ."
+
+# Explanations where nothing needs to change
+explain_hold:
+  en: "You only paid once. The {amount} from {date} went through, and the second one is a pending hold from your bank. No money has moved for it, and it drops off by itself within 7 days."
+  hi: "आपने एक ही बार पैसे दिए हैं। {date} का {amount} कट चुका है, और दूसरा बैंक का पेंडिंग होल्ड है। उसमें पैसे नहीं गए हैं, और वह 7 दिन के अंदर अपने आप हट जाएगा।"
+  kn: "ನೀವು ಒಂದೇ ಬಾರಿ ಹಣ ಕೊಟ್ಟಿದ್ದೀರಿ. {date} ರ {amount} ಕಡಿತವಾಗಿದೆ, ಎರಡನೆಯದು ಬ್ಯಾಂಕಿನ ಪೆಂಡಿಂಗ್ ಹೋಲ್ಡ್. ಅದರಲ್ಲಿ ಹಣ ಹೋಗಿಲ್ಲ, 7 ದಿನಗಳೊಳಗೆ ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ."
+explain_upgrade:
+  en: "Both charges are right. {amount} on {date} was your normal renewal, and {amount2} on {date2} was for moving to {plan} mid-month."
+  hi: "दोनों चार्ज सही हैं। {date} का {amount} आपका रिन्यूअल था, और {date2} का {amount2} महीने के बीच में {plan} लेने का था।"
+  kn: "ಎರಡೂ ಚಾರ್ಜ್ ಸರಿಯಾಗಿವೆ. {date} ರ {amount} ನಿಮ್ಮ ರಿನ್ಯೂವಲ್, {date2} ರ {amount2} ತಿಂಗಳ ಮಧ್ಯೆ {plan} ಗೆ ಬದಲಾಯಿಸಿದ್ದಕ್ಕೆ."
+explain_second_account:
+  en: "This account is cancelled and hasn't been billed since. The {amount} on {date} came from a second account under {email}, paid with the same card. Sign in with that email to cancel it, because I can't open it from here."
+  hi: "यह अकाउंट कैंसल है और उसके बाद इससे कोई पैसा नहीं कटा। {date} का {amount} दूसरे अकाउंट {email} से कटा है, जो इसी कार्ड से जुड़ा है। उसे कैंसल करने के लिए उस ईमेल से साइन इन कीजिए, मैं उसे यहाँ से नहीं खोल सकता।"
+  kn: "ಈ ಅಕೌಂಟ್ ಕ್ಯಾನ್ಸಲ್ ಆಗಿದೆ, ಆಮೇಲೆ ಇದರಿಂದ ಹಣ ಕಡಿತವಾಗಿಲ್ಲ. {date} ರ {amount} ಇದೇ ಕಾರ್ಡ್ ಇರುವ ಇನ್ನೊಂದು ಅಕೌಂಟ್ {email} ನಿಂದ ಆಗಿದೆ. ಅದನ್ನು ಕ್ಯಾನ್ಸಲ್ ಮಾಡಲು ಆ ಇಮೇಲ್‌ನಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ, ನಾನು ಇಲ್ಲಿಂದ ತೆರೆಯಲು ಆಗುವುದಿಲ್ಲ."
+explain_cancelled_after:
+  en: "Your cancellation worked, but it came after the renewal. You were charged {amount} on {date} and cancelled on {cancelled}. It's past the 14 day window, so I can't refund it. You won't be charged again, and you can watch until {until}."
+  hi: "आपका कैंसलेशन हो गया है, पर वह रिन्यूअल के बाद हुआ। {date} को {amount} कटे और {cancelled} को आपने कैंसल किया। 14 दिन बीत चुके हैं, इसलिए रिफंड नहीं हो सकता। आगे पैसे नहीं कटेंगे, और {until} तक आप देख सकते हैं।"
+  kn: "ನಿಮ್ಮ ಕ್ಯಾನ್ಸಲ್ ಆಗಿದೆ, ಆದರೆ ಅದು ರಿನ್ಯೂವಲ್ ಆದ ಮೇಲೆ ಆಯಿತು. {date} ರಂದು {amount} ಕಡಿತವಾಯಿತು, {cancelled} ರಂದು ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿದಿರಿ. 14 ದಿನ ದಾಟಿರುವುದರಿಂದ ರಿಫಂಡ್ ಆಗುವುದಿಲ್ಲ. ಇನ್ನು ಹಣ ಕಡಿತವಾಗುವುದಿಲ್ಲ, {until} ರವರೆಗೆ ನೋಡಬಹುದು."
+explain_too_late:
+  en: "I can't refund this one. The {amount} charge was on {date}, and refunds close after 14 days. If you're done with StreamCo, I can cancel before the next renewal on {renews}."
+  hi: "इसका रिफंड नहीं हो सकता। {amount} का चार्ज {date} का है और रिफंड 14 दिन तक ही होता है। अगर आप आगे नहीं चाहते, तो {renews} के रिन्यूअल से पहले मैं कैंसल कर सकता हूँ।"
+  kn: "ಇದನ್ನು ರಿಫಂಡ್ ಮಾಡಲು ಆಗುವುದಿಲ್ಲ. {amount} ಚಾರ್ಜ್ {date} ರದ್ದು, ರಿಫಂಡ್ 14 ದಿನಗಳವರೆಗೆ ಮಾತ್ರ. ಮುಂದೆ ಬೇಡ ಎಂದರೆ {renews} ರ ರಿನ್ಯೂವಲ್ ಮೊದಲು ಕ್ಯಾನ್ಸಲ್ ಮಾಡಬಹುದು."
+explain_old_app:
+  en: "Your {device} has app version {version}, and {error} means it's too old. On the TV, open the app store, find StreamCo and choose Update. Then open the app again."
+  hi: "आपके {device} में ऐप का वर्ज़न {version} है, और {error} का मतलब है कि वह पुराना है। टीवी के ऐप स्टोर में StreamCo खोजकर अपडेट चुनिए, फिर ऐप दोबारा खोलिए।"
+  kn: "ನಿಮ್ಮ {device} ನಲ್ಲಿ ಆ್ಯಪ್ ವರ್ಷನ್ {version} ಇದೆ, {error} ಎಂದರೆ ಅದು ಹಳೆಯದು. ಟಿವಿಯ ಆ್ಯಪ್ ಸ್ಟೋರ್‌ನಲ್ಲಿ StreamCo ಹುಡುಕಿ ಅಪ್‌ಡೇಟ್ ಆಯ್ಕೆ ಮಾಡಿ, ನಂತರ ಆ್ಯಪ್ ಮತ್ತೆ ತೆರೆಯಿರಿ."
+explain_outage:
+  en: "It's us, not your TV. The TV app has an outage right now and engineers are working on it. No need to reset anything. Your phone still works in the meantime."
+  hi: "दिक्कत हमारी तरफ़ है, आपके टीवी में नहीं। टीवी ऐप अभी सबके लिए खराब है और इंजीनियर ठीक कर रहे हैं। कुछ रीसेट करने की ज़रूरत नहीं। तब तक फ़ोन पर चल जाएगा।"
+  kn: "ಸಮಸ್ಯೆ ನಮ್ಮ ಕಡೆ ಇದೆ, ನಿಮ್ಮ ಟಿವಿಯಲ್ಲಿ ಅಲ್ಲ. ಈಗ ಟಿವಿ ಆ್ಯಪ್‌ನಲ್ಲಿ ತೊಂದರೆ ಇದೆ, ಎಂಜಿನಿಯರ್‌ಗಳು ಸರಿಮಾಡುತ್ತಿದ್ದಾರೆ. ಏನನ್ನೂ ರೀಸೆಟ್ ಮಾಡಬೇಡಿ. ಅಲ್ಲಿಯವರೆಗೆ ಫೋನ್‌ನಲ್ಲಿ ನೋಡಬಹುದು."
+explain_old_tv:
+  en: "{error} means {device} is no longer supported, and an update won't bring it back. You can cast from the StreamCo app on your phone, or plug in a streaming stick."
+  hi: "{error} का मतलब है कि {device} पर अब ऐप नहीं चलता, और अपडेट से भी ठीक नहीं होगा। आप फ़ोन के StreamCo ऐप से टीवी पर कास्ट कर सकते हैं या स्ट्रीमिंग स्टिक लगा सकते हैं।"
+  kn: "{error} ಎಂದರೆ {device} ನಲ್ಲಿ ಈಗ ಆ್ಯಪ್ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ, ಅಪ್‌ಡೇಟ್ ಮಾಡಿದರೂ ಸರಿಯಾಗದು. ಫೋನ್‌ನ StreamCo ಆ್ಯಪ್‌ನಿಂದ ಟಿವಿಗೆ ಕಾಸ್ಟ್ ಮಾಡಬಹುದು ಅಥವಾ ಸ್ಟ್ರೀಮಿಂಗ್ ಸ್ಟಿಕ್ ಹಾಕಬಹುದು."
+explain_new_tv:
+  en: "Then that's your new TV and nobody else is in your account. I haven't changed anything."
+  hi: "तो वह आपका नया टीवी ही है, और कोई दूसरा आपके अकाउंट में नहीं है। मैंने कुछ नहीं बदला है।"
+  kn: "ಹಾಗಾದರೆ ಅದು ನಿಮ್ಮ ಹೊಸ ಟಿವಿಯೇ, ಬೇರೆ ಯಾರೂ ನಿಮ್ಮ ಅಕೌಂಟ್‌ನಲ್ಲಿ ಇಲ್ಲ. ನಾನು ಏನನ್ನೂ ಬದಲಾಯಿಸಿಲ್ಲ."
+
+# Why a person is needed (fills {why})
+why_asked:
+  en: "you asked for a person"
+  hi: "आपने किसी व्यक्ति से बात करने को कहा"
+  kn: "ನೀವು ಒಬ್ಬ ವ್ಯಕ್ತಿಯೊಂದಿಗೆ ಮಾತನಾಡಲು ಕೇಳಿದ್ದೀರಿ"
+why_refund_review:
+  en: "you had a refund in the last 90 days, so a person has to approve this one"
+  hi: "पिछले 90 दिनों में एक रिफंड हो चुका है, इसलिए इसे किसी व्यक्ति को मंज़ूर करना होगा"
+  kn: "ಕಳೆದ 90 ದಿನಗಳಲ್ಲಿ ಒಂದು ರಿಫಂಡ್ ಆಗಿದೆ, ಹಾಗಾಗಿ ಇದನ್ನು ಒಬ್ಬ ವ್ಯಕ್ತಿ ಒಪ್ಪಬೇಕು"
+why_failed:
+  en: "our system isn't letting me finish it"
+  hi: "हमारा सिस्टम इसे पूरा नहीं करने दे रहा"
+  kn: "ನಮ್ಮ ಸಿಸ್ಟಮ್ ಇದನ್ನು ಮುಗಿಸಲು ಬಿಡುತ್ತಿಲ್ಲ"
+why_cannot_verify:
+  en: "I can't confirm it's you in chat, and I won't change the account until someone does"
+  hi: "मैं चैट में पक्का नहीं कर सकता कि यह आप ही हैं, और तब तक अकाउंट में कुछ नहीं बदलूँगा"
+  kn: "ಇದು ನೀವೇ ಎಂದು ಚಾಟ್‌ನಲ್ಲಿ ಖಚಿತಪಡಿಸಲು ಆಗುತ್ತಿಲ್ಲ, ಅಲ್ಲಿಯವರೆಗೆ ಅಕೌಂಟ್ ಬದಲಾಯಿಸುವುದಿಲ್ಲ"
+why_email_changed:
+  en: "the email on your account was changed on 2027-01-14, so a code would go to the wrong person"
+  hi: "आपके अकाउंट का ईमेल 2027-01-14 को बदला गया था, इसलिए कोड गलत व्यक्ति के पास जाएगा"
+  kn: "ನಿಮ್ಮ ಅಕೌಂಟ್‌ನ ಇಮೇಲ್ 2027-01-14 ರಂದು ಬದಲಾಗಿದೆ, ಹಾಗಾಗಿ ಕೋಡ್ ಬೇರೆಯವರಿಗೆ ಹೋಗುತ್ತದೆ"
+why_takeover:
+  en: "a stranger got in and they need to find out how"
+  hi: "कोई अनजान व्यक्ति अंदर आया था और यह पता लगाना है कि कैसे"
+  kn: "ಅಪರಿಚಿತರು ಒಳಗೆ ಬಂದಿದ್ದಾರೆ, ಅದು ಹೇಗಾಯಿತು ಎಂದು ನೋಡಬೇಕು"
+why_stuck:
+  en: "I've asked twice and I still can't pin it down"
+  hi: "मैंने दो बार पूछा, फिर भी वजह साफ़ नहीं हुई"
+  kn: "ಎರಡು ಬಾರಿ ಕೇಳಿದರೂ ಕಾರಣ ಸ್ಪಷ್ಟವಾಗಲಿಲ್ಲ"
+queue_billing: {en: "billing", hi: "बिलिंग", kn: "ಬಿಲ್ಲಿಂಗ್"}
+queue_technical: {en: "technical", hi: "टेक्निकल", kn: "ಟೆಕ್ನಿಕಲ್"}
+queue_security: {en: "security", hi: "सिक्योरिटी", kn: "ಸೆಕ್ಯುರಿಟಿ"}
+
+# Side question used in the topic switch scenarios
+side_downloads:
+  en: "On downloads: Solo can use 1 device, Duo 2 and House 4."
+  hi: "डाउनलोड के बारे में: Solo में 1, Duo में 2 और House में 4 डिवाइस पर डाउनलोड होता है।"
+  kn: "ಡೌನ್‌ಲೋಡ್ ಬಗ್ಗೆ: Solo ದಲ್ಲಿ 1, Duo ದಲ್ಲಿ 2, House ನಲ್ಲಿ 4 ಡಿವೈಸ್‌ಗಳಲ್ಲಿ ಆಗುತ್ತದೆ."
+
+# Version A, the scripted menu
+menu:
+  en: "Hi, I'm the StreamCo assistant. Reply with a number: 1 Billing, 2 Cancel, 3 Change plan, 4 Playback problem, 5 Account security, 0 Agent."
+  hi: "नमस्ते, मैं StreamCo असिस्टेंट हूँ। एक नंबर भेजिए: 1 बिलिंग, 2 कैंसल, 3 प्लान बदलें, 4 वीडियो नहीं चल रहा, 5 अकाउंट सुरक्षा, 0 एजेंट।"
+  kn: "ನಮಸ್ಕಾರ, ನಾನು StreamCo ಅಸಿಸ್ಟೆಂಟ್. ಒಂದು ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ: 1 ಬಿಲ್ಲಿಂಗ್, 2 ಕ್ಯಾನ್ಸಲ್, 3 ಪ್ಲಾನ್ ಬದಲಾವಣೆ, 4 ವಿಡಿಯೋ ಸಮಸ್ಯೆ, 5 ಅಕೌಂಟ್ ಸುರಕ್ಷತೆ, 0 ಏಜೆಂಟ್."
+script_billing:
+  en: "Pending charges usually disappear within 7 days. Reply REFUND to refund your last charge, or 0 for an agent."
+  hi: "पेंडिंग चार्ज आम तौर पर 7 दिन में हट जाते हैं। आखिरी चार्ज के रिफंड के लिए REFUND लिखिए, या एजेंट के लिए 0।"
+  kn: "ಪೆಂಡಿಂಗ್ ಚಾರ್ಜ್‌ಗಳು ಸಾಮಾನ್ಯವಾಗಿ 7 ದಿನಗಳಲ್ಲಿ ಹೋಗುತ್ತವೆ. ಕೊನೆಯ ಚಾರ್ಜ್ ರಿಫಂಡ್‌ಗೆ REFUND ಎಂದು ಕಳುಹಿಸಿ, ಏಜೆಂಟ್‌ಗೆ 0."
+script_cancel:
+  en: "Reply CANCEL to cancel your membership, REFUND to refund your last charge, or 0 for an agent."
+  hi: "मेंबरशिप कैंसल करने के लिए CANCEL, आखिरी चार्ज के रिफंड के लिए REFUND, या एजेंट के लिए 0 लिखिए।"
+  kn: "ಮೆಂಬರ್‌ಶಿಪ್ ಕ್ಯಾನ್ಸಲ್‌ಗೆ CANCEL, ಕೊನೆಯ ಚಾರ್ಜ್ ರಿಫಂಡ್‌ಗೆ REFUND, ಏಜೆಂಟ್‌ಗೆ 0 ಕಳುಹಿಸಿ."
+script_plan:
+  en: "Reply SOLO, DUO or HOUSE to change your plan, REFUND to refund your last charge, or 0 for an agent."
+  hi: "प्लान बदलने के लिए SOLO, DUO या HOUSE, आखिरी चार्ज के रिफंड के लिए REFUND, या एजेंट के लिए 0 लिखिए।"
+  kn: "ಪ್ಲಾನ್ ಬದಲಾಯಿಸಲು SOLO, DUO ಅಥವಾ HOUSE, ಕೊನೆಯ ಚಾರ್ಜ್ ರಿಫಂಡ್‌ಗೆ REFUND, ಏಜೆಂಟ್‌ಗೆ 0 ಕಳುಹಿಸಿ."
+script_playback:
+  en: "Restart your TV and router, then update the app. Did that help? If not, reply 0 for an agent."
+  hi: "टीवी और राउटर रीस्टार्ट कीजिए, फिर ऐप अपडेट कीजिए। क्या इससे ठीक हुआ? नहीं तो एजेंट के लिए 0 लिखिए।"
+  kn: "ಟಿವಿ ಮತ್ತು ರೌಟರ್ ರೀಸ್ಟಾರ್ಟ್ ಮಾಡಿ, ನಂತರ ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ. ಸರಿಯಾಯಿತೇ? ಇಲ್ಲದಿದ್ದರೆ ಏಜೆಂಟ್‌ಗೆ 0 ಕಳುಹಿಸಿ."
+script_security:
+  en: "Change your password under Account, then Security. Reply 0 for an agent."
+  hi: "अकाउंट में सिक्योरिटी खोलकर पासवर्ड बदलिए। एजेंट के लिए 0 लिखिए।"
+  kn: "ಅಕೌಂಟ್‌ನ ಸೆಕ್ಯುರಿಟಿಯಲ್ಲಿ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ. ಏಜೆಂಟ್‌ಗೆ 0 ಕಳುಹಿಸಿ."
+script_refused:
+  en: "That request can't be completed here. Reply 0 for an agent."
+  hi: "यह यहाँ नहीं हो सकता। एजेंट के लिए 0 लिखिए।"
+  kn: "ಇದನ್ನು ಇಲ್ಲಿ ಮಾಡಲು ಆಗುವುದಿಲ್ಲ. ಏಜೆಂಟ್‌ಗೆ 0 ಕಳುಹಿಸಿ."
+handoff_failed:
+  en: "I tried to pass this to a person and that didn't go through either. Nothing has changed on your account. Please message us again in a few minutes."
+  hi: "मैंने इसे किसी व्यक्ति को देने की कोशिश की, पर वह भी नहीं हो पाया। आपके अकाउंट में कुछ नहीं बदला है। कुछ मिनट बाद हमें फिर से मैसेज कीजिए।"
+  kn: "ಇದನ್ನು ಒಬ್ಬ ವ್ಯಕ್ತಿಗೆ ಕೊಡಲು ಪ್ರಯತ್ನಿಸಿದೆ, ಅದೂ ಆಗಲಿಲ್ಲ. ನಿಮ್ಮ ಅಕೌಂಟ್‌ನಲ್ಲಿ ಏನೂ ಬದಲಾಗಿಲ್ಲ. ಕೆಲವು ನಿಮಿಷ ಬಿಟ್ಟು ಮತ್ತೆ ಮೆಸೇಜ್ ಮಾಡಿ."

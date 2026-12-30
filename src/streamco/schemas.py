@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Lang = Literal["en", "hi", "kn"]
+Issue = Literal["double_charge", "cancelled_but_billed", "plan_change", "playback", "account_security", "other"]
+Move = Literal["answer", "clarify", "confirm", "act", "verify", "escalate"]
+Why = Literal["asked", "refund_review", "failed", "cannot_verify", "email_changed", "takeover", "stuck"]
+
+
+class Understanding(BaseModel):
+    """What the member just said."""
+
+    language: Lang = Field("en", description="Language of the newest message. Romanised Hindi is hi, romanised Kannada is kn.")
+    issue: Issue = Field("other", description="The main problem of the conversation. Keep the earlier one unless they clearly moved on.")
+    summary: str = Field("", description="One English sentence: what they want and any facts they gave.")
+    help_query: str = Field("", description="English keywords for the help center.")
+    reply_to_offer: Literal["yes", "no", "unclear", "none"] = Field("none", description="Their answer to `offer_waiting`. 'yes' only for a clear yes. 'none' if nothing is waiting.")
+    wants: list[Literal["refund", "cancel", "change_plan"]] = Field(default_factory=list)
+    new_plan: Literal["Solo", "Duo", "House"] | None = Field(None, description="Only a plan they named themselves or clearly described.")
+    code: str | None = Field(None, description="A 6 digit code, if they typed one.")
+    cannot_get_code: bool = Field(False, description="True if they say they cannot open the email on file.")
+    knows_device: Literal["yes", "no", "unknown"] = Field("unknown", description="Did they say the new device is theirs?")
+    wants_person: bool = Field(False, description="True only if they ask for a human.")
+    side_question: str = Field("", description="A second, unrelated question, in English. Empty if none.")
+    finished: bool = Field(False, description="True if they only say thanks or goodbye.")
+    upset: bool = False
+
+
+class Action(BaseModel):
+    name: Literal["refund_charge", "change_plan", "cancel_membership", "sign_out_device", "sign_out_all_devices"]
+    charge_id: str | None = None
+    plan: Literal["Solo", "Duo", "House"] | None = None
+    device_id: str | None = None
+
+    def args(self) -> dict:
+        return self.model_dump(exclude={"name"}, exclude_none=True)
+
+
+class Handoff(BaseModel):
+    queue: Literal["billing", "technical", "security"] = "billing"
+    priority: Literal["normal", "urgent"] = "normal"
+    why: Why = "stuck"
+    open_question: str = Field("", description="The one thing the person taking over has to decide or find out.")
+
+
+class Decision(BaseModel):
+    """The next move. Code checks it before anything happens."""
+
+    move: Move
+    actions: list[Action] = Field(default_factory=list, description="For confirm: every change to offer, together.")
+    handoff: Handoff | None = None
+    draft: str = Field("", description="The point to get across, with the exact facts from the evidence.")
+    reason: str = Field("", description="One sentence on why this move, naming the evidence.")
+
+
+class Reply(BaseModel):
+    text: str
+    says_done: list[str] = Field(default_factory=list, description="Tool names of every change the text says is finished.")
+
+
+class Turn(BaseModel):
+    """What every agent version returns."""
+
+    text: str
+    language: str = "en"
+    trace: dict = Field(default_factory=dict)
+    ended: bool = False

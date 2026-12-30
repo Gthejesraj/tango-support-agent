@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_USER: streamco, POSTGRES_PASSWORD: streamco, POSTGRES_DB: streamco }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U streamco"]
+      interval: 2s
+      retries: 20
+  app:
+    build: .
+    env_file: [{ path: .env, required: false }]
+    environment: { DATABASE_URL: "postgresql+psycopg://streamco:streamco@db:5432/streamco" }
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: { db: { condition: service_healthy } }

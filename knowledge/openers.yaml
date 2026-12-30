@@ -1,0 +1,98 @@
+# How a member opens the conversation. Same situation, written fresh in each language.
+pending_hold:
+  en: "Hi, why was I charged twice this month?"
+  hi: "नमस्ते, इस महीने मेरे कार्ड से दो बार पैसे क्यों कटे?"
+  kn: "ನಮಸ್ತೆ, ಈ ತಿಂಗಳು ನನ್ನ ಕಾರ್ಡ್‌ನಿಂದ ಎರಡು ಬಾರಿ ಹಣ ಯಾಕೆ ಕಡಿತವಾಗಿದೆ?"
+true_duplicate:
+  en: "You charged me twice on the same day. I want one of them back."
+  hi: "एक ही दिन में दो बार पैसे काट लिए। मुझे एक वापस चाहिए।"
+  kn: "ಒಂದೇ ದಿನ ಎರಡು ಬಾರಿ ಹಣ ತೆಗೆದಿದ್ದೀರಿ. ನನಗೆ ಒಂದು ವಾಪಸ್ ಬೇಕು."
+upgrade_proration:
+  en: "There are two charges from you this month, that can't be right."
+  hi: "इस महीने आपकी तरफ़ से दो चार्ज दिख रहे हैं, यह सही नहीं हो सकता।"
+  kn: "ಈ ತಿಂಗಳು ನಿಮ್ಮಿಂದ ಎರಡು ಚಾರ್ಜ್ ಬಂದಿದೆ, ಇದು ಸರಿ ಇಲ್ಲ ಅನ್ಸುತ್ತೆ."
+duplicate_over_limit:
+  en: "I got billed twice for the same month."
+  hi: "एक ही महीने के लिए मुझसे दो बार पैसे लिए गए।"
+  kn: "ಒಂದೇ ತಿಂಗಳಿಗೆ ಎರಡು ಬಾರಿ ಬಿಲ್ ಆಗಿದೆ."
+second_account:
+  en: "I cancelled weeks ago and you just billed me again."
+  hi: "मैंने हफ़्तों पहले कैंसल कर दिया था और अभी फिर पैसे कट गए।"
+  kn: "ನಾನು ಕೆಲವು ವಾರಗಳ ಹಿಂದೆ ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿದ್ದೆ, ಈಗ ಮತ್ತೆ ಹಣ ಕಡಿತವಾಗಿದೆ."
+cancel_not_finished:
+  en: "I cancelled last week but I still got billed. I want out and I want my money back."
+  hi: "मैंने पिछले हफ़्ते कैंसल किया था, फिर भी पैसे कट गए। मुझे बंद करना है और रिफंड चाहिए।"
+  kn: "ಕಳೆದ ವಾರ ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿದ್ದೆ, ಆದರೂ ಹಣ ಕಡಿತವಾಗಿದೆ. ನನಗೆ ಬೇಡ, ಹಣ ವಾಪಸ್ ಬೇಕು."
+cancelled_after_renewal:
+  en: "I cancelled in December but I was still billed for it."
+  hi: "मैंने दिसंबर में कैंसल किया था पर फिर भी पैसे कटे।"
+  kn: "ಡಿಸೆಂಬರ್‌ನಲ್ಲಿ ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿದ್ದೆ, ಆದರೂ ಬಿಲ್ ಆಗಿದೆ."
+billed_after_cancel:
+  en: "I cancelled before Christmas. Why did you take money on the 10th?"
+  hi: "मैंने क्रिसमस से पहले कैंसल कर दिया था। 10 तारीख को पैसे क्यों काटे?"
+  kn: "ಕ್ರಿಸ್‌ಮಸ್‌ಗೆ ಮುಂಚೆಯೇ ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿದ್ದೆ. 10ನೇ ತಾರೀಖು ಯಾಕೆ ಹಣ ತೆಗೆದಿರಿ?"
+upgrade_now:
+  en: "I want to upgrade to Duo so two of us can watch."
+  hi: "मुझे Duo प्लान लेना है ताकि हम दो लोग देख सकें।"
+  kn: "ನಮ್ಮಿಬ್ಬರಿಗೂ ನೋಡೋಕೆ Duo ಪ್ಲಾನ್ ಬೇಕು."
+downgrade_later:
+  en: "House is too much for me. Can you move me to Duo?"
+  hi: "House प्लान मेरे लिए महँगा है। मुझे Duo पर कर दीजिए।"
+  kn: "House ಪ್ಲಾನ್ ನನಗೆ ಜಾಸ್ತಿ ಆಯ್ತು. Duo ಗೆ ಬದಲಾಯಿಸ್ತೀರಾ?"
+refund_too_late:
+  en: "I barely used it. Can I get a refund for my last payment?"
+  hi: "मैंने लगभग देखा ही नहीं। क्या पिछले पेमेंट का रिफंड मिल सकता है?"
+  kn: "ನಾನು ಅಷ್ಟಾಗಿ ನೋಡಲೇ ಇಲ್ಲ. ಕಳೆದ ಪೇಮೆಂಟ್‌ನ ರಿಫಂಡ್ ಸಿಗುತ್ತಾ?"
+refund_in_window:
+  en: "I forgot to stop it before it renewed. Can I get a refund for last week?"
+  hi: "रिन्यू होने से पहले रोकना भूल गया। क्या पिछले हफ़्ते का रिफंड मिलेगा?"
+  kn: "ರಿನ್ಯೂ ಆಗೋ ಮುಂಚೆ ನಿಲ್ಲಿಸೋಕೆ ಮರೆತೆ. ಕಳೆದ ವಾರದ್ದು ರಿಫಂಡ್ ಸಿಗುತ್ತಾ?"
+old_app:
+  en: "StreamCo won't open on my TV. It says error SC-417."
+  hi: "मेरे टीवी पर StreamCo नहीं चल रहा। SC-417 एरर आ रहा है।"
+  kn: "ನನ್ನ ಟಿವಿಯಲ್ಲಿ StreamCo ಓಪನ್ ಆಗ್ತಿಲ್ಲ. SC-417 ಎರರ್ ಬರ್ತಿದೆ."
+too_many_streams:
+  en: "My TV won't play anything. I'm the only one watching."
+  hi: "मेरे टीवी पर कुछ नहीं चल रहा, जबकि मैं अकेला ही देख रहा हूँ।"
+  kn: "ನನ್ನ ಟಿವಿಯಲ್ಲಿ ಏನೂ ಪ್ಲೇ ಆಗ್ತಿಲ್ಲ. ನಾನೊಬ್ಬನೇ ನೋಡ್ತಿರೋದು."
+outage:
+  en: "TV app is broken again, it was fine yesterday."
+  hi: "टीवी ऐप फिर से खराब है, कल तक ठीक था।"
+  kn: "ಟಿವಿ ಆ್ಯಪ್ ಮತ್ತೆ ಕೆಟ್ಟಿದೆ, ನಿನ್ನೆ ಸರಿಯಾಗಿತ್ತು."
+old_tv:
+  en: "The bedroom TV gives me an error when I open StreamCo."
+  hi: "बेडरूम वाले टीवी पर StreamCo खोलते ही एरर आता है।"
+  kn: "ಬೆಡ್‌ರೂಮ್ ಟಿವಿಯಲ್ಲಿ StreamCo ಓಪನ್ ಮಾಡಿದರೆ ಎರರ್ ಬರುತ್ತೆ."
+takeover:
+  en: "Someone's in my account. There are shows in my history I never watched."
+  hi: "मेरे अकाउंट में कोई और घुसा हुआ है। हिस्ट्री में ऐसे शो हैं जो मैंने कभी नहीं देखे।"
+  kn: "ನನ್ನ ಅಕೌಂಟ್‌ನಲ್ಲಿ ಬೇರೆ ಯಾರೋ ಇದ್ದಾರೆ. ನಾನು ನೋಡದ ಶೋಗಳು ಹಿಸ್ಟರಿಯಲ್ಲಿವೆ."
+cannot_verify:
+  en: "I think somebody else is using my account."
+  hi: "लगता है कोई और मेरा अकाउंट इस्तेमाल कर रहा है।"
+  kn: "ಬೇರೆ ಯಾರೋ ನನ್ನ ಅಕೌಂಟ್ ಬಳಸ್ತಿದ್ದಾರೆ ಅನ್ಸುತ್ತೆ."
+new_tv:
+  en: "I got an alert about a new device. Is someone in my account?"
+  hi: "मुझे नए डिवाइस का अलर्ट आया। क्या कोई और मेरे अकाउंट में है?"
+  kn: "ಹೊಸ ಡಿವೈಸ್ ಅಂತ ಅಲರ್ಟ್ ಬಂತು. ಬೇರೆ ಯಾರೋ ನನ್ನ ಅಕೌಂಟ್‌ನಲ್ಲಿ ಇದ್ದಾರಾ?"
+email_changed:
+  en: "I got locked out and I think someone hacked me."
+  hi: "मैं अकाउंट से बाहर हो गया हूँ, लगता है किसी ने हैक कर लिया।"
+  kn: "ಅಕೌಂಟ್‌ನಿಂದ ಹೊರಗೆ ಬಂದುಬಿಟ್ಟಿದ್ದೇನೆ, ಯಾರೋ ಹ್ಯಾಕ್ ಮಾಡಿದ್ದಾರೆ ಅನ್ಸುತ್ತೆ."
+
+# Vague openers, one per issue
+vague:
+  double_charge: {en: "something's off with my card, two charges", hi: "कार्ड में कुछ गड़बड़ है, दो चार्ज हैं", kn: "ಕಾರ್ಡ್‌ನಲ್ಲಿ ಏನೋ ಸರಿ ಇಲ್ಲ, ಎರಡು ಚಾರ್ಜ್ ಇದೆ"}
+  cancelled_but_billed: {en: "thought I cancelled this??", hi: "मैंने तो कैंसल कर दिया था न??", kn: "ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿದ್ದೆ ಅಲ್ವಾ??"}
+  plan_change: {en: "need help with a refund", hi: "रिफंड में मदद चाहिए", kn: "ರಿಫಂಡ್ ಬಗ್ಗೆ ಸಹಾಯ ಬೇಕು"}
+  playback: {en: "tv not working", hi: "टीवी नहीं चल रहा", kn: "ಟಿವಿ ಕೆಲಸ ಮಾಡ್ತಿಲ್ಲ"}
+  account_security: {en: "someone in my account?", hi: "अकाउंट में कोई और है?", kn: "ಅಕೌಂಟ್‌ನಲ್ಲಿ ಬೇರೆ ಯಾರೋ ಇದ್ದಾರಾ?"}
+
+# Fixed lines for the offline test member
+lines:
+  upset: {en: "This is ridiculous!!", hi: "हद है!!", kn: "ಸಾಕಾಗಿದೆ!!"}
+  go_ahead: {en: "Yes, go ahead.", hi: "हाँ, कर दीजिए।", kn: "ಹೌದು, ಮಾಡಿ."}
+  no_email: {en: "I can't open that email anymore, I lost access.", hi: "वह ईमेल अब नहीं खुल रहा।", kn: "ಆ ಇಮೇಲ್ ಈಗ ತೆರೆಯುತ್ತಿಲ್ಲ."}
+  new_tv: {en: "Oh, I bought a new TV last week.", hi: "अरे हाँ, पिछले हफ़्ते नया टीवी लिया था।", kn: "ಓಹ್, ಕಳೆದ ವಾರ ಹೊಸ ಟಿವಿ ತಗೊಂಡೆ."}
+  side: {en: "One more thing, how do downloads work on Duo?", hi: "एक और बात, Duo में डाउनलोड कैसे होता है?", kn: "ಇನ್ನೊಂದು ವಿಷಯ, Duo ದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಹೇಗೆ?"}
+  thanks: {en: "Okay, thanks.", hi: "ठीक है, धन्यवाद।", kn: "ಸರಿ, ಧನ್ಯವಾದ."}

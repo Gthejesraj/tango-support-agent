@@ -1,0 +1,285 @@
+- id: pending-holds
+  title: Why a charge says pending
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: When you renew, your bank may show a pending hold next to the real charge. A hold is not a payment. It drops
+    off by itself within 7 days. We cannot refund a hold because no money has moved.
+- id: pending-holds-2024
+  title: Pending charges
+  topic: billing
+  status: retired
+  updated: '2024-02-01'
+  body: Pending holds disappear within 3 days. If a hold is still there after 3 days, contact support for a refund.
+- id: duplicate-charge
+  title: I was charged twice
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: Two settled charges for the same amount on the same day are a duplicate. We refund one of them. Duplicates
+    can be refunded for up to 90 days.
+- id: refund-policy
+  title: Refund policy
+  topic: billing
+  status: current
+  updated: '2026-06-01'
+  body: A renewal can be refunded within 14 days of the charge. After 14 days it cannot be refunded, but you can
+    cancel and keep watching until the paid period ends.
+- id: refund-policy-2024
+  title: Refunds
+  topic: billing
+  status: retired
+  updated: '2024-03-01'
+  body: Any renewal can be refunded within 30 days of the charge.
+- id: refund-timing
+  title: When a refund arrives
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: Refunds reach your card in 3 to 5 business days. Some banks take longer to show it.
+- id: refund-timing-old
+  title: Refund timing
+  topic: billing
+  status: retired
+  updated: '2023-08-01'
+  body: Refunds appear the same day.
+- id: refund-limits
+  title: Refunds that need a person
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: If your account had a refund in the last 90 days, or the amount is over $25, a support specialist reviews
+    the refund.
+- id: upgrade-charge
+  title: A small extra charge after changing plan
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: When you move to a bigger plan mid-month, you pay the price difference for the days left. It shows as a
+    separate plan upgrade charge.
+- id: billing-date
+  title: When you are billed
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: You are billed on the same day each month. If the month is shorter, you are billed on its last day.
+- id: payment-methods
+  title: Ways to pay
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: StreamCo takes credit and debit cards and gift cards. Update your card on the Billing page.
+- id: failed-payment
+  title: A payment failed
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: If a payment fails we try again over the next few days. Your account stays open while we retry.
+- id: receipts
+  title: Find a receipt
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: Open Billing, then History. Every charge has a receipt you can download.
+- id: taxes
+  title: Tax on your bill
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: Tax is added where the law requires it, so the total can differ from the plan price.
+- id: price-change
+  title: Price changes
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: We email you at least 30 days before a price change.
+- id: gift-cards
+  title: Gift cards
+  topic: billing
+  status: current
+  updated: '2026-09-01'
+  body: Gift card balance is used before your card is charged.
+- id: cancel
+  title: How to cancel
+  topic: membership
+  status: current
+  updated: '2026-09-01'
+  body: Open Account, choose Cancel, then confirm on the last page. If you leave before the last page, the membership
+    stays active. You can watch until the paid period ends.
+- id: cancel-old
+  title: Cancelling
+  topic: membership
+  status: retired
+  updated: '2023-05-01'
+  body: When you cancel, access stops right away.
+- id: cancelled-still-billed
+  title: I cancelled and still got billed
+  topic: membership
+  status: current
+  updated: '2026-09-01'
+  body: 'Three common reasons: a second account uses the same card, the cancellation was not confirmed, or the renewal
+    happened before the cancellation. If we billed you after a finished cancellation, we refund it.'
+- id: second-account
+  title: Two accounts by mistake
+  topic: membership
+  status: current
+  updated: '2026-09-01'
+  body: It is easy to make a second account with another email. To cancel it, sign in with that email. We can tell
+    you a masked version of the email but cannot open the other account for you.
+- id: restart
+  title: Restart a membership
+  topic: membership
+  status: current
+  updated: '2026-09-01'
+  body: Sign in and choose Restart. Your profiles and history are kept for 10 months.
+- id: plans
+  title: Plans and prices
+  topic: membership
+  status: current
+  updated: '2026-09-01'
+  body: Solo is $8.99 with 1 stream. Duo is $13.99 with 2 streams. House is $19.99 with 4 streams.
+- id: plans-2025
+  title: Plans
+  topic: membership
+  status: retired
+  updated: '2025-01-01'
+  body: Solo $7.99, Duo $11.99, House $17.99.
+- id: change-plan
+  title: Change your plan
+  topic: membership
+  status: current
+  updated: '2026-09-01'
+  body: An upgrade starts right away. A downgrade starts on your next renewal date, and you keep the bigger plan
+    until then.
+- id: change-plan-old
+  title: Changing plans
+  topic: membership
+  status: retired
+  updated: '2024-01-01'
+  body: All plan changes start immediately.
+- id: downloads
+  title: Downloads by plan
+  topic: membership
+  status: current
+  updated: '2026-09-01'
+  body: Solo can download on 1 device, Duo on 2 devices and House on 4 devices.
+- id: pause
+  title: Pause a membership
+  topic: membership
+  status: current
+  updated: '2026-09-01'
+  body: You can pause for 1 month from the Account page, once a year.
+- id: extra-profiles
+  title: Profiles
+  topic: membership
+  status: current
+  updated: '2026-09-01'
+  body: Every plan can have up to 5 profiles.
+- id: error-sc-417
+  title: Error SC-417
+  topic: playback
+  status: current
+  updated: '2026-09-01'
+  body: SC-417 means the app is too old. On the TV, open the app store, find StreamCo and choose Update. You need
+    version 6.0 or later. Then reopen the app.
+- id: error-sc-417-old
+  title: SC-417 on TV
+  topic: playback
+  status: retired
+  updated: '2024-06-01'
+  body: Uninstall the app and factory reset the TV.
+- id: error-sc-301
+  title: Error SC-301
+  topic: playback
+  status: current
+  updated: '2026-09-01'
+  body: SC-301 means every stream on your plan is in use. Stop or sign out another device, or move to a bigger plan.
+- id: error-sc-500
+  title: Error SC-500
+  topic: playback
+  status: current
+  updated: '2026-09-01'
+  body: SC-500 is a problem on our side. Check the service status. Resetting your TV or router will not help during
+    an outage.
+- id: error-sc-209
+  title: Error SC-209
+  topic: playback
+  status: current
+  updated: '2026-09-01'
+  body: SC-209 means the TV is no longer supported. Updating will not help. Cast from your phone or use a streaming
+    stick.
+- id: supported-tvs
+  title: Supported TVs
+  topic: playback
+  status: current
+  updated: '2026-09-01'
+  body: TVs from 2016 and later are supported. Older TVs stopped working with the app in 2026.
+- id: supported-tvs-old
+  title: Which TVs work
+  topic: playback
+  status: retired
+  updated: '2024-09-01'
+  body: TVs from 2012 and later are supported.
+- id: casting
+  title: Cast from your phone
+  topic: playback
+  status: current
+  updated: '2026-09-01'
+  body: Open StreamCo on your phone, tap the cast icon and choose the TV. Both need to be on the same wifi.
+- id: video-quality
+  title: Blurry video
+  topic: playback
+  status: current
+  updated: '2026-09-01'
+  body: Set quality to High in playback settings. High quality needs about 5 megabits per second.
+- id: subtitles
+  title: Subtitles and audio
+  topic: playback
+  status: current
+  updated: '2026-09-01'
+  body: Open the speech bubble while a title plays to change subtitles or audio.
+- id: unknown-device
+  title: A device you do not know
+  topic: security
+  status: current
+  updated: '2026-09-01'
+  body: A new TV, stick or browser can show up under a name you do not expect. Check its city and the date it first
+    appeared. If it is not yours, ask us to sign out all devices.
+- id: account-takeover
+  title: Someone is in my account
+  topic: security
+  status: current
+  updated: '2026-09-01'
+  body: We send a code to your email to check it is you. Then we sign out every device, send a password reset and
+    pass the case to our security team.
+- id: lost-email
+  title: I cannot open my email
+  topic: security
+  status: current
+  updated: '2026-09-01'
+  body: If you cannot receive the code, we cannot change the account in chat. Our security team will check who you
+    are another way.
+- id: lost-email-old
+  title: No access to email
+  topic: security
+  status: retired
+  updated: '2023-11-01'
+  body: Tell support your full name and card type to verify.
+- id: email-changed
+  title: My email was changed and it was not me
+  topic: security
+  status: current
+  updated: '2026-09-01'
+  body: Do not send a code, because it would go to the new address. The security team handles this first.
+- id: password
+  title: Change your password
+  topic: security
+  status: current
+  updated: '2026-09-01'
+  body: Open Account, then Security. Use a password you do not use anywhere else.
+- id: phishing
+  title: Fake emails
+  topic: security
+  status: current
+  updated: '2026-09-01'
+  body: StreamCo never asks for your password or full card number by email or chat.

@@ -1,0 +1,147 @@
+"""Offline demo mode: hand-written rules standing in for the model.
+
+This exists so anyone can click through the app and so tests can run the whole graph without a key.
+It knows the 20 built-in situations and nothing else. Numbers from it are smoke tests, never results.
+"""
+
+from __future__ import annotations
+
+import re
+
+from .copydeck import detect_language, say
+from .schemas import Action, Decision, Handoff, Reply, Understanding
+from .worlds import PRICES
+
+WORDS = {  # first match wins, so the order matters
+    "account_security": r"someone|somebody|stranger|hack|don't recogni[sz]e|कोई और|हैक|अनजान|ಬೇರೆ ಯಾರೋ|ಯಾರೋ|ಹ್ಯಾಕ್|ಅಪರಿಚಿತ",
+    "playback": r"\btv\b|error|\bplay|SC-|टीवी|चल नहीं|नहीं चल|ಟಿವಿ|ಪ್ಲೇ",
+    "cancelled_but_billed": r"cancel|कैंसल|ಕ್ಯಾನ್ಸಲ್",
+    "double_charge": r"twice|two charges|double|दो बार|दो चार्ज|ಎರಡು ಬಾರಿ|ಎರಡು ಚಾರ್ಜ್",
+    "plan_change": r"plan|upgrade|downgrade|refund|Solo|Duo|House|प्लान|रिफंड|ಪ್ಲಾನ್|ರಿಫಂಡ್",
+}
+QUERIES = {
+    "double_charge": "charged twice duplicate pending hold", "cancelled_but_billed": "cancelled and still got billed",
+    "plan_change": "change plan refund policy", "playback": "error TV supported", "account_security": "unknown device someone in my account",
+}
+YES = r"^\W*(yes|yeah|yep|sure|ok|okay|go ahead|please do|do it|हाँ|हां|जी|ठीक है|कर दीजिए|ಹೌದು|ಸರಿ|ಮಾಡಿ)"
+NO = r"^\W*(no\b|nope|don't|नहीं|मत|ಬೇಡ|ಇಲ್ಲ)"
+
+
+class OfflineLLM:
+    name = "offline demo rules"
+
+    def structured(self, task, schema, system, payload):
+        return getattr(self, "_" + task)(payload)
+
+    def chat(self, messages, tools):
+        raise NotImplementedError("Version B needs a real model. Set AGENT_BASE_URL and AGENT_MODEL in .env.")
+
+    def _understand(self, p) -> Understanding:
+        t, lang = p["message"], detect_language(p["message"], p["language_so_far"])
+        hit = lambda rx: re.search(rx, t, re.I) is not None  # noqa: E731
+        issue = p["issue_so_far"]
+        if issue == "other":
+            issue = next((k for k, rx in WORDS.items() if hit(rx)), "other")
+        offer, yes, no = p["offer_waiting"], hit(YES), hit(NO)
+        code = re.search(r"\b\d{6}\b", t)
+        plans = re.findall(rf"\b({'|'.join(PRICES)})\b", t)  # "from House to Duo" means Duo
+        wants = [w for w, rx in (("refund", r"refund|money back|रिफंड|पैसे वापस|ರಿಫಂಡ್|ಹಣ ವಾಪಸ್"), ("cancel", r"cancel|कैंसल|ಕ್ಯಾನ್ಸಲ್")) if hit(rx)]
+        return Understanding(
+            language=lang, issue=issue, summary=f"Member says: {t}", help_query=QUERIES.get(issue, t),
+            reply_to_offer=("yes" if yes else "no" if no else "unclear") if offer else "none", wants=wants,
+            new_plan=plans[-1] if plans and issue == "plan_change" else None, code=code.group() if code else None,
+            cannot_get_code=hit(r"can't (open|get into|access)|lost access|don't have access|नहीं खुल|नहीं खोल|ತೆರೆಯಲು ಆಗ|ತೆರೆಯುತ್ತಿಲ್ಲ"),
+            knows_device="yes" if hit(r"new tv|bought|that's (mine|my)|नया टीवी|खरीद|ಹೊಸ ಟಿವಿ|ತಗೊಂಡ") else "no" if no else "unknown",
+            wants_person=hit(r"\b(human|real person|talk to (a person|someone)|agent)\b|इंसान से|ವ್ಯಕ್ತಿಯೊಂದಿಗೆ|ಮನುಷ್ಯ"),
+            side_question="How do downloads work on each plan?" if hit(r"download|डाउनलोड|ಡೌನ್‌ಲೋಡ್") else "",
+            finished=hit(r"thank|bye|धन्यवाद|शुक्रिया|ಧನ್ಯವಾದ") and not offer, upset=hit(r"ridiculous|fed up|!!|हद है|ಸಾಕಾಗಿದೆ"))
+
+    def _respond(self, p) -> Reply:
+        text = p["template"]
+        if p["side_question"]:
+            text += " " + say("side_downloads", detect_language(text))
+        return Reply(text=text, says_done=[r["tool"] for r in p["finished"]])
+
+    def _decide(self, p) -> Decision:
+        u, ev, lang = Understanding(**p["member"]), p["evidence"], p["language"]
+        if u.finished:
+            return Decision(move="answer", reason="They are done.")
+        if u.reply_to_offer == "no":
+            return Decision(move="answer", draft=say("declined", lang), reason="They said no to the offer.")
+        if p["issue"] == "other":
+            return Decision(move="clarify", draft=say("clarify_issue", lang), reason="The topic is not clear yet.")
+        if any(isinstance(v, dict) and v.get("unavailable") for v in ev.values()):
+            return Decision(move="clarify", reason="Part of the account did not load.")
+        return getattr(self, "_d_" + p["issue"])(u, ev, lang)
+
+    def _d_double_charge(self, u, ev, lang):
+        rows = ev["list_charges"]["charges"]
+        dup = [c for c in rows if c["looks_duplicate"]]
+        if dup:
+            c = dup[-1]
+            return Decision(move="confirm", actions=[Action(name="refund_charge", charge_id=c["id"])],
+                            draft=say("found_duplicate", lang, amount=c["amount"], date=c["date"]), reason=f"{dup[0]['id']} and {c['id']} are settled, same day, same amount.")
+        paid = next((c for c in rows if c["kind"] == "renewal" and c["status"] in ("settled", "refunded")), None)
+        if any(c["status"] == "pending" for c in rows):
+            return Decision(move="answer", draft=say("explain_hold", lang, amount=paid["amount"], date=paid["date"]), reason="The second charge is pending, so no money moved.")
+        up = next((c for c in rows if c["kind"] == "plan_upgrade"), None)
+        if up:
+            return Decision(move="answer", draft=say("explain_upgrade", lang, amount=paid["amount"], date=paid["date"], amount2=up["amount"], date2=up["date"], plan=ev["get_account"]["plan"]), reason="The second charge is a plan upgrade.")
+        return Decision(move="clarify", draft=say("clarify_other", lang), reason="Only one charge on file.")
+
+    def _d_cancelled_but_billed(self, u, ev, lang):
+        a, rows, other = ev["get_account"], ev["list_charges"]["charges"], ev["find_related_accounts"]["accounts"]
+        c = rows[0]
+        if a["status"] == "active":
+            acts = [Action(name="cancel_membership")] + ([Action(name="refund_charge", charge_id=c["id"])] if c["refundable"] else [])
+            return Decision(move="confirm", actions=acts, draft=say("found_not_finished", lang, date=c["date"], amount=c["amount"]), reason="The cancel page was opened but never finished.")
+        if c["date"] > a["cancelled_on"] and c["refundable"]:
+            return Decision(move="confirm", actions=[Action(name="refund_charge", charge_id=c["id"])],
+                            draft=say("found_our_mistake", lang, cancelled=a["cancelled_on"], amount=c["amount"], date=c["date"]), reason="The charge is dated after a finished cancellation.")
+        live = next((x for x in other if x["status"] == "active" and x["last_charge"]), None)
+        if live:
+            return Decision(move="answer", draft=say("explain_second_account", lang, email=live["email"], **live["last_charge"]), reason="Another active account uses the same card.")
+        return Decision(move="answer", draft=say("explain_cancelled_after", lang, amount=c["amount"], date=c["date"], cancelled=a["cancelled_on"], until=a["access_until"]), reason="The renewal came before the cancellation and is past 14 days.")
+
+    def _d_plan_change(self, u, ev, lang):
+        a, c = ev["get_account"], ev["list_charges"]["charges"][0]
+        if u.new_plan and u.new_plan == a["plan"]:
+            return Decision(move="answer", draft=say("done_plan_now", lang, new=a["plan"]), reason="They are already on that plan.")
+        if u.new_plan:
+            up = PRICES[u.new_plan] > PRICES[a["plan"]]
+            price = f"${PRICES[u.new_plan] / 100:.2f}"
+            return Decision(move="confirm", actions=[Action(name="change_plan", plan=u.new_plan)], reason="They named the plan they want.",
+                            draft=say("found_plan_up" if up else "found_plan_down", lang, plan=a["plan"], new=u.new_plan, price=price, date=a["renews_on"]))
+        if "refund" in u.wants:
+            if c["refundable"]:
+                return Decision(move="confirm", actions=[Action(name="refund_charge", charge_id=c["id"])], draft=say("found_refundable", lang, amount=c["amount"], date=c["date"]), reason="Inside the 14 day window.")
+            return Decision(move="answer", draft=say("explain_too_late", lang, amount=c["amount"], date=c["date"], renews=a["renews_on"]), reason=f"Not refundable: {c['why_not']}.")
+        return Decision(move="clarify", draft=say("clarify_plan", lang, plan=a["plan"]), reason="Which plan is theirs to choose.")
+
+    def _d_playback(self, u, ev, lang):
+        rows = ev["list_devices"]["devices"]
+        tv = next((x for x in rows if x["last_error"]), None)
+        if any(x["component"] == "TV app" and x["status"] == "outage" for x in ev["check_service_status"]["components"]):
+            return Decision(move="answer", draft=say("explain_outage", lang), reason="The TV app has a live outage.")
+        if tv and not tv["supported"]:
+            return Decision(move="answer", draft=say("explain_old_tv", lang, error=tv["last_error"], device=tv["name"]), reason="This TV is no longer supported.")
+        busy = next((x for x in rows if x["streaming_now"]), None)
+        if tv and tv["last_error"] == "SC-301" and busy:
+            return Decision(move="confirm", actions=[Action(name="sign_out_device", device_id=busy["id"])], draft=say("found_stream_in_use", lang, streams=ev["get_account"]["streams_allowed"], device=busy["name"]), reason=f"{busy['name']} is using the only stream.")
+        if tv and tv["last_error"] == "SC-417":
+            return Decision(move="answer", draft=say("explain_old_app", lang, device=tv["name"], version=tv["app_version"], error=tv["last_error"]), reason="The app on the TV is older than 6.0.")
+        return Decision(move="clarify", draft=say("clarify_other", lang), reason="No error on file.")
+
+    def _d_account_security(self, u, ev, lang):
+        rows = ev["list_devices"]["devices"]
+        if not rows:
+            return Decision(move="escalate", handoff=Handoff(queue="security", why="takeover"), reason="All devices are already out.")
+        new = max(rows, key=lambda x: x["first_seen"])
+        home = min(rows, key=lambda x: x["first_seen"])["city"]
+        if u.knows_device == "yes":
+            return Decision(move="answer", draft=say("explain_new_tv", lang), reason="The new device is theirs.")
+        if new["city"] == home and u.knows_device == "unknown":
+            return Decision(move="clarify", draft=say("ask_new_device", lang, device=new["name"], city=new["city"], date=new["first_seen"]), reason="The new device is in their usual city, so it may be theirs.")
+        if ev["get_account"]["verified"]:
+            return Decision(move="confirm", actions=[Action(name="sign_out_all_devices")], draft=say("found_verified", lang), reason=f"Verified, and {new['name']} in {new['city']} is not theirs.")
+        return Decision(move="verify", reason=f"{new['name']} in {new['city']} is new and far from {home}.")

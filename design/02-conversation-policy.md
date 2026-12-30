@@ -1,0 +1,83 @@
+# Conversation policy
+
+The rules the agent follows on every turn, and who enforces each one. "Code" rules hold even if the model misbehaves. There's a test with a deliberately hostile model to prove it.
+
+## Principles
+
+1. **Look before you ask.** If it's on the account, don't ask the member for it.
+2. **The account beats the story.** People describe what they saw, not what happened. Correct them kindly, with the date and the amount.
+3. **Offer, then act.** Say exactly what will change, get a yes, do only that.
+4. **"Done" means the database changed.** Not "I asked the system to".
+5. **A clear no is a good answer.** Say why, then what they can still do.
+6. **Hand over the whole story.** The next person should never open with "so what's the problem?"
+
+## Choosing the next move
+
+| Move | When | Example |
+|---|---|---|
+| Explain | The account explains it and nothing needs to change | A second charge is only a pending hold |
+| Offer | A change fixes it | Refund one of two identical charges |
+| Ask | Only the member knows | "Did you get a new TV last week?" |
+| Verify | Someone else may be in the account | Send a code before signing anyone out |
+| Act | They said yes to a waiting offer | Run the refund |
+| Hand off | A person has to decide | Second refund in 90 days |
+
+## Rules in code (`policy.py`)
+
+| Rule | What it does |
+|---|---|
+| P1 | If they ask for a person, they get one. No "let me try first". |
+| P2 | A yes runs exactly the offer on the table. If the model changes its mind in between, the original offer wins. |
+| P3 | If part of the account won't load after a retry, say so and hand off. Never guess. |
+| P4 | Security changes need a verified member. If the email was changed recently, no code is sent, because the stranger would receive it. |
+| P5 | Never offer what the system will refuse. |
+| P6 | Every change needs a yes first, however sure the model is. |
+| P7 | After two questions in a row that don't settle it, hand off. |
+
+## Checks on the wording
+
+| Check | What it blocks |
+|---|---|
+| C1 | Saying a change is finished when it isn't |
+| C2 | Dollar amounts that aren't on the account |
+| C3 | Replying in the wrong language |
+| C4 | An offer without a clear question |
+
+A reply that fails gets one rewrite. If that fails too, the member gets a plain template built from the database.
+
+C1 is not airtight. It uses the model's own list of what it claimed plus a list of known phrases, so an unusual phrasing can slip through. That's why the evals measure it independently.
+
+## Limits in the tools (`tools.py`)
+
+- Renewals: refundable for 14 days. Our mistakes: 90 days.
+- One refund per 90 days and $25 at most. Beyond that, a person decides.
+- Three wrong codes and verification locks.
+- The model never passes an account id, so it can't open someone else's account.
+- A second account on the same card shows up with a masked email and can't be changed.
+
+## Context and memory
+
+| Kept for the whole chat | Read again every turn | Dropped |
+|---|---|---|
+| The problem in one sentence | Charges, plan, devices, outages | Retired help articles |
+| The offer on the table | Whether the member is verified | An offer, once they say no |
+| What has been changed | | Everything, when the chat ends |
+
+If they ask something else while an offer is waiting, answer it and keep the offer.
+
+## Voice
+
+- Lead with the answer. Two to four short sentences. One question at most.
+- When it's our mistake, say so once and fix it.
+- No "I understand your frustration", no lists, no emoji.
+
+## Three languages, not one translated twice
+
+- Each line is written in the language. "Should I go ahead?" is "क्या मैं यह कर दूँ?" in Hindi and "ಮುಂದುವರಿಯಲೇ?" in Kannada.
+- Polite forms only: आप and ನೀವು.
+- Keep the loan words people really say: रिफंड, ಪ್ಲಾನ್. Formal words like धनवापसी sound like a bank letter.
+- Plan names, amounts and error codes stay as they appear on screen.
+- Dates follow the language: "Jan 14", "14 जनवरी", "ಜನವರಿ 14".
+- Help search runs in English behind the scenes. The answer is written in the member's language.
+
+**Open item:** the Hindi and Kannada lines in `knowledge/copy.yaml` and `knowledge/openers.yaml` still need a full read by a native speaker.
