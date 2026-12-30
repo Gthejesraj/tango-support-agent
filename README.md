@@ -68,12 +68,12 @@ streamco serve
 
 ### The page with no server
 
-`docs/` is a static page, served by GitHub Pages. The whole agent also runs in the browser (`ui/src/engine.ts`), fed by prompts, rules data and wording exported from Python. A test replays 774 recorded chats through both and fails if one reply differs.
+`docs/` is a static page, served by GitHub Pages. The whole agent also runs in the browser (`ui/src/engine.ts`), fed by prompts, rules data and wording exported from Python. A test plays 874 chats through both, typed messages included, and fails if one reply differs.
 
 - If the site hosting it provides a model through `window.hostModel`, it runs live and handles any language.
-- Otherwise, it plays recorded answers in English, Hindi and Kannada.
+- Otherwise, it runs on hand-written rules in the page. Anyone can type in English, Hindi or Kannada for free. It understands the account problems and basic help questions, and doesn't translate free text.
 
-Rebuild it with `python scripts/build_kit.py`, `python scripts/build_demo.py`, then `npm run build:demo` in `ui/`.
+Rebuild it with `python scripts/build_kit.py`, then `npm run build:demo` in `ui/`.
 
 To talk to it freely, copy `.env.example` to `.env` and add any OpenAI-compatible model (OpenAI, Ollama, vLLM and others).
 

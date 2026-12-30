@@ -29,7 +29,6 @@ function App() {
   const [owner, setOwner] = useState<Owner>("ai");
   const [memberLang, setMemberLang] = useState("en");
   const [desk, setDesk] = useState("en");
-  const [choices, setChoices] = useState<Choice[]>([]);
   const [memberText, setMemberText] = useState("");
   const [deskText, setDeskText] = useState("");
   const [step, setStep] = useState<keyof typeof STEPS>();
@@ -51,7 +50,7 @@ function App() {
     if (!backend || !who) return;
     const mine = ++run.current;
     asked.current.clear();
-    setLines([]); setOwner("ai"); setMemberLang("en"); setChoices([]); setStep(undefined); setSending(false); setError(""); setDeskText(""); setMemberText(""); setPicked(undefined);
+    setLines([]); setOwner("ai"); setMemberLang("en"); setStep(undefined); setSending(false); setError(""); setDeskText(""); setMemberText(""); setPicked(undefined);
     setOpening(null); setDrafting(false);
     try { const r = await backend.start(situation, who); if (mine === run.current) { setAccount(r.account); setOpening(r.opening); } } catch (e) { setError((e as Error).message); }
   }, [backend, situation, who]);
@@ -73,7 +72,7 @@ function App() {
     }
   }, [backend, lines, desk]);
 
-  const recorded = backend?.kind === "recorded";
+  const free = backend?.kind === "rules";
   const now = backend?.situations.find((s) => s.key === situation);
   const person = backend?.market.people.find((p) => p.key === who);
   const name = person?.name ?? "Member", local = person?.lang ?? "en";
@@ -99,7 +98,6 @@ function App() {
       const text = l === "en" && !["en", "hi", "kn"].includes(local) ? now?.openers.en_general : now?.openers[l];
       return text ? [{ key: `open:${l}`, text }] : [];
     })
-    : recorded ? choices
     : asking ? [{ key: "sorted", text: asking.sorted }, { key: "stuck", text: asking.stuck }]
     : offered && labels[memberLang] ? [{ key: "yes", text: labels[memberLang].yes }, { key: "no", text: labels[memberLang].no }] : [];
 
@@ -116,11 +114,11 @@ function App() {
     }
     setLines((x) => [...x, { id, from: "member", text: said, lang, seen: { [desk]: { text: "", problems: [] } } }]);
     if (choice?.includes(":")) setMemberLang(lang); else if (lines.length === 0) setMemberLang(local);
-    setMemberText(""); setChoices([]); setError(""); setStep(owner === "ai" ? "read" : "send");
+    setMemberText(""); setError(""); setStep(owner === "ai" ? "read" : "send");
     try {
       const r = await backend.member(said, desk, choice);
       if (mine !== run.current) return;
-      setMemberLang(r.language); setOwner(r.owner); setAccount(r.account); setChoices(r.choices ?? []); setPicked(undefined);
+      setMemberLang(r.language); setOwner(r.owner); setAccount(r.account); setPicked(undefined);
       setLines((x) => [
         ...x.map((l) => (l.id === id ? { ...l, lang: r.language, seen: r.memberSeen ?? {} } : l)),
         ...(r.reply ? [{ id: nextId++, from: "ai" as const, text: r.reply.text, lang: r.language, seen: r.reply.seen ?? {}, trace: r.reply.trace, changed: r.account.ledger.slice(before) }] : []),
@@ -148,7 +146,7 @@ function App() {
     if (to === "person" && !deskText) void draft();
   }
   async function draft() {
-    if (!backend || recorded) return;
+    if (!backend) return;
     const mine = run.current;
     setDrafting(true);
     const text = await backend.draft(desk).catch(() => "");
@@ -167,7 +165,7 @@ function App() {
   return (
     <div className="app" data-view={view}>
       <header className="setup">
-        {!recorded && <div className="pages">{(["chat", "quality"] as const).map((k) => <button key={k} type="button" aria-pressed={page === k} onClick={() => setPage(k)}>{k === "chat" ? "Chat" : "Quality"}</button>)}</div>}
+        {backend && !free && <div className="pages">{(["chat", "quality"] as const).map((k) => <button key={k} type="button" aria-pressed={page === k} onClick={() => setPage(k)}>{k === "chat" ? "Chat" : "Quality"}</button>)}</div>}
         {page === "chat" && <>
         {!!backend?.market.tests?.length && <label>Example
           <select id="example" value={example} onChange={(e) => open(e.target.value)}><option value="">None, I'll write my own</option>{backend.market.tests.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select>
@@ -189,7 +187,7 @@ function App() {
 
       <section className="stage" aria-label="Member's chat">
         <div className="phone" lang={spoken} dir={["ar", "he", "fa", "ur"].includes(spoken) ? "rtl" : "ltr"}>
-          <div className="phone-top"><b>StreamCo</b><span>{t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person)}</span>{owner === "person" && desk !== memberLang && moments[memberLang] && <span className="translated">{moments[memberLang].translated}</span>}</div>
+          <div className="phone-top"><b>StreamCo</b><span>{t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person)}</span>{owner === "person" && !free && desk !== memberLang && moments[memberLang] && <span className="translated">{moments[memberLang].translated}</span>}</div>
           <div className="log" ref={memberLog} aria-live="polite">
             {lines.length === 0 && t && <div className="hello"><p dir="auto">{opening ? guess(local) : hello(local)}</p>{local !== "en" && <p lang="en" dir="ltr">{opening ? guess("en") : hello("en")}</p>}</div>}
             {lines.map((l) => <p key={l.id} className={`bubble ${l.from}`} lang={l.lang} dir="auto">{l.text}</p>)}
@@ -197,12 +195,11 @@ function App() {
           </div>
           {test && nextLine && owner === "ai" && !step && <p className="asking" lang="en" dir="ltr">Next line</p>}
           {!test && asking && <p className="asking">{asking.check}</p>}
-          {picks.length > 0 && <div className="picks">{picks.map((c) => <button key={c.key} type="button" lang={c.key.split(":")[1] ?? spoken} dir="auto" onClick={() => void memberSays(c.text, recorded || c.key.includes(":") || c.key === "other" ? c.key : undefined)}>{c.text}</button>)}</div>}
-          {recorded ? (lines.length > 0 && !step && !picks.length && <p className="end" lang="en" dir="ltr">{owner === "waiting" ? "Take over on the support side to answer." : "End of this chat. Start over to try another."}</p>)
-            : <form onSubmit={(e: FormEvent) => { e.preventDefault(); void memberSays(memberText); }}>
+          {picks.length > 0 && <div className="picks">{picks.map((c) => <button key={c.key} type="button" lang={c.key.split(":")[1] ?? spoken} dir="auto" onClick={() => void memberSays(c.text, c.key.includes(":") || c.key === "other" ? c.key : undefined)}>{c.text}</button>)}</div>}
+          <form onSubmit={(e: FormEvent) => { e.preventDefault(); void memberSays(memberText); }}>
               <input id="member-message" value={memberText} onChange={(e) => setMemberText(e.target.value)} dir="auto" maxLength={1000} aria-label="Message as the member" placeholder={t?.write} autoComplete="off" />
               <button disabled={!backend || !!step || !memberText.trim()}>{t?.send ?? "Send"}</button>
-            </form>}
+            </form>
         </div>
         <p className="note">{backend?.note ?? (error || "Connecting")}</p>
       </section>
@@ -222,11 +219,11 @@ function App() {
           {sending && <p className="quiet">Translating and checking the numbers</p>}
         </div>
         {lines.some((l) => l.lang !== desk) && <label className="check"><input id="originals" type="checkbox" checked={originals} onChange={(e) => setOriginals(e.target.checked)} /> Show what was really written</label>}
-        {owner === "person" && (recorded ? <div className="picks">{!sending && backend?.personChoices?.(desk).map((c) => <button key={c.key} type="button" lang={desk} onClick={() => void personSays(c.text, c.key)}>{c.text}</button>)}</div>
-          : <form onSubmit={(e: FormEvent) => { e.preventDefault(); void personSays(deskText); }}>
+        {owner === "person" && free && <div className="picks ready">{!sending && backend?.personChoices?.(desk).map((c) => <button key={c.key} type="button" lang={desk} onClick={() => void personSays(c.text)}>{c.text}</button>)}</div>}
+        {owner === "person" && <form onSubmit={(e: FormEvent) => { e.preventDefault(); void personSays(deskText); }}>
             <textarea rows={deskText.length > 50 ? 5 : 1} id="desk-message" value={deskText} onChange={(e) => setDeskText(e.target.value)} dir="auto" maxLength={1000} aria-label="Message as support" placeholder={drafting ? "Drafting a first reply" : `Reply in ${language(desk)}`} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void personSays(deskText); } }} />
-            <button disabled={sending || !deskText.trim()}>Send in {language(memberLang)}</button>
-          </form>)}
+            <button disabled={sending || !deskText.trim()}>{free ? "Send" : `Send in ${language(memberLang)}`}</button>
+          </form>}
       </section>
 
       <CasePanel name={name} account={account} line={shown} sorted={lines.findLast((l) => l.from === "ai")?.trace?.sorted} open={owner !== "ai"} />
@@ -247,7 +244,7 @@ function DeskLine({ name, line: l, desk, originals, on, pick }: { name: string; 
         <p lang={desk} dir="auto">{text || <span className="quiet">Translating</span>}</p>
         {originals && l.lang !== desk && l.text !== text && small("original", l.text, l.lang)}
         {own && l.readsBack && small("original", `Reads back as: ${l.readsBack}`)}
-        {problems.map((p) => <p key={p} className="warn">Check this one. {p.replace(/^T\d (.)/, (_, c: string) => c.toUpperCase())}</p>)}
+        {problems.map((p) => <p key={p} className="warn">{/^T\d /.test(p) ? `Check this one. ${p.replace(/^T\d (.)/, (_, c: string) => c.toUpperCase())}` : p}</p>)}
       </div>
       <p className="by">{{ member: name, ai: "AI", person: "You" }[l.from]}
         {!!l.changed?.length && <b>{l.changed.map(describe).join(", ")}</b>}

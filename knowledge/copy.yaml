@@ -256,3 +256,19 @@ why_not_fixed:
   en: "what I tried didn't fix it"
   hi: "मैंने जो किया उससे यह ठीक नहीं हुआ"
   kn: "ನಾನು ಮಾಡಿದ್ದರಿಂದ ಇದು ಸರಿಯಾಗಲಿಲ್ಲ"
+found_active:
+  en: "Your membership is active and renews on {date}. If you cancel, you can keep watching until then."
+  hi: "आपकी मेंबरशिप चालू है और {date} को रिन्यू होगी। कैंसल करने पर भी तब तक देख सकते हैं।"
+  kn: "ನಿಮ್ಮ ಮೆಂಬರ್‌ಶಿಪ್ ಚಾಲ್ತಿಯಲ್ಲಿದೆ, {date} ರಂದು ರಿನ್ಯೂ ಆಗುತ್ತದೆ. ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿದರೂ ಅಲ್ಲಿಯವರೆಗೆ ನೋಡಬಹುದು."
+do_cancel_first:
+  en: "cancel it"
+  hi: "इसे कैंसल कर"
+  kn: "ಕ್ಯಾನ್ಸಲ್ ಮಾಡಬಹುದು"
+no_stranger:
+  en: "I only see your own devices here: {devices}. Nothing new has signed in this month. What made you think someone was in?"
+  hi: "मुझे यहाँ सिर्फ़ आपके डिवाइस दिख रहे हैं: {devices}। इस महीने कोई नया डिवाइस साइन इन नहीं हुआ। आपको ऐसा क्यों लगा?"
+  kn: "ಇಲ್ಲಿ ನಿಮ್ಮ ಡಿವೈಸ್‌ಗಳು ಮಾತ್ರ ಕಾಣುತ್ತಿವೆ: {devices}. ಈ ತಿಂಗಳು ಹೊಸದು ಯಾವುದೂ ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ. ಬೇರೆಯವರು ಇದ್ದಾರೆ ಎಂದು ಯಾಕೆ ಅನಿಸಿತು?"
+no_charges:
+  en: "I don't see any charges on this account, so there's nothing to refund here. Is it on another card or email?"
+  hi: "इस अकाउंट पर कोई चार्ज नहीं दिख रहा, इसलिए यहाँ रिफंड करने को कुछ नहीं है। क्या वह किसी दूसरे कार्ड या ईमेल पर है?"
+  kn: "ಈ ಅಕೌಂಟ್‌ನಲ್ಲಿ ಯಾವುದೇ ಚಾರ್ಜ್ ಕಾಣುತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ರಿಫಂಡ್ ಮಾಡಲು ಏನೂ ಇಲ್ಲ. ಬೇರೆ ಕಾರ್ಡ್ ಅಥವಾ ಇಮೇಲ್‌ನಲ್ಲಿ ಇದೆಯೇ?"

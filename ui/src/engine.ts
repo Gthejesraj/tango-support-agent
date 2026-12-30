@@ -43,6 +43,11 @@ export class Languages {
     if (others.length) return others.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
     return (c.Latin ?? 0) >= 2 ? "Latin" : null;
   }
+  /** From the letters alone, for when there is no model to ask. */
+  byScript(text: string): string | null {
+    const script = this.scriptOf(text);
+    return script && Object.keys(this.kit.languages).find((k) => this.kit.languages[k][1].includes(script) && (script !== "Han" || k === "zh"))!;
+  }
   resolve(text: string, guess: string, before: string): string {
     const script = this.scriptOf(text), g = last(guess || "");
     if (!script) return before;
@@ -284,6 +289,8 @@ const MOVES = ["answer", "clarify", "confirm", "act", "verify", "escalate"];
 export type Step = "read" | "check" | "write";
 export class Agent {
   L: Languages; tools: Tools; lang = "en";
+  /** Always answer in this language. Used to show the same chat in another one. */
+  force = "";
   private history: Row[] = []; private issue = "other"; private pending: Row[] = []; private streak = 0; private problem = ""; private done: string[] = [];
   private stuck = 0; private words: string[] = []; private opened: Row | null = null; private brief: Row | null = null; private seen: Row = {};
   private kit: Kit; private model: Model; private onStep: (s: Step) => void;
@@ -317,7 +324,7 @@ export class Agent {
     this.onStep("read");
     const u: Row = { ...U0, ...await this.model("understand", kit.prompts.understand, { history: this.history.slice(-8), message: said, issue_so_far: this.issue, offer_waiting: this.pending.length ? this.pending : null, language_so_far: this.lang, opened_with: this.opened }, kit.schemas.understand) };
     if (!(u.issue in kit.queues)) u.issue = "other";
-    const lang = L.resolve(said, String(u.language ?? ""), this.lang), issue = u.issue !== "other" ? u.issue : this.issue;
+    const lang = this.force || L.resolve(said, String(u.language ?? ""), this.lang), issue = u.issue !== "other" ? u.issue : this.issue;
     const problem = this.problem || (u.issue !== "other" ? u.summary : ""), history = [...this.history, { role: "member", text: said }];
 
     this.onStep("check");
@@ -402,7 +409,7 @@ export class Agent {
     if (u.finished && d.move === "answer") return say("goodbye");
     const shown = out.filter((r: Row) => !HIDDEN.includes(r.tool));
     if (d.move === "confirm") {
-      const what = pending.map((a: Row) => a.name === "refund_charge" ? say("do_refund", { amount: amount(a.charge_id) }) : a.name === "change_plan" ? say("do_plan", { new: a.plan }) : a.name === "sign_out_device" ? say("do_sign_out", { device: device(a.device_id) }) : say(a.name === "cancel_membership" ? "do_cancel" : "do_sign_out_all"));
+      const what = pending.map((a: Row) => a.name === "refund_charge" ? say("do_refund", { amount: amount(a.charge_id) }) : a.name === "change_plan" ? say("do_plan", { new: a.plan }) : a.name === "sign_out_device" ? say("do_sign_out", { device: device(a.device_id) }) : say(a.name !== "cancel_membership" ? "do_sign_out_all" : (acc.note ?? "").includes("Restarted on") ? "do_cancel" : "do_cancel_first"));
       parts.push(say("confirm_one", { found: draft, what: what.join(({ hi: " और ", kn: " ಮತ್ತು " } as Row)[lang] ?? " and ") }));
     } else if (d.move === "act") {
       const ok = shown.filter((r: Row) => r.status === "done");

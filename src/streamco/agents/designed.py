@@ -372,7 +372,8 @@ def _describe(a: dict, ev: dict, lang: str) -> str:
         return say("do_plan", lang, new=a["plan"])
     if a["name"] == "sign_out_device":
         return say("do_sign_out", lang, device=_device(ev, a["device_id"]))
-    return say("do_cancel" if a["name"] == "cancel_membership" else "do_sign_out_all", lang)
+    again = "Restarted on" in (ev["get_account"].get("note") or "")
+    return say(("do_cancel" if again else "do_cancel_first") if a["name"] == "cancel_membership" else "do_sign_out_all", lang)
 
 
 def _device(ev: dict, device_id: str | None) -> str:

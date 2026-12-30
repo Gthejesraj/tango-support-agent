@@ -1,5 +1,6 @@
+import { rulesModel } from "./rules";
 import { Agent, Languages, personalise, translate, type Kit, type Model } from "./engine";
-import type { Account, Backend, Choice, Market, OnStep, Opening, Owner, Reply, Said, Seen, Sent, Situation, Trace } from "./types";
+import type { Account, Backend, Market, OnStep, Opening, Owner, Reply, Said, Seen, Sent, Situation, Trace } from "./types";
 
 async function json<T>(url: string, body?: unknown): Promise<T> {
   const r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
@@ -85,43 +86,53 @@ export async function live(sample: Sample, onStep: OnStep): Promise<Backend> {
   };
 }
 
-// ---- 3. Recorded answers, for a plain web page with no model ----
-type Stored = { text: string; ended: boolean; account: number; trace: Trace & { tools: unknown } };
-type Data = {
-  info: { situations: Situation[] } & Market; lines: Record<string, Record<string, string>>; pool: unknown[];
-  chats: Record<string, { start: number; opening: Opening | null; nodes: Record<string, [number, string[]]> }>;
-};
-export async function recorded(): Promise<Backend> {
-  const d = await json<Data>("./demo-data.json"), langs = ["en", "hi", "kn"];
-  let situation = "", lang = "en", path: string[] = [], owner: Owner = "ai", account: Account;
-  const each = (f: (l: string) => string) => Object.fromEntries(langs.map((l) => [l, { text: f(l), problems: [] }]));
-  const at = (l: string) => d.chats[`${situation}.${l}`].nodes[path.join("/")];
-  const stored = (l: string) => d.pool[at(l)[0]] as Stored;
-  const choice = (key: string): Choice => ({ key, text: d.lines[key][lang] });
+// ---- 3. No model at all: hand-written rules, running in the page, free for anyone ----
+const NO_AI = "Not translated. This demo has no AI model, so this is the original.";
+
+export async function rules(): Promise<Backend> {
+  const kit = await json<Kit>("./kit.json"), L = new Languages(kit), langs = Object.keys(kit.months);
+  let lang = "en", owner: Owner = "ai", agents: Record<string, Agent> = {};
+  // Every fixed phrase in the demo, so a known line can be shown in the other languages.
+  const known = new Map<string, Record<string, string>>();
+  const learn = (x: Record<string, string>) => { for (const l of langs) if (x[l]) known.set(x[l], x); };
+  Object.values(kit.lines as Record<string, Record<string, string>>).forEach(learn);
+  for (const block of [kit.labels, kit.moments]) for (const key of Object.keys(block.en)) learn(Object.fromEntries(langs.map((l) => [l, block[l][key]])));
+  const seen = (text: string): Record<string, Seen> => Object.fromEntries(langs.map((l) => { const x = known.get(text)?.[l]; return [l, { text: x ?? text, problems: x ? [] : [NO_AI] }]; }));
+  const each = <T,>(f: (a: Agent, l: string) => T) => Promise.all(langs.map(async (l) => [l, await f(agents[l], l)] as const)).then(Object.fromEntries);
+  const main = () => agents[lang] ?? agents.en;
   return {
-    kind: "recorded", situations: d.info.situations,
-    market: { ...d.info, people: langs.map((l) => d.info.people.find((p) => p.lang === l)!) },
-    fork: recorded, deskLanguages: langs,
-    note: "Recorded demo in English, Hindi and Kannada. Tap a reply to see what the agent answered.",
-    async start(s, who) { situation = s; lang = d.info.people.find((p) => p.key === who)?.lang ?? "en"; path = []; owner = "ai"; const c = d.chats[`${s}.${lang}`]; account = d.pool[c.start] as Account; return { account, opening: c.opening }; },
-    async opened() {},
-    async draft() { return ""; },
-    async member(text, _desk, key): Promise<Reply> {
-      const opener = key?.startsWith("open:");
-      if (key?.includes(":")) { lang = key.split(":")[1]; if (!opener) key = key.split(":")[0]; }
-      const words = opener ? d.info.situations.find((s) => s.key === situation)!.openers : d.lines[key!];
-      if (owner !== "ai") return { language: lang, owner, account, memberSeen: each((l) => words[l]), reply: null, choices: [choice("thanks")] };
-      if (!opener) path.push(key!);
-      const [, next] = at(lang), a = stored(lang);
-      account = d.pool[a.account] as Account;
-      if (account.handoffs.length) owner = "waiting";
-      const trace = { ...a.trace, tools: (a.trace.tools as unknown as number[]).map((i) => d.pool[i]) } as Trace;
-      return { language: lang, owner, account, memberSeen: each((l) => words[l] ?? text), reply: { text: a.text, trace, seen: each((l) => stored(l).text) }, choices: next.map(choice) };
+    kind: "rules", situations: kit.situations, deskLanguages: langs, fork: rules,
+    market: { ...(kit as unknown as Market), people: langs.map((l) => kit.people.find((p: { lang: string }) => p.lang === l)), tests: kit.tests.filter((t: { person: string }) => ["maya", "asha"].includes(t.person)) },
+    note: "Free demo. Type in English, Hindi or Kannada. It runs on hand-written rules, not a live AI model, so keep it about the account.",
+    async start(situation, person) {
+      owner = "ai"; lang = kit.people.find((p: { key: string }) => p.key === person)?.lang ?? "en";
+      const rows = kit.situations.find((s: Situation) => s.key === situation);
+      learn(rows.openers);
+      // The same chat runs once per language, so the support side can read it in any of them.
+      agents = Object.fromEntries(langs.map((l) => { const a = new Agent(kit, rulesModel(kit, () => lang), personalise(kit, rows.rows, person)); a.lang = a.force = l; return [l, a]; }));
+      return { account: main().tools.view() as Account, opening: main().opening() as Opening | null };
+    },
+    async opened(issue, text) { await each((a, l) => a.setOpened(issue, known.get(text)?.[l] ?? text)); },
+    async draft(desk) { return main().draft(desk); },
+    async member(text): Promise<Reply> {
+      const typed = L.byScript(text);
+      if (typed) lang = langs.includes(typed) ? typed : "en";
+      const base = { language: lang, account: main().tools.view() as Account, memberSeen: seen(text) };
+      if (owner !== "ai") { await each((a) => a.note("member", text)); return { ...base, owner, reply: null }; }
+      await new Promise((r) => setTimeout(r, 500)); // instant answers feel broken in a chat
+      const all = await each((a) => a.reply(text)), r = all[lang];
+      if (r.handoff) owner = "waiting";
+      const article = r.trace.decision.reason.startsWith("The help article");
+      return { ...base, account: main().tools.view() as Account, owner, reply: { text: r.text, trace: r.trace as Trace, seen: article ? seen(r.text) : Object.fromEntries(langs.map((l) => [l, { text: all[l].text, problems: [] }])) } };
     },
     async owner(o) { owner = o; },
-    personChoices: (desk) => ["desk_hello", "desk_wait", "desk_follow"].map((key) => ({ key, text: d.lines[key][desk] })),
-    async person(_text, desk, member, key) { return { text: d.lines[key!][member], problems: [], readsBack: member === desk ? null : d.lines[key!][desk], seen: each((l) => d.lines[key!][l]) }; },
-    async translate(text) { return { text, problems: ["Not translated in the recorded demo."] }; },
+    personChoices: (desk) => ["desk_hello", "desk_wait", "desk_follow"].map((key) => ({ key, text: kit.lines[key][desk] })),
+    async person(text, desk, member) {
+      const x = known.get(text), out = desk === member ? text : x?.[member] ?? text;
+      await each((a) => a.note("agent", out));
+      return { text: out, problems: desk === member || x ? [] : [NO_AI], readsBack: null, seen: seen(text) };
+    },
+    async translate(text) { return { text, problems: [NO_AI] }; },
   };
 }
 
@@ -131,5 +142,5 @@ export async function connect(onStep: OnStep): Promise<Backend> {
   // A host page can set window.hostModel to a function that returns { json(prompt) }.
   const host = (window as unknown as { hostModel?: () => Promise<Sample | null> }).hostModel;
   const sample = await host?.().catch(() => null);
-  return sample ? live(sample, onStep) : recorded();
+  return sample ? live(sample, onStep) : rules();
 }

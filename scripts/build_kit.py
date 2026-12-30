@@ -6,7 +6,7 @@ Run: python scripts/build_kit.py
 import json
 from pathlib import Path
 
-from streamco import languages, policy, tools, translate, worlds
+from streamco import languages, offline, policy, tools, translate, worlds
 from streamco.agents import designed
 from streamco.copydeck import MONTHS, deck
 from streamco.db import TODAY, meta
@@ -32,8 +32,9 @@ kit = {
                     "openers": openers()[w.key] | openers()["more"][w.issue]} for w in worlds.WORLDS.values()],
     "limits": {"window": tools.REFUND_WINDOW_DAYS, "duplicate": tools.DUPLICATE_WINDOW_DAYS, "cooldown": tools.REFUND_COOLDOWN_DAYS,
                "max": tools.MAX_REFUND_CENTS, "tries": tools.MAX_VERIFY_FAILURES, "clarify": policy.MAX_CLARIFY, "stuck": policy.MAX_STUCK},
-    "articles": HelpIndex.default().articles, "stop": sorted(STOP), "copy": deck(), "months": MONTHS,
+    "articles": HelpIndex.default().articles, "stop": sorted(STOP), "rules": {"words": offline.WORDS, "rx": offline.RX, "queries": offline.QUERIES, "billing": offline.BILLING}, "copy": deck(), "months": MONTHS,
     "languages": languages.LANGUAGES, "scripts": languages.SCRIPTS, "keep": languages.KEEP,
+    "lines": openers()["lines"],
     "lookups": designed.LOOKUPS, "queues": policy.QUEUES, "needsPerson": sorted(policy.NEEDS_PERSON), "claims": policy.CLAIMS,
     "prompts": {"understand": designed.UNDERSTAND, "decide": designed.DECIDE, "respond": designed.RESPOND, "draft": designed.DRAFT, "judge": judge.PROMPT, "translate": translate.TRANSLATE},
     "schemas": {"understand": Understanding.model_json_schema(), "decide": Decision.model_json_schema(), "respond": Reply.model_json_schema(), "draft": Reply.model_json_schema(), "judge": judge.Verdict.model_json_schema(),

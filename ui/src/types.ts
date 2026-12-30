@@ -25,13 +25,12 @@ export type Reply = {
   language: string; owner: Owner; account: Account;
   memberSeen?: Record<string, Seen>;
   reply: { text: string; trace: Trace; seen?: Record<string, Seen> } | null;
-  choices?: Choice[];
 };
 export type Sent = { text: string; problems: string[]; readsBack: string | null; seen?: Record<string, Seen> };
 
-/** Three ways to run the same page: a server, a live model in the browser, or recorded answers. */
+/** Three ways to run the same page: a server, a live model in the browser, or hand-written rules. */
 export interface Backend {
-  kind: "server" | "live" | "recorded";
+  kind: "server" | "live" | "rules";
   note: string;
   situations: Situation[];
   market: Market;

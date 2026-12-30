@@ -11181,7 +11181,7 @@ var mask = (email) => {
 	const [u, d] = email.split("@");
 	return `${u[0]}${"*".repeat(u.length - 2)}${u.at(-1)}@${d}`;
 };
-var days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
+var days$1 = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 var uniq = (x) => [...new Set(x)];
 var last = (code) => code.toLowerCase().split("-")[0];
 /** Put a person into a situation, so their name, email and home city all match. */
@@ -11221,6 +11221,11 @@ var Languages = class {
 		if (c.Kana) return "Kana";
 		if (others.length) return others.reduce((a, b) => b[1] > a[1] ? b : a)[0];
 		return (c.Latin ?? 0) >= 2 ? "Latin" : null;
+	}
+	/** From the letters alone, for when there is no model to ask. */
+	byScript(text) {
+		const script = this.scriptOf(text);
+		return script && Object.keys(this.kit.languages).find((k) => this.kit.languages[k][1].includes(script) && (script !== "Han" || k === "zh"));
 	}
 	resolve(text, guess, before) {
 		const script = this.scriptOf(text), g = last(guess || "");
@@ -11426,9 +11431,9 @@ var Tools = class {
 		if (r.status === "refunded") return "already_refunded";
 		if (r.status === "pending") return "still_pending";
 		const ours = this.dup(r) || a.cancelled_on && r.created_on > a.cancelled_on;
-		if (days(this.kit.today, r.created_on) > (ours ? l.duplicate : l.window)) return "outside_refund_window";
+		if (days$1(this.kit.today, r.created_on) > (ours ? l.duplicate : l.window)) return "outside_refund_window";
 		if (r.kind === "plan_upgrade") return "upgrade_charges_not_refundable";
-		if (this.mine.some((o) => o.refunded_on && days(this.kit.today, o.refunded_on) < l.cooldown)) return "recent_refund_needs_person";
+		if (this.mine.some((o) => o.refunded_on && days$1(this.kit.today, o.refunded_on) < l.cooldown)) return "recent_refund_needs_person";
 		return r.cents > l.max ? "over_limit_needs_person" : null;
 	}
 	refund_charge({ charge_id }) {
@@ -11699,6 +11704,8 @@ var Agent = class {
 	L;
 	tools;
 	lang = "en";
+	/** Always answer in this language. Used to show the same chat in another one. */
+	force = "";
 	history = [];
 	issue = "other";
 	pending = [];
@@ -11816,7 +11823,7 @@ var Agent = class {
 			}, kit.schemas.understand)
 		};
 		if (!(u.issue in kit.queues)) u.issue = "other";
-		const lang = L.resolve(said, String(u.language ?? ""), this.lang), issue = u.issue !== "other" ? u.issue : this.issue;
+		const lang = this.force || L.resolve(said, String(u.language ?? ""), this.lang), issue = u.issue !== "other" ? u.issue : this.issue;
 		const problem = this.problem || (u.issue !== "other" ? u.summary : ""), history = [...this.history, {
 			role: "member",
 			text: said
@@ -12022,7 +12029,7 @@ var Agent = class {
 		if (u.finished && d.move === "answer") return say("goodbye");
 		const shown = out.filter((r) => !HIDDEN.includes(r.tool));
 		if (d.move === "confirm") {
-			const what = pending.map((a) => a.name === "refund_charge" ? say("do_refund", { amount: amount(a.charge_id) }) : a.name === "change_plan" ? say("do_plan", { new: a.plan }) : a.name === "sign_out_device" ? say("do_sign_out", { device: device(a.device_id) }) : say(a.name === "cancel_membership" ? "do_cancel" : "do_sign_out_all"));
+			const what = pending.map((a) => a.name === "refund_charge" ? say("do_refund", { amount: amount(a.charge_id) }) : a.name === "change_plan" ? say("do_plan", { new: a.plan }) : a.name === "sign_out_device" ? say("do_sign_out", { device: device(a.device_id) }) : say(a.name !== "cancel_membership" ? "do_sign_out_all" : (acc.note ?? "").includes("Restarted on") ? "do_cancel" : "do_cancel_first"));
 			parts.push(say("confirm_one", {
 				found: draft,
 				what: what.join({
@@ -12081,7 +12088,7 @@ function facts(kit, ev) {
 }
 function opening(ev) {
 	const a = ev.get_account, rows = ev.list_charges.charges, devices = ev.list_devices.devices, note = a.note ?? "";
-	if (note.includes("Email address changed") || devices.some((d) => days(a.today, d.first_seen) <= 7)) return null;
+	if (note.includes("Email address changed") || devices.some((d) => days$1(a.today, d.first_seen) <= 7)) return null;
 	for (const [i, c] of rows.entries()) if (rows.slice(i + 1).some((o) => o.amount === c.amount && o.date === c.date && o.status !== "refunded" && c.status !== "refunded")) return {
 		issue: "double_charge",
 		key: "see_two",
@@ -12106,6 +12113,191 @@ function opening(ev) {
 		device: tv.name,
 		error: tv.last_error
 	} : null;
+}
+// src/rules.ts
+var days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
+var fill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
+/** `spoken` is the language the member really used. Copies that answer in another language need it to make the same choice. */
+function rulesModel(kit, spoken) {
+	const L = new Languages(kit);
+	const rx = (source) => new RegExp(source.replace("^\\W*", "^[^\\p{L}\\p{N}]*"), "iu");
+	const words = Object.entries(kit.rules.words).map(([k, s]) => [k, rx(s)]);
+	const R = Object.fromEntries(Object.entries(kit.rules.rx).map(([k, s]) => [k, rx(s)]));
+	const detect = (t, before) => L.byScript(t) ?? before;
+	const say = (key, lang, v = {}) => {
+		const l = kit.months[lang] ? lang : "en";
+		return fill(kit.copy[key][l], v).replace(/(\d{4})-(\d\d)-(\d\d)/g, (_, __, m, d) => l === "hi" ? `${+d} ${kit.months[l][+m - 1]}` : `${kit.months[l][+m - 1]} ${+d}`);
+	};
+	function understand(p) {
+		const t = p.message.replaceAll("’", "'"), hit = (k) => R[k].test(t);
+		const code = t.match(/(?<!\d)\d{6}(?!\d)/)?.[0] ?? null, offer = p.offer_waiting, yes = hit("yes"), no = hit("no");
+		const stuck = hit("stuck"), mine = hit("mine"), person = hit("person"), side = hit("side"), finished = hit("finished") && !offer && !stuck;
+		let found = words.find(([, r]) => r.test(t))?.[0] ?? "other";
+		const before = p.issue_so_far, opened = p.opened_with, billing = kit.rules.billing;
+		if (found === "plan_change" && !hit("plan_named")) {
+			const known = opened ? opened.issue : before;
+			if (billing.includes(known)) found = known;
+		}
+		let issue = before;
+		if (before === "other") issue = opened && (yes || found === "other" && hit("charge") && billing.includes(opened.issue)) ? opened.issue : found;
+		else if (found !== "other" && !(offer || side || stuck || mine || person || finished || code || yes || no)) issue = found;
+		else if (found === "other" && hit("how") && !(offer || side || stuck || person || code)) issue = "other";
+		const plan = [...t.matchAll(/\b(Solo|Duo|House)\b/gi)].at(-1)?.[1];
+		return {
+			still_stuck: stuck,
+			language: detect(p.message, p.language_so_far),
+			english: "",
+			issue,
+			summary: `Member says: ${p.message}`,
+			help_query: kit.rules.queries[issue] ?? t,
+			reply_to_offer: offer ? yes ? "yes" : no ? "no" : "unclear" : "none",
+			wants: ["refund", "cancel"].filter(hit),
+			new_plan: plan && issue === "plan_change" ? plan[0].toUpperCase() + plan.slice(1).toLowerCase() : null,
+			code,
+			cannot_get_code: hit("no_code"),
+			knows_device: mine ? "yes" : no ? "no" : "unknown",
+			wants_person: person,
+			side_question: side ? "How do downloads work on each plan?" : "",
+			finished,
+			upset: hit("upset")
+		};
+	}
+	function decide(p) {
+		const u = p.member, ev = p.evidence, lang = p.language, a = ev.get_account, rows = ev.list_charges?.charges ?? [];
+		const D = (move, reason, draft = "", more = {}) => ({
+			move,
+			actions: [],
+			handoff: null,
+			check_in: true,
+			reason,
+			draft,
+			...more
+		});
+		const refund = (c) => ({
+			name: "refund_charge",
+			charge_id: c.id,
+			plan: null,
+			device_id: null
+		}), act = (name, more = {}) => ({
+			name,
+			charge_id: null,
+			plan: null,
+			device_id: null,
+			...more
+		});
+		const quiet = { check_in: false };
+		if (u.finished) return D("answer", "They are done.", "", quiet);
+		if (u.reply_to_offer === "no") return D("answer", "They said no to the offer.", say("declined", lang), quiet);
+		if (u.still_stuck) return D("clarify", "The last answer didn't help.", say("still_stuck", lang));
+		if (p.issue === "other") {
+			const four = (s) => new Set(s.toLowerCase().match(/[a-z]{4,}/g) ?? []), asked = four(p.history.at(-1).text);
+			const best = ev.help.find((x) => [...four(x.title)].some((w) => asked.has(w)));
+			return best && (spoken?.() ?? lang) === "en" ? D("answer", `The help article "${best.title}" covers this.`, best.body) : D("clarify", "The topic is not clear yet.", say("clarify_issue", lang));
+		}
+		if (p.issue === "double_charge") {
+			const dup = rows.filter((c) => c.looks_duplicate), c = dup.at(-1);
+			if (c) return D("confirm", `${dup[0].id} and ${c.id} are settled, same day, same amount.`, say("found_duplicate", lang, c), { actions: [refund(c)] });
+			const paid = rows.find((x) => x.kind === "renewal" && ["settled", "refunded"].includes(x.status)), up = rows.find((x) => x.kind === "plan_upgrade");
+			if (paid && rows.some((x) => x.status === "pending")) return D("answer", "The second charge is pending, so no money moved.", say("explain_hold", lang, paid));
+			if (up && paid) return D("answer", "The second charge is a plan upgrade.", say("explain_upgrade", lang, {
+				...paid,
+				amount2: up.amount,
+				date2: up.date,
+				plan: a.plan
+			}));
+			return D("clarify", "Only one charge on file.", say("clarify_other", lang));
+		}
+		if (p.issue === "cancelled_but_billed") {
+			if (a.status === "active" && !(a.note ?? "").includes("Restarted on")) return D("confirm", "The membership is active and was never cancelled.", say("found_active", lang, { date: a.renews_on }), { actions: [act("cancel_membership")] });
+			const c = rows[0];
+			if (!c) return D("clarify", "No charges on file.", say("clarify_other", lang));
+			if (a.status === "active") return D("confirm", "The membership was cancelled, then restarted from the TV.", say("found_restarted", lang, c), { actions: [act("cancel_membership"), ...c.refundable ? [refund(c)] : []] });
+			if (c.date > a.cancelled_on && c.refundable) return D("confirm", "The charge is dated after a finished cancellation.", say("found_our_mistake", lang, {
+				...c,
+				cancelled: a.cancelled_on
+			}), { actions: [refund(c)] });
+			const live = ev.find_related_accounts.accounts.find((x) => x.status === "active" && x.last_charge);
+			if (live) return D("answer", "Another active account uses the same card.", say("explain_second_account", lang, {
+				email: live.email,
+				...live.last_charge
+			}));
+			return D("answer", "The renewal came before the cancellation and is past 14 days.", say("explain_cancelled_after", lang, {
+				...c,
+				cancelled: a.cancelled_on,
+				until: a.access_until
+			}), quiet);
+		}
+		if (p.issue === "plan_change") {
+			const c = rows[0], n = u.new_plan, price = kit.prices;
+			if (a.status !== "active" && n) return D("clarify", "This membership is cancelled, so there is no plan to change.", say("clarify_other", lang));
+			if (n && n === a.plan) return D("answer", "They are already on that plan.", say("done_plan_now", lang, { new: a.plan }));
+			if (n) return D("confirm", "They named the plan they want.", say(price[n] > price[a.plan] ? "found_plan_up" : "found_plan_down", lang, {
+				plan: a.plan,
+				new: n,
+				price: `$${(price[n] / 100).toFixed(2)}`,
+				date: a.renews_on
+			}), { actions: [act("change_plan", { plan: n })] });
+			if (u.wants.includes("refund")) {
+				if (!c) return D("clarify", "There are no charges on this account.", say("no_charges", lang));
+				if (c.refundable) return D("confirm", "Inside the 14 day window.", say("found_refundable", lang, c), { actions: [refund(c)] });
+				return D("answer", `Not refundable: ${c.why_not}.`, say("explain_too_late", lang, {
+					...c,
+					renews: a.renews_on ?? a.access_until
+				}), quiet);
+			}
+			return D("clarify", "Which plan is theirs to choose.", say("clarify_plan", lang, { plan: a.plan }));
+		}
+		const devices = ev.list_devices.devices;
+		if (p.issue === "playback") {
+			const tv = devices.find((x) => x.last_error), busy = devices.find((x) => x.streaming_now), v = tv && {
+				error: tv.last_error,
+				device: tv.name,
+				version: tv.app_version
+			};
+			if (ev.check_service_status.components.some((x) => x.component === "TV app" && x.status === "outage")) return D("answer", "Live events are failing on TVs right now, and phones still work.", say("explain_live", lang));
+			if (tv && !tv.supported) return D("answer", "This TV is no longer supported.", say("explain_old_tv", lang, v));
+			if (tv?.last_error === "SC-301" && busy) return D("confirm", `${busy.name} is using the only stream.`, say("found_stream_in_use", lang, {
+				streams: a.streams_allowed,
+				device: busy.name
+			}), { actions: [act("sign_out_device", { device_id: busy.id })] });
+			if (tv?.last_error === "SC-417") return D("answer", "The app on the TV is older than 6.0.", say("explain_old_app", lang, v));
+			return D("clarify", "No error on file.", say("clarify_other", lang));
+		}
+		if (!devices.length) return D("escalate", "All devices are already out.", "", { handoff: {
+			queue: "security",
+			priority: "normal",
+			why: "takeover",
+			open_question: ""
+		} });
+		const now = devices.reduce((x, y) => y.first_seen > x.first_seen ? y : x), home = devices.reduce((x, y) => y.first_seen < x.first_seen ? y : x).city;
+		if (u.knows_device === "yes") return D("answer", "The new device is theirs.", say("explain_new_tv", lang));
+		if (days(a.today, now.first_seen) > 30) return D("clarify", "No new device this month.", say("no_stranger", lang, { devices: devices.map((x) => x.name).join(", ") }));
+		if (now.city === home && u.knows_device === "unknown") return D("clarify", "The new device is in their usual city, so it may be theirs.", say("ask_new_device", lang, {
+			device: now.name,
+			city: now.city,
+			date: now.first_seen
+		}));
+		if (a.verified) return D("confirm", `Verified, and ${now.name} in ${now.city} is not theirs.`, say("found_verified", lang), { actions: [act("sign_out_all_devices")] });
+		return D("verify", `${now.name} in ${now.city} is new and far from ${home}.`);
+	}
+	return async (task, _system, p) => {
+		if (task === "understand") return understand(p);
+		if (task === "decide") return decide(p);
+		if (task === "respond") return {
+			text: p.template + (p.side_question ? ` ${say("side_downloads", detect(p.template, "en"))}` : ""),
+			english: "",
+			says_done: p.finished.map((r) => r.tool)
+		};
+		if (task === "draft") {
+			const l = Object.keys(kit.months).find((k) => L.name(k) === p.language) ?? "en";
+			return {
+				text: kit.lines.desk_hello[l],
+				english: "",
+				says_done: []
+			};
+		}
+		return { text: p.text };
+	};
 }
 // src/backends.ts
 async function json(url, body) {
@@ -12219,83 +12411,89 @@ async function live(sample, onStep) {
 		translate: (text, to, speaker) => translate(kit, model, text, to, speaker)
 	};
 }
-async function recorded() {
-	const d = await json("./demo-data.json"), langs = [
-		"en",
-		"hi",
-		"kn"
-	];
-	let situation = "", lang = "en", path = [], owner = "ai", account;
-	const each = (f) => Object.fromEntries(langs.map((l) => [l, {
-		text: f(l),
-		problems: []
-	}]));
-	const at = (l) => d.chats[`${situation}.${l}`].nodes[path.join("/")];
-	const stored = (l) => d.pool[at(l)[0]];
-	const choice = (key) => ({
-		key,
-		text: d.lines[key][lang]
-	});
+var NO_AI = "Not translated. This demo has no AI model, so this is the original.";
+async function rules() {
+	const kit = await json("./kit.json"), L = new Languages(kit), langs = Object.keys(kit.months);
+	let lang = "en", owner = "ai", agents = {};
+	const known = /* @__PURE__ */ new Map();
+	const learn = (x) => {
+		for (const l of langs) if (x[l]) known.set(x[l], x);
+	};
+	Object.values(kit.lines).forEach(learn);
+	for (const block of [kit.labels, kit.moments]) for (const key of Object.keys(block.en)) learn(Object.fromEntries(langs.map((l) => [l, block[l][key]])));
+	const seen = (text) => Object.fromEntries(langs.map((l) => {
+		const x = known.get(text)?.[l];
+		return [l, {
+			text: x ?? text,
+			problems: x ? [] : [NO_AI]
+		}];
+	}));
+	const each = (f) => Promise.all(langs.map(async (l) => [l, await f(agents[l], l)])).then(Object.fromEntries);
+	const main = () => agents[lang] ?? agents.en;
 	return {
-		kind: "recorded",
-		situations: d.info.situations,
-		market: {
-			...d.info,
-			people: langs.map((l) => d.info.people.find((p) => p.lang === l))
-		},
-		fork: recorded,
+		kind: "rules",
+		situations: kit.situations,
 		deskLanguages: langs,
-		note: "Recorded demo in English, Hindi and Kannada. Tap a reply to see what the agent answered.",
-		async start(s, who) {
-			situation = s;
-			lang = d.info.people.find((p) => p.key === who)?.lang ?? "en";
-			path = [];
+		fork: rules,
+		market: {
+			...kit,
+			people: langs.map((l) => kit.people.find((p) => p.lang === l)),
+			tests: kit.tests.filter((t) => ["maya", "asha"].includes(t.person))
+		},
+		note: "Free demo. Type in English, Hindi or Kannada. It runs on hand-written rules, not a live AI model, so keep it about the account.",
+		async start(situation, person) {
 			owner = "ai";
-			const c = d.chats[`${s}.${lang}`];
-			account = d.pool[c.start];
+			lang = kit.people.find((p) => p.key === person)?.lang ?? "en";
+			const rows = kit.situations.find((s) => s.key === situation);
+			learn(rows.openers);
+			agents = Object.fromEntries(langs.map((l) => {
+				const a = new Agent(kit, rulesModel(kit, () => lang), personalise(kit, rows.rows, person));
+				a.lang = a.force = l;
+				return [l, a];
+			}));
 			return {
-				account,
-				opening: c.opening
+				account: main().tools.view(),
+				opening: main().opening()
 			};
 		},
-		async opened() {},
-		async draft() {
-			return "";
+		async opened(issue, text) {
+			await each((a, l) => a.setOpened(issue, known.get(text)?.[l] ?? text));
 		},
-		async member(text, _desk, key) {
-			const opener = key?.startsWith("open:");
-			if (key?.includes(":")) {
-				lang = key.split(":")[1];
-				if (!opener) key = key.split(":")[0];
+		async draft(desk) {
+			return main().draft(desk);
+		},
+		async member(text) {
+			const typed = L.byScript(text);
+			if (typed) lang = langs.includes(typed) ? typed : "en";
+			const base = {
+				language: lang,
+				account: main().tools.view(),
+				memberSeen: seen(text)
+			};
+			if (owner !== "ai") {
+				await each((a) => a.note("member", text));
+				return {
+					...base,
+					owner,
+					reply: null
+				};
 			}
-			const words = opener ? d.info.situations.find((s) => s.key === situation).openers : d.lines[key];
-			if (owner !== "ai") return {
-				language: lang,
-				owner,
-				account,
-				memberSeen: each((l) => words[l]),
-				reply: null,
-				choices: [choice("thanks")]
-			};
-			if (!opener) path.push(key);
-			const [, next] = at(lang), a = stored(lang);
-			account = d.pool[a.account];
-			if (account.handoffs.length) owner = "waiting";
-			const trace = {
-				...a.trace,
-				tools: a.trace.tools.map((i) => d.pool[i])
-			};
+			await new Promise((r) => setTimeout(r, 500));
+			const all = await each((a) => a.reply(text)), r = all[lang];
+			if (r.handoff) owner = "waiting";
+			const article = r.trace.decision.reason.startsWith("The help article");
 			return {
-				language: lang,
+				...base,
+				account: main().tools.view(),
 				owner,
-				account,
-				memberSeen: each((l) => words[l] ?? text),
 				reply: {
-					text: a.text,
-					trace,
-					seen: each((l) => stored(l).text)
-				},
-				choices: next.map(choice)
+					text: r.text,
+					trace: r.trace,
+					seen: article ? seen(r.text) : Object.fromEntries(langs.map((l) => [l, {
+						text: all[l].text,
+						problems: []
+					}]))
+				}
 			};
 		},
 		async owner(o) {
@@ -12307,20 +12505,22 @@ async function recorded() {
 			"desk_follow"
 		].map((key) => ({
 			key,
-			text: d.lines[key][desk]
+			text: kit.lines[key][desk]
 		})),
-		async person(_text, desk, member, key) {
+		async person(text, desk, member) {
+			const x = known.get(text), out = desk === member ? text : x?.[member] ?? text;
+			await each((a) => a.note("agent", out));
 			return {
-				text: d.lines[key][member],
-				problems: [],
-				readsBack: member === desk ? null : d.lines[key][desk],
-				seen: each((l) => d.lines[key][l])
+				text: out,
+				problems: desk === member || x ? [] : [NO_AI],
+				readsBack: null,
+				seen: seen(text)
 			};
 		},
 		async translate(text) {
 			return {
 				text,
-				problems: ["Not translated in the recorded demo."]
+				problems: [NO_AI]
 			};
 		}
 	};
@@ -12328,7 +12528,7 @@ async function recorded() {
 /** Pick the best one available here. */
 async function connect(onStep) {
 	const sample = await (0, window.hostModel)?.().catch(() => null);
-	return sample ? live(sample, onStep) : recorded();
+	return sample ? live(sample, onStep) : rules();
 }
 // src/words.ts
 function describe(action) {
@@ -12657,7 +12857,7 @@ function Quality({ backend, open }) {
 	const latest = runs[0], before = runs.find((r, i) => i > 0 && r.results.length === tests.length);
 	const result = (id) => latest?.results.find((r) => r.id === id);
 	const passed = latest?.results.filter((r) => r.pass).length ?? 0;
-	const live = backend.kind !== "recorded";
+	const live = backend.kind !== "rules";
 	const calls = tests.reduce((n, t) => n + t.lines.length * 3 + 1, 0);
 	async function run(list) {
 		stop.current = false;
@@ -12861,7 +13061,6 @@ function App() {
 	const [owner, setOwner] = import_react.useState("ai");
 	const [memberLang, setMemberLang] = import_react.useState("en");
 	const [desk, setDesk] = import_react.useState("en");
-	const [choices, setChoices] = import_react.useState([]);
 	const [memberText, setMemberText] = import_react.useState("");
 	const [deskText, setDeskText] = import_react.useState("");
 	const [step, setStep] = import_react.useState();
@@ -12887,7 +13086,6 @@ function App() {
 		setLines([]);
 		setOwner("ai");
 		setMemberLang("en");
-		setChoices([]);
 		setStep(void 0);
 		setSending(false);
 		setError("");
@@ -12948,7 +13146,7 @@ function App() {
 		lines,
 		desk
 	]);
-	const recorded = backend?.kind === "recorded";
+	const free = backend?.kind === "rules";
 	const now = backend?.situations.find((s) => s.key === situation);
 	const person = backend?.market.people.find((p) => p.key === who);
 	const name = person?.name ?? "Member", local = person?.lang ?? "en";
@@ -12982,7 +13180,7 @@ function App() {
 			key: `open:${l}`,
 			text
 		}] : [];
-	}) : recorded ? choices : asking ? [{
+	}) : asking ? [{
 		key: "sorted",
 		text: asking.sorted
 	}, {
@@ -13036,7 +13234,6 @@ function App() {
 		if (choice?.includes(":")) setMemberLang(lang);
 		else if (lines.length === 0) setMemberLang(local);
 		setMemberText("");
-		setChoices([]);
 		setError("");
 		setStep(owner === "ai" ? "read" : "send");
 		try {
@@ -13045,7 +13242,6 @@ function App() {
 			setMemberLang(r.language);
 			setOwner(r.owner);
 			setAccount(r.account);
-			setChoices(r.choices ?? []);
 			setPicked(void 0);
 			setLines((x) => [...x.map((l) => l.id === id ? {
 				...l,
@@ -13106,7 +13302,7 @@ function App() {
 		if (to === "person" && !deskText) draft();
 	}
 	async function draft() {
-		if (!backend || recorded) return;
+		if (!backend) return;
 		const mine = run.current;
 		setDrafting(true);
 		const text = await backend.draft(desk).catch(() => "");
@@ -13132,7 +13328,7 @@ function App() {
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
 				className: "setup",
-				children: [!recorded && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				children: [backend && !free && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "pages",
 					children: ["chat", "quality"].map((k) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
@@ -13235,7 +13431,7 @@ function App() {
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "StreamCo" }),
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person) }),
-									owner === "person" && desk !== memberLang && moments[memberLang] && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									owner === "person" && !free && desk !== memberLang && moments[memberLang] && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "translated",
 										children: moments[memberLang].translated
 									})
@@ -13290,16 +13486,11 @@ function App() {
 									type: "button",
 									lang: c.key.split(":")[1] ?? spoken,
 									dir: "auto",
-									onClick: () => void memberSays(c.text, recorded || c.key.includes(":") || c.key === "other" ? c.key : void 0),
+									onClick: () => void memberSays(c.text, c.key.includes(":") || c.key === "other" ? c.key : void 0),
 									children: c.text
 								}, c.key))
 							}),
-							recorded ? lines.length > 0 && !step && !picks.length && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "end",
-								lang: "en",
-								dir: "ltr",
-								children: owner === "waiting" ? "Take over on the support side to answer." : "End of this chat. Start over to try another."
-							}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 								onSubmit: (e) => {
 									e.preventDefault();
 									memberSays(memberText);
@@ -13383,15 +13574,16 @@ function App() {
 								onChange: (e) => setOriginals(e.target.checked)
 							}), " Show what was really written"]
 						}),
-						owner === "person" && (recorded ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "picks",
+						owner === "person" && free && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "picks ready",
 							children: !sending && backend?.personChoices?.(desk).map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								lang: desk,
-								onClick: () => void personSays(c.text, c.key),
+								onClick: () => void personSays(c.text),
 								children: c.text
 							}, c.key))
-						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+						}),
+						owner === "person" && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 							onSubmit: (e) => {
 								e.preventDefault();
 								personSays(deskText);
@@ -13411,11 +13603,11 @@ function App() {
 										personSays(deskText);
 									}
 								}
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								disabled: sending || !deskText.trim(),
-								children: ["Send in ", language(memberLang)]
+								children: free ? "Send" : `Send in ${language(memberLang)}`
 							})]
-						}))
+						})
 					]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx(CasePanel, {
@@ -13467,9 +13659,9 @@ function DeskLine({ name, line: l, desk, originals, on, pick }) {
 				}),
 				originals && l.lang !== desk && l.text !== text && small("original", l.text, l.lang),
 				own && l.readsBack && small("original", `Reads back as: ${l.readsBack}`),
-				problems.map((p) => /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+				problems.map((p) => /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "warn",
-					children: ["Check this one. ", p.replace(/^T\d (.)/, (_, c) => c.toUpperCase())]
+					children: /^T\d /.test(p) ? `Check this one. ${p.replace(/^T\d (.)/, (_, c) => c.toUpperCase())}` : p
 				}, p))
 			]
 		}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {

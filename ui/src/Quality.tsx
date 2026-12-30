@@ -14,7 +14,7 @@ export function Quality({ backend, open }: { backend: Backend; open: (t: TestCha
   const latest = runs[0], before = runs.find((r, i) => i > 0 && r.results.length === tests.length);
   const result = (id: string) => latest?.results.find((r) => r.id === id);
   const passed = latest?.results.filter((r) => r.pass).length ?? 0;
-  const live = backend.kind !== "recorded";
+  const live = backend.kind !== "rules";
   const calls = tests.reduce((n, t) => n + t.lines.length * 3 + 1, 0);
 
   async function run(list: TestChat[]) {
