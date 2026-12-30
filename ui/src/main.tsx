@@ -167,7 +167,7 @@ function App() {
   return (
     <div className="app" data-view={view}>
       <header className="setup">
-        <div className="pages">{(["chat", "quality"] as const).map((k) => <button key={k} type="button" aria-pressed={page === k} onClick={() => setPage(k)}>{k === "chat" ? "Chat" : "Quality"}</button>)}</div>
+        {!recorded && <div className="pages">{(["chat", "quality"] as const).map((k) => <button key={k} type="button" aria-pressed={page === k} onClick={() => setPage(k)}>{k === "chat" ? "Chat" : "Quality"}</button>)}</div>}
         {page === "chat" && <>
         {!!backend?.market.tests?.length && <label>Example
           <select id="example" value={example} onChange={(e) => open(e.target.value)}><option value="">None, I'll write my own</option>{backend.market.tests.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select>

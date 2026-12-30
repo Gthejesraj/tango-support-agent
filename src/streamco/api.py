@@ -30,7 +30,7 @@ from .worlds import WORLDS, personalise
 
 MAX_CHATS = 100
 llm = from_env()  # also reads .env
-DB_URL = os.getenv("DATABASE_URL", "sqlite://")
+DB_URL = os.getenv("DATABASE_URL") or "sqlite://"
 app = FastAPI(title="StreamCo support agent")
 
 

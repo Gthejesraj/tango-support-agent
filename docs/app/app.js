@@ -13132,7 +13132,7 @@ function App() {
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
 				className: "setup",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				children: [!recorded && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "pages",
 					children: ["chat", "quality"].map((k) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
