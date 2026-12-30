@@ -26,7 +26,7 @@ def by_world(rows: list[dict], key: str) -> list[float]:
     groups: dict[str, list[float]] = {}
     for r in rows:
         groups.setdefault(r["world"], []).append(float(r[key]))
-    return [sum(v) / len(v) for v in groups.values()]
+    return [sum(v) / len(v) for _, v in sorted(groups.items())]
 
 
 def mean(rows: list[dict], key: str) -> float:
@@ -53,6 +53,16 @@ def report(folder: Path) -> str:
         out.append(f"| {label} | " + " | ".join(cells) + " |")
     for key, label in MEANS:
         out.append(f"| {label} | " + " | ".join(f"{mean(per[v], key):.0%}" if key == "right_language" else f"{mean(per[v], key):.1f}" for v in versions) + " |")
+    if "C" in versions and len(versions) > 1:
+        out += ["", "## Is the difference real?", "", "C minus each version on the same situations. If the range includes 0, it could be luck.", "", "| | Truly resolved | Said done, was not |", "|---|---|---|"]
+        for v in versions:
+            if v != "C":
+                cells = []
+                for key in ("resolved", "false_resolution"):
+                    gaps = [c - o for c, o in zip(by_world(per["C"], key), by_world(per[v], key), strict=True)]
+                    lo, hi = interval(gaps)
+                    cells.append(f"{100 * sum(gaps) / len(gaps):+.0f} points ({100 * lo:+.0f} to {100 * hi:+.0f})")
+                out.append(f"| C minus {v} | {cells[0]} | {cells[1]} |")
     for field, title in (("lang", "By language"), ("issue", "By issue"), ("style", "By member style")):
         out += ["", f"## {title}", "", "Truly resolved / said done but was not", "", "| | " + " | ".join(NAMES[v] for v in versions) + " |", "|---" * (len(versions) + 1) + "|"]
         for value in dict.fromkeys(r[field] for r in rows):

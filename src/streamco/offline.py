@@ -122,7 +122,7 @@ class OfflineLLM:
         rows = ev["list_devices"]["devices"]
         tv = next((x for x in rows if x["last_error"]), None)
         if any(x["component"] == "TV app" and x["status"] == "outage" for x in ev["check_service_status"]["components"]):
-            return Decision(move="answer", draft=say("explain_outage", lang), reason="The TV app has a live outage.")
+            return Decision(move="answer", draft=say("explain_live", lang), reason="Live events are failing on TVs right now, and phones still work.")
         if tv and not tv["supported"]:
             return Decision(move="answer", draft=say("explain_old_tv", lang, error=tv["last_error"], device=tv["name"]), reason="This TV is no longer supported.")
         busy = next((x for x in rows if x["streaming_now"]), None)

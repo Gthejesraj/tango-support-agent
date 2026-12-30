@@ -283,3 +283,15 @@
   status: current
   updated: '2026-09-01'
   body: StreamCo never asks for your password or full card number by email or chat.
+- id: live-events
+  title: Watching live events
+  topic: playback
+  status: current
+  updated: '2026-11-01'
+  body: Live events play on every plan and use one stream. If a live event will not start on your TV, open it on your phone or tablet while you check the service status. You can start from the beginning or jump to live.
+- id: games
+  title: Playing games
+  topic: membership
+  status: current
+  updated: '2026-10-01'
+  body: Games are included in every plan. Install them from the Games tab on your phone. Playing a game does not use a stream.

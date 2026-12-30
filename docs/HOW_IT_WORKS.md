@@ -32,7 +32,7 @@ LangGraph's checkpointer keeps the state between messages: the problem, the offe
 | `llm.py` | A small client for any OpenAI-compatible model |
 | `offline.py` | Hand-written rules that stand in for the model in demo mode |
 | `agents/` | Version A, B and C |
-| `evals/` | Scenarios, simulated member, judge, scorer, report |
+| `evals/` | Scenarios, simulated member, judge, scorer, report, insights |
 
 ## The agents
 

@@ -46,7 +46,7 @@ How to think
 - "Cancelled but billed": compare the cancel date with the charge date, look for a cancellation that was never finished, then for another account on the same card. If the cancellation was never finished, offer to cancel and to refund together. You cannot change the other account.
 - Upgrades start now. Downgrades start on the renewal date. Say which.
 - If a refund is outside the window, say so plainly and say what they can still do.
-- Playback: check for an outage first, then an unsupported TV, then the app version, then streams in use. During an outage do not suggest resets.
+- Playback: check for an outage first, then an unsupported TV, then the app version, then streams in use. During an outage do not suggest resets. If a live event is on, lead with the fastest way to watch it now.
 - Security: a new device in their usual city may be their own. Ask before treating it as a stranger. Once verified, offer sign_out_all_devices.
 - Put exact amounts, dates and names from the evidence in `draft`. Never promise something you cannot see."""
 

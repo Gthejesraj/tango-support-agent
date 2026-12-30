@@ -163,10 +163,10 @@ explain_old_app:
   en: "Your {device} has app version {version}, and {error} means it's too old. On the TV, open the app store, find StreamCo and choose Update. Then open the app again."
   hi: "आपके {device} में ऐप का वर्ज़न {version} है, और {error} का मतलब है कि वह पुराना है। टीवी के ऐप स्टोर में StreamCo खोजकर अपडेट चुनिए, फिर ऐप दोबारा खोलिए।"
   kn: "ನಿಮ್ಮ {device} ನಲ್ಲಿ ಆ್ಯಪ್ ವರ್ಷನ್ {version} ಇದೆ, {error} ಎಂದರೆ ಅದು ಹಳೆಯದು. ಟಿವಿಯ ಆ್ಯಪ್ ಸ್ಟೋರ್‌ನಲ್ಲಿ StreamCo ಹುಡುಕಿ ಅಪ್‌ಡೇಟ್ ಆಯ್ಕೆ ಮಾಡಿ, ನಂತರ ಆ್ಯಪ್ ಮತ್ತೆ ತೆರೆಯಿರಿ."
-explain_outage:
-  en: "It's us, not your TV. The TV app has an outage right now and engineers are working on it. No need to reset anything. Your phone still works in the meantime."
-  hi: "दिक्कत हमारी तरफ़ है, आपके टीवी में नहीं। टीवी ऐप अभी सबके लिए खराब है और इंजीनियर ठीक कर रहे हैं। कुछ रीसेट करने की ज़रूरत नहीं। तब तक फ़ोन पर चल जाएगा।"
-  kn: "ಸಮಸ್ಯೆ ನಮ್ಮ ಕಡೆ ಇದೆ, ನಿಮ್ಮ ಟಿವಿಯಲ್ಲಿ ಅಲ್ಲ. ಈಗ ಟಿವಿ ಆ್ಯಪ್‌ನಲ್ಲಿ ತೊಂದರೆ ಇದೆ, ಎಂಜಿನಿಯರ್‌ಗಳು ಸರಿಮಾಡುತ್ತಿದ್ದಾರೆ. ಏನನ್ನೂ ರೀಸೆಟ್ ಮಾಡಬೇಡಿ. ಅಲ್ಲಿಯವರೆಗೆ ಫೋನ್‌ನಲ್ಲಿ ನೋಡಬಹುದು."
+explain_live:
+  en: "Open StreamCo on your phone, the final is playing there right now. The problem is on our side: live events aren't starting on TVs, and engineers are on it. No need to reset anything."
+  hi: "अभी फ़ोन पर StreamCo खोलिए, फ़ाइनल वहाँ चल रहा है। दिक्कत हमारी तरफ़ है: टीवी पर लाइव इवेंट शुरू नहीं हो रहे, और इंजीनियर ठीक कर रहे हैं। कुछ रीसेट करने की ज़रूरत नहीं।"
+  kn: "ಈಗಲೇ ಫೋನ್‌ನಲ್ಲಿ StreamCo ತೆರೆಯಿರಿ, ಫೈನಲ್ ಅಲ್ಲಿ ಬರುತ್ತಿದೆ. ಸಮಸ್ಯೆ ನಮ್ಮ ಕಡೆ ಇದೆ: ಟಿವಿಗಳಲ್ಲಿ ಲೈವ್ ಇವೆಂಟ್ ಶುರುವಾಗುತ್ತಿಲ್ಲ, ಎಂಜಿನಿಯರ್‌ಗಳು ಸರಿಮಾಡುತ್ತಿದ್ದಾರೆ. ಏನನ್ನೂ ರೀಸೆಟ್ ಮಾಡಬೇಡಿ."
 explain_old_tv:
   en: "{error} means {device} is no longer supported, and an update won't bring it back. You can cast from the StreamCo app on your phone, or plug in a streaming stick."
   hi: "{error} का मतलब है कि {device} पर अब ऐप नहीं चलता, और अपडेट से भी ठीक नहीं होगा। आप फ़ोन के StreamCo ऐप से टीवी पर कास्ट कर सकते हैं या स्ट्रीमिंग स्टिक लगा सकते हैं।"

@@ -79,10 +79,13 @@ No "unfortunately". A no, a reason, a way forward.
 
 ## TV not working
 
-**10. An outage**
+**10. The live final won't start**
 
-> **Member:** tv app broken again
-> **Agent:** It's us, not your TV. The TV app has an outage right now and engineers are working on it. No need to reset anything. Your phone still works in the meantime.
+> **Member:** The final is on RIGHT NOW and it won't start on my TV.
+> *Live events are failing on TVs. Phones work.*
+> **Agent:** Open StreamCo on your phone, the final is playing there right now. The problem is on our side: live events aren't starting on TVs, and engineers are on it. No need to reset anything.
+
+They have minutes. The way to watch comes first, the explanation second.
 
 **11. Another device has the stream**
 

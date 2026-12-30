@@ -55,10 +55,10 @@ too_many_streams:
   en: "My TV won't play anything. I'm the only one watching."
   hi: "मेरे टीवी पर कुछ नहीं चल रहा, जबकि मैं अकेला ही देख रहा हूँ।"
   kn: "ನನ್ನ ಟಿವಿಯಲ್ಲಿ ಏನೂ ಪ್ಲೇ ಆಗ್ತಿಲ್ಲ. ನಾನೊಬ್ಬನೇ ನೋಡ್ತಿರೋದು."
-outage:
-  en: "TV app is broken again, it was fine yesterday."
-  hi: "टीवी ऐप फिर से खराब है, कल तक ठीक था।"
-  kn: "ಟಿವಿ ಆ್ಯಪ್ ಮತ್ತೆ ಕೆಟ್ಟಿದೆ, ನಿನ್ನೆ ಸರಿಯಾಗಿತ್ತು."
+live_event_down:
+  en: "The final is on RIGHT NOW and it won't start on my TV."
+  hi: "फ़ाइनल अभी चल रहा है और मेरे टीवी पर शुरू ही नहीं हो रहा।"
+  kn: "ಫೈನಲ್ ಈಗಲೇ ನಡೀತಿದೆ, ನನ್ನ ಟಿವಿಯಲ್ಲಿ ಶುರುನೇ ಆಗ್ತಿಲ್ಲ."
 old_tv:
   en: "The bedroom TV gives me an error when I open StreamCo."
   hi: "बेडरूम वाले टीवी पर StreamCo खोलते ही एरर आता है।"

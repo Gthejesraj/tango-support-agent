@@ -19,6 +19,9 @@ def main() -> None:
     e.add_argument("--limit", type=int, default=0, help="only this many scenarios per version")
     e.add_argument("--workers", type=int, default=4)
     e.add_argument("--out", type=Path)
+    i = sub.add_parser("insights", help="find where conversations struggle")
+    i.add_argument("folder", type=Path)
+    i.add_argument("--version", default="C", choices="ABC")
     for name, text in (("report", "rebuild a report"), ("label", "make a blind sheet to label by hand"), ("agree", "compare your labels with the judge")):
         sub.add_parser(name, help=text).add_argument("folder", type=Path)
     sub.add_parser("mcp", help="serve the support tools over MCP (stdio)")
@@ -33,6 +36,9 @@ def main() -> None:
         from .evals.report import report
         from .evals.run import run
         print(report(run(a.versions, tuple(a.langs.split(",")), a.limit, a.workers, a.out)))
+    elif a.cmd == "insights":
+        from .evals.insights import insights
+        print(insights(a.folder, a.version))
     elif a.cmd == "mcp":
         from .mcp_server import main as serve
         serve()

@@ -6,7 +6,11 @@ It works in English, Hindi and Kannada for a made-up streaming service, and come
 
 [Project page](https://gthejesraj.github.io/streamco-support-agent/) | [Conversation policy](design/02-conversation-policy.md) | [How it works](docs/HOW_IT_WORKS.md) | [Sample conversations](design/01-sample-conversations.md)
 
-![The app: a chat on the left, the reasons and the account on the right](docs/img/app.png)
+![Home screen: pick a situation the way you'd pick something to watch](docs/img/home.png)
+
+Pick a situation, then chat as the member.
+
+![A chat on the left, the reasons and the account on the right](docs/img/app.png)
 
 Under every reply is what really changed on the account. The panel on the right shows why the agent answered that way.
 
@@ -38,11 +42,23 @@ flowchart LR
 
 Yellow is the model. Green is plain code. The model handles language and judgement, and code handles permission, money and truth.
 
-- **20 situations** across 5 issues: charged twice, cancelled but billed, plan or refund, TV errors, stranger in the account
+- **20 situations** across 5 issues: charged twice, cancelled but billed, plan or refund, TV errors (including a live final that won't start), stranger in the account
 - **Nothing changes without a yes**, and a yes runs exactly what was offered
 - **No code is sent to a hacked email**, and nothing changes until the member is verified
 - **If a tool goes silent**, the agent checks what really happened before trying again
 - **Handoffs carry the whole story**, so nobody has to repeat it
+
+## The design work
+
+| Question | Where it's answered |
+|---|---|
+| What should a good conversation sound like? | [15 sample conversations](design/01-sample-conversations.md) |
+| When should it explain, ask, act or hand off? What does it remember? | [Conversation policy](design/02-conversation-policy.md) |
+| What does "good" mean, and what blocks a release? | [Quality standard](design/05-quality-standard.md) |
+| Where could it hurt someone? | [Risks](design/06-risks.md) |
+| How does it grow to a new language or country? | [New market guide](design/07-new-market-guide.md) |
+| Do real people understand it? | [User testing plan](design/04-user-testing.md), not run yet |
+| What did the evidence change? | [Case study](design/03-case-study.md), waiting for the first real run |
 
 ## Run it
 
@@ -71,7 +87,8 @@ A simulated member plays the customer. A judge reports what the agent claimed. T
 ```bash
 streamco eval --limit 6     # small trial
 streamco eval               # full run
-streamco label results/<run>  # check the judge against yourself
+streamco insights results/<run>  # where chats struggle, and what to read first
+streamco label results/<run>     # check the judge against yourself
 ```
 
 ### Results
@@ -97,7 +114,7 @@ They cover the refund and security rules, all 180 scenarios in demo mode, the sc
 ## What's inside
 
 ```
-design/      sample conversations, policy, case study, user test plan
+design/      sample conversations, policy, quality standard, risks, new market guide, case study
 knowledge/   help articles (some out of date on purpose) and wording in 3 languages
 src/streamco the agent, tools, rules, MCP server, web API and evals
 ui/          React app

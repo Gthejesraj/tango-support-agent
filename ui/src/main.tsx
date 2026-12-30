@@ -4,14 +4,11 @@ import "@fontsource-variable/anek-kannada";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Inspector } from "./Inspector";
+import { ISSUES, POSTERS } from "./posters";
 import { describe } from "./words";
 import type { Account, Entry, Info, Lang, Trace } from "./types";
 import "./style.css";
 
-const ISSUES: Record<string, string> = {
-  double_charge: "Charged twice", cancelled_but_billed: "Cancelled but billed", plan_change: "Plan or refund",
-  playback: "TV error", account_security: "Stranger in the account",
-};
 const VERSIONS: Record<string, string> = { A: "A: scripted menu", B: "B: basic LLM", C: "C: designed agent" };
 
 async function api<T>(path: string, body?: unknown): Promise<T> {
@@ -22,7 +19,7 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
 
 function App() {
   const [info, setInfo] = useState<Info>();
-  const [situation, setSituation] = useState("true_duplicate");
+  const [situation, setSituation] = useState<string>();
   const [lang, setLang] = useState<Lang>("en");
   const [version, setVersion] = useState("C");
   const [chat, setChat] = useState<string>();
@@ -37,6 +34,7 @@ function App() {
 
   const start = useCallback(async () => {
     const mine = ++run.current;
+    if (!situation) return;
     setEntries([]); setPicked(undefined); setError(""); setChat(undefined); setBusy(false);
     try {
       const r = await api<{ id: string; account: Account }>("/api/chats", { situation, version });
@@ -77,34 +75,30 @@ function App() {
   return (
     <div className="app">
       <header>
-        <h1>StreamCo support</h1>
-        <label>Situation
-          <select value={situation} onChange={(e) => setSituation(e.target.value)}>
-            {Object.entries(ISSUES).map(([k, name]) => (
-              <optgroup key={k} label={name}>
-                {info?.situations.filter((s) => s.issue === k).map((s) => <option key={s.key} value={s.key}>{s.title}</option>)}
-              </optgroup>
+        <h1><button type="button" onClick={() => setSituation(undefined)}>StreamCo</button></h1>
+        <nav aria-label="Settings">
+          <label>Agent
+            <select value={version} onChange={(e) => setVersion(e.target.value)}>
+              {info?.versions.map((v) => <option key={v} value={v}>{VERSIONS[v]}</option>)}
+            </select>
+          </label>
+          <fieldset>
+            <legend>Start in</legend>
+            {(["en", "hi", "kn"] as Lang[]).map((l) => (
+              <button key={l} type="button" aria-pressed={lang === l} disabled={!!situation && entries.length > 0} onClick={() => setLang(l)}>
+                {{ en: "English", hi: "हिन्दी", kn: "ಕನ್ನಡ" }[l]}
+              </button>
             ))}
-          </select>
-        </label>
-        <label>Agent
-          <select value={version} onChange={(e) => setVersion(e.target.value)}>
-            {info?.versions.map((v) => <option key={v} value={v}>{VERSIONS[v]}</option>)}
-          </select>
-        </label>
-        <fieldset>
-          <legend>Start in</legend>
-          {(["en", "hi", "kn"] as Lang[]).map((l) => (
-            <button key={l} type="button" aria-pressed={lang === l} disabled={entries.length > 0} onClick={() => setLang(l)}>
-              {{ en: "English", hi: "हिन्दी", kn: "ಕನ್ನಡ" }[l]}
-            </button>
-          ))}
-        </fieldset>
-        <button type="button" className="restart" onClick={() => void start()}>Start over</button>
+          </fieldset>
+        </nav>
       </header>
       {info?.offline && <p className="mode">Offline demo mode. Hand-written rules stand in for the model. Add a model in <code>.env</code> to talk freely.</p>}
-      <main>
+      {!situation ? <Browse info={info} lang={lang} error={error} onPick={setSituation} /> : <main>
         <section className="chat" aria-label="Chat">
+          <div className="bar">
+            <button type="button" onClick={() => setSituation(undefined)}>All situations</button>
+            <button type="button" className="restart" onClick={() => void start()}>Start over</button>
+          </div>
           <div className="log" ref={log} aria-live="polite">
             {entries.length === 0 && now && (
               <div className="empty"><h2>{now.title}</h2><p>{now.truth}</p><p>The agent doesn't know this yet. Send the first message and see if it works it out.</p></div>
@@ -127,8 +121,33 @@ function App() {
           </form>
         </section>
         <Inspector entry={shown?.from === "agent" ? shown : undefined} account={account} />
-      </main>
+      </main>}
     </div>
+  );
+}
+
+function Browse({ info, lang, error, onPick }: { info?: Info; lang: Lang; error: string; onPick: (key: string) => void }) {
+  const lead = info?.situations.find((s) => s.key === "live_event_down");
+  return (
+    <main className="browse">
+      {error && <p className="error" role="alert">{error}</p>}
+      {lead && <section className="lead">
+        <h2 lang={lang}>{lead.openers[lang]}</h2>
+        <p>One member, one problem, a few minutes left. See how the agent handles it.</p>
+        <button type="button" onClick={() => onPick(lead.key)}>Start this chat</button>
+      </section>}
+      {info && Object.entries(ISSUES).map(([issue, name]) => (
+        <section key={issue} className="row">
+          <h3>{name}</h3>
+          <ul>{info.situations.filter((s) => s.issue === issue).map((s) => (
+            <li key={s.key}><button type="button" className="tile" onClick={() => onPick(s.key)}>
+              <span className={`poster ${issue} ${s.key}`} aria-hidden="true">{POSTERS[s.key].split(/ (?=\$)/).map((w, i) => <span key={i}>{w}</span>)}</span>
+              <span className="quote" lang={lang}>{s.openers[lang]}</span>
+            </button></li>
+          ))}</ul>
+        </section>
+      ))}
+    </main>
   );
 }
 
