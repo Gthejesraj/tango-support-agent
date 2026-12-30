@@ -6,14 +6,14 @@ Run: python scripts/build_kit.py
 import json
 from pathlib import Path
 
-from streamco import languages, offline, policy, tools, translate, worlds
-from streamco.agents import designed
-from streamco.copydeck import MONTHS, deck
-from streamco.db import TODAY, meta
-from streamco.evals import judge
-from streamco.evals.scenarios import markets, openers, test_chats
-from streamco.retrieval import STOP, HelpIndex
-from streamco.schemas import Decision, Reply, Understanding
+from tango import languages, offline, policy, tools, translate, worlds
+from tango.agents import designed
+from tango.copydeck import MONTHS, deck
+from tango.db import TODAY, meta
+from tango.evals import judge
+from tango.evals.scenarios import markets, openers, test_chats
+from tango.retrieval import STOP, HelpIndex
+from tango.schemas import Decision, Reply, Understanding
 
 
 def full_rows(w):

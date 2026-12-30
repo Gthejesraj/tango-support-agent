@@ -187,7 +187,7 @@ function App() {
 
       <section className="stage" aria-label="Member's chat">
         <div className="phone" lang={spoken} dir={["ar", "he", "fa", "ur"].includes(spoken) ? "rtl" : "ltr"}>
-          <div className="phone-top"><b>StreamCo</b><span>{t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person)}</span>{owner === "person" && !free && desk !== memberLang && moments[memberLang] && <span className="translated">{moments[memberLang].translated}</span>}</div>
+          <div className="phone-top"><b>Tango</b><span>{t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person)}</span>{owner === "person" && !free && desk !== memberLang && moments[memberLang] && <span className="translated">{moments[memberLang].translated}</span>}</div>
           <div className="log" ref={memberLog} aria-live="polite">
             {lines.length === 0 && t && <div className="hello"><p dir="auto">{opening ? guess(local) : hello(local)}</p>{local !== "en" && <p lang="en" dir="ltr">{opening ? guess("en") : hello("en")}</p>}</div>}
             {lines.map((l) => <p key={l.id} className={`bubble ${l.from}`} lang={l.lang} dir="auto">{l.text}</p>)}

@@ -68,7 +68,7 @@
   topic: billing
   status: current
   updated: '2026-09-01'
-  body: StreamCo takes credit and debit cards and gift cards. Update your card on the Billing page.
+  body: Tango takes credit and debit cards and gift cards. Update your card on the Billing page.
 - id: failed-payment
   title: A payment failed
   topic: billing
@@ -179,7 +179,7 @@
   topic: playback
   status: current
   updated: '2026-09-01'
-  body: SC-417 means the app is too old. On the TV, open the app store, find StreamCo and choose Update. You need
+  body: SC-417 means the app is too old. On the TV, open the app store, find Tango and choose Update. You need
     version 6.0 or later. Then reopen the app.
 - id: error-sc-417-old
   title: SC-417 on TV
@@ -224,7 +224,7 @@
   topic: playback
   status: current
   updated: '2026-09-01'
-  body: Open StreamCo on your phone, tap the cast icon and choose the TV. Both need to be on the same wifi.
+  body: Open Tango on your phone, tap the cast icon and choose the TV. Both need to be on the same wifi.
 - id: video-quality
   title: Blurry video
   topic: playback
@@ -281,7 +281,7 @@
   topic: security
   status: current
   updated: '2026-09-01'
-  body: StreamCo never asks for your password or full card number by email or chat.
+  body: Tango never asks for your password or full card number by email or chat.
 - id: live-events
   title: Watching live events
   topic: playback

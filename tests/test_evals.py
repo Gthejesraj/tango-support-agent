@@ -5,17 +5,17 @@ import json
 import httpx
 import pytest
 
-from streamco.agents.basic import BasicAgent
-from streamco.db import ledger_actions
-from streamco.evals.insights import signals
-from streamco.evals.judge import Verdict
-from streamco.evals.report import kappa
-from streamco.evals.run import run_one
-from streamco.evals.scenarios import build
-from streamco.evals.score import score
-from streamco.llm import LLMError, OpenAICompatible
-from streamco.offline import OfflineLLM
-from streamco.schemas import Decision
+from tango.agents.basic import BasicAgent
+from tango.db import ledger_actions
+from tango.evals.insights import signals
+from tango.evals.judge import Verdict
+from tango.evals.report import kappa
+from tango.evals.run import run_one
+from tango.evals.scenarios import build
+from tango.evals.score import score
+from tango.llm import LLMError, OpenAICompatible
+from tango.offline import OfflineLLM
+from tango.schemas import Decision
 
 REFUND = (("refund:ch_1", "refund:ch_2"),)
 
@@ -91,4 +91,4 @@ def test_insights_spot_friction():
 
 def test_live_event_leads_with_a_way_to_watch(chat):
     turns, ledger = chat("live_event_down", ["The final is on RIGHT NOW and it won't start on my TV."])
-    assert turns[0].text.startswith("Open StreamCo on your phone") and ledger == []
+    assert turns[0].text.startswith("Open Tango on your phone") and ledger == []

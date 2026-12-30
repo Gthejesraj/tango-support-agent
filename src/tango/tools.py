@@ -125,7 +125,7 @@ class SupportTools:
                 "latest_app_version": "6.2"}
 
     def check_service_status(self) -> dict:
-        """Live status of StreamCo systems."""
+        """Live status of Tango systems."""
         with self.engine.connect() as c:
             return {"components": [dict(r) for r in c.execute(select(service_status)).mappings()]}
 

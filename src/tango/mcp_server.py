@@ -1,6 +1,6 @@
 """The support tools over MCP.
 
-Two uses: `streamco mcp` serves them to any MCP client over stdio, and the web app's agent reaches its
+Two uses: `tango mcp` serves them to any MCP client over stdio, and the web app's agent reaches its
 tools through `McpTools`, which speaks the same protocol in-process. The account is fixed on the
 server side, so no client can ask for a different one.
 """
@@ -22,7 +22,7 @@ from .tools import SupportTools, ToolError, ToolTimeout
 
 
 def build_server(tools: SupportTools) -> MCPServer:
-    server = MCPServer("streamco-support", instructions="Support tools for one StreamCo member.", log_level="WARNING")
+    server = MCPServer("tango-support", instructions="Support tools for one Tango member.", log_level="WARNING")
     for name in [*tools.READS, *tools.WRITES]:
         server.add_tool(_wrap(tools, name), name=name, description=getattr(SupportTools, name).__doc__, structured_output=False)
     return server
@@ -94,5 +94,5 @@ def main() -> None:
     from .worlds import WORLDS
 
     engine = make_engine()
-    load_rows(engine, WORLDS[os.getenv("STREAMCO_SITUATION", "true_duplicate")].rows)
+    load_rows(engine, WORLDS[os.getenv("TANGO_SITUATION", "true_duplicate")].rows)
     build_server(SupportTools(engine, "acc_1")).run("stdio")

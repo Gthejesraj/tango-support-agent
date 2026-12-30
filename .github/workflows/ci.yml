@@ -20,7 +20,7 @@ jobs:
       - run: pip install -e '.[dev]'
       - run: ruff check .
       - run: pytest -q
-      - run: streamco eval --langs en --limit 12
+      - run: tango eval --langs en --limit 12
   ui:
     runs-on: ubuntu-latest
     steps:
@@ -32,9 +32,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: pip install .
-        env: { STREAMCO_ROOT: "${{ github.workspace }}" }
+        env: { TANGO_ROOT: "${{ github.workspace }}" }
       - name: The browser agent does what the Python agent does
-        env: { STREAMCO_ROOT: "${{ github.workspace }}" }
+        env: { TANGO_ROOT: "${{ github.workspace }}" }
         run: |
           python scripts/build_kit.py
           git diff --exit-code ui/demo/kit.json

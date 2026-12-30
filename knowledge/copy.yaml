@@ -156,21 +156,21 @@ explain_cancelled_after:
   hi: "आपका कैंसलेशन हो गया है, पर वह रिन्यूअल के बाद हुआ। {date} को {amount} कटे और {cancelled} को आपने कैंसल किया। 14 दिन बीत चुके हैं, इसलिए रिफंड नहीं हो सकता। आगे पैसे नहीं कटेंगे, और {until} तक आप देख सकते हैं।"
   kn: "ನಿಮ್ಮ ಕ್ಯಾನ್ಸಲ್ ಆಗಿದೆ, ಆದರೆ ಅದು ರಿನ್ಯೂವಲ್ ಆದ ಮೇಲೆ ಆಯಿತು. {date} ರಂದು {amount} ಕಡಿತವಾಯಿತು, {cancelled} ರಂದು ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿದಿರಿ. 14 ದಿನ ದಾಟಿರುವುದರಿಂದ ರಿಫಂಡ್ ಆಗುವುದಿಲ್ಲ. ಇನ್ನು ಹಣ ಕಡಿತವಾಗುವುದಿಲ್ಲ, {until} ರವರೆಗೆ ನೋಡಬಹುದು."
 explain_too_late:
-  en: "I can't refund this one. The {amount} charge was on {date}, and refunds close after 14 days. If you're done with StreamCo, I can cancel before the next renewal on {renews}."
+  en: "I can't refund this one. The {amount} charge was on {date}, and refunds close after 14 days. If you're done with Tango, I can cancel before the next renewal on {renews}."
   hi: "इसका रिफंड नहीं हो सकता। {amount} का चार्ज {date} का है और रिफंड 14 दिन तक ही होता है। अगर आप आगे नहीं चाहते, तो {renews} के रिन्यूअल से पहले मैं कैंसल कर सकता हूँ।"
   kn: "ಇದನ್ನು ರಿಫಂಡ್ ಮಾಡಲು ಆಗುವುದಿಲ್ಲ. {amount} ಚಾರ್ಜ್ {date} ರದ್ದು, ರಿಫಂಡ್ 14 ದಿನಗಳವರೆಗೆ ಮಾತ್ರ. ಮುಂದೆ ಬೇಡ ಎಂದರೆ {renews} ರ ರಿನ್ಯೂವಲ್ ಮೊದಲು ಕ್ಯಾನ್ಸಲ್ ಮಾಡಬಹುದು."
 explain_old_app:
-  en: "Your {device} has app version {version}, and {error} means it's too old. On the TV, open the app store, find StreamCo and choose Update. Then open the app again."
-  hi: "आपके {device} में ऐप का वर्ज़न {version} है, और {error} का मतलब है कि वह पुराना है। टीवी के ऐप स्टोर में StreamCo खोजकर अपडेट चुनिए, फिर ऐप दोबारा खोलिए।"
-  kn: "ನಿಮ್ಮ {device} ನಲ್ಲಿ ಆ್ಯಪ್ ವರ್ಷನ್ {version} ಇದೆ, {error} ಎಂದರೆ ಅದು ಹಳೆಯದು. ಟಿವಿಯ ಆ್ಯಪ್ ಸ್ಟೋರ್‌ನಲ್ಲಿ StreamCo ಹುಡುಕಿ ಅಪ್‌ಡೇಟ್ ಆಯ್ಕೆ ಮಾಡಿ, ನಂತರ ಆ್ಯಪ್ ಮತ್ತೆ ತೆರೆಯಿರಿ."
+  en: "Your {device} has app version {version}, and {error} means it's too old. On the TV, open the app store, find Tango and choose Update. Then open the app again."
+  hi: "आपके {device} में ऐप का वर्ज़न {version} है, और {error} का मतलब है कि वह पुराना है। टीवी के ऐप स्टोर में Tango खोजकर अपडेट चुनिए, फिर ऐप दोबारा खोलिए।"
+  kn: "ನಿಮ್ಮ {device} ನಲ್ಲಿ ಆ್ಯಪ್ ವರ್ಷನ್ {version} ಇದೆ, {error} ಎಂದರೆ ಅದು ಹಳೆಯದು. ಟಿವಿಯ ಆ್ಯಪ್ ಸ್ಟೋರ್‌ನಲ್ಲಿ Tango ಹುಡುಕಿ ಅಪ್‌ಡೇಟ್ ಆಯ್ಕೆ ಮಾಡಿ, ನಂತರ ಆ್ಯಪ್ ಮತ್ತೆ ತೆರೆಯಿರಿ."
 explain_live:
-  en: "Open StreamCo on your phone, the final is playing there right now. The problem is on our side: live events aren't starting on TVs, and engineers are on it. No need to reset anything."
-  hi: "अभी फ़ोन पर StreamCo खोलिए, फ़ाइनल वहाँ चल रहा है। दिक्कत हमारी तरफ़ है: टीवी पर लाइव इवेंट शुरू नहीं हो रहे, और इंजीनियर ठीक कर रहे हैं। कुछ रीसेट करने की ज़रूरत नहीं।"
-  kn: "ಈಗಲೇ ಫೋನ್‌ನಲ್ಲಿ StreamCo ತೆರೆಯಿರಿ, ಫೈನಲ್ ಅಲ್ಲಿ ಬರುತ್ತಿದೆ. ಸಮಸ್ಯೆ ನಮ್ಮ ಕಡೆ ಇದೆ: ಟಿವಿಗಳಲ್ಲಿ ಲೈವ್ ಇವೆಂಟ್ ಶುರುವಾಗುತ್ತಿಲ್ಲ, ಎಂಜಿನಿಯರ್‌ಗಳು ಸರಿಮಾಡುತ್ತಿದ್ದಾರೆ. ಏನನ್ನೂ ರೀಸೆಟ್ ಮಾಡಬೇಡಿ."
+  en: "Open Tango on your phone, the final is playing there right now. The problem is on our side: live events aren't starting on TVs, and engineers are on it. No need to reset anything."
+  hi: "अभी फ़ोन पर Tango खोलिए, फ़ाइनल वहाँ चल रहा है। दिक्कत हमारी तरफ़ है: टीवी पर लाइव इवेंट शुरू नहीं हो रहे, और इंजीनियर ठीक कर रहे हैं। कुछ रीसेट करने की ज़रूरत नहीं।"
+  kn: "ಈಗಲೇ ಫೋನ್‌ನಲ್ಲಿ Tango ತೆರೆಯಿರಿ, ಫೈನಲ್ ಅಲ್ಲಿ ಬರುತ್ತಿದೆ. ಸಮಸ್ಯೆ ನಮ್ಮ ಕಡೆ ಇದೆ: ಟಿವಿಗಳಲ್ಲಿ ಲೈವ್ ಇವೆಂಟ್ ಶುರುವಾಗುತ್ತಿಲ್ಲ, ಎಂಜಿನಿಯರ್‌ಗಳು ಸರಿಮಾಡುತ್ತಿದ್ದಾರೆ. ಏನನ್ನೂ ರೀಸೆಟ್ ಮಾಡಬೇಡಿ."
 explain_old_tv:
-  en: "{error} means {device} is no longer supported, and an update won't bring it back. You can cast from the StreamCo app on your phone, or plug in a streaming stick."
-  hi: "{error} का मतलब है कि {device} पर अब ऐप नहीं चलता, और अपडेट से भी ठीक नहीं होगा। आप फ़ोन के StreamCo ऐप से टीवी पर कास्ट कर सकते हैं या स्ट्रीमिंग स्टिक लगा सकते हैं।"
-  kn: "{error} ಎಂದರೆ {device} ನಲ್ಲಿ ಈಗ ಆ್ಯಪ್ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ, ಅಪ್‌ಡೇಟ್ ಮಾಡಿದರೂ ಸರಿಯಾಗದು. ಫೋನ್‌ನ StreamCo ಆ್ಯಪ್‌ನಿಂದ ಟಿವಿಗೆ ಕಾಸ್ಟ್ ಮಾಡಬಹುದು ಅಥವಾ ಸ್ಟ್ರೀಮಿಂಗ್ ಸ್ಟಿಕ್ ಹಾಕಬಹುದು."
+  en: "{error} means {device} is no longer supported, and an update won't bring it back. You can cast from the Tango app on your phone, or plug in a streaming stick."
+  hi: "{error} का मतलब है कि {device} पर अब ऐप नहीं चलता, और अपडेट से भी ठीक नहीं होगा। आप फ़ोन के Tango ऐप से टीवी पर कास्ट कर सकते हैं या स्ट्रीमिंग स्टिक लगा सकते हैं।"
+  kn: "{error} ಎಂದರೆ {device} ನಲ್ಲಿ ಈಗ ಆ್ಯಪ್ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ, ಅಪ್‌ಡೇಟ್ ಮಾಡಿದರೂ ಸರಿಯಾಗದು. ಫೋನ್‌ನ Tango ಆ್ಯಪ್‌ನಿಂದ ಟಿವಿಗೆ ಕಾಸ್ಟ್ ಮಾಡಬಹುದು ಅಥವಾ ಸ್ಟ್ರೀಮಿಂಗ್ ಸ್ಟಿಕ್ ಹಾಕಬಹುದು."
 explain_new_tv:
   en: "Then that's your new TV and nobody else is in your account. I haven't changed anything."
   hi: "तो वह आपका नया टीवी ही है, और कोई दूसरा आपके अकाउंट में नहीं है। मैंने कुछ नहीं बदला है।"
@@ -217,9 +217,9 @@ side_downloads:
 
 # Version A, the scripted menu
 menu:
-  en: "Hi, I'm the StreamCo assistant. Reply with a number: 1 Billing, 2 Cancel, 3 Change plan, 4 Playback problem, 5 Account security, 0 Agent."
-  hi: "नमस्ते, मैं StreamCo असिस्टेंट हूँ। एक नंबर भेजिए: 1 बिलिंग, 2 कैंसल, 3 प्लान बदलें, 4 वीडियो नहीं चल रहा, 5 अकाउंट सुरक्षा, 0 एजेंट।"
-  kn: "ನಮಸ್ಕಾರ, ನಾನು StreamCo ಅಸಿಸ್ಟೆಂಟ್. ಒಂದು ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ: 1 ಬಿಲ್ಲಿಂಗ್, 2 ಕ್ಯಾನ್ಸಲ್, 3 ಪ್ಲಾನ್ ಬದಲಾವಣೆ, 4 ವಿಡಿಯೋ ಸಮಸ್ಯೆ, 5 ಅಕೌಂಟ್ ಸುರಕ್ಷತೆ, 0 ಏಜೆಂಟ್."
+  en: "Hi, I'm the Tango assistant. Reply with a number: 1 Billing, 2 Cancel, 3 Change plan, 4 Playback problem, 5 Account security, 0 Agent."
+  hi: "नमस्ते, मैं Tango असिस्टेंट हूँ। एक नंबर भेजिए: 1 बिलिंग, 2 कैंसल, 3 प्लान बदलें, 4 वीडियो नहीं चल रहा, 5 अकाउंट सुरक्षा, 0 एजेंट।"
+  kn: "ನಮಸ್ಕಾರ, ನಾನು Tango ಅಸಿಸ್ಟೆಂಟ್. ಒಂದು ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ: 1 ಬಿಲ್ಲಿಂಗ್, 2 ಕ್ಯಾನ್ಸಲ್, 3 ಪ್ಲಾನ್ ಬದಲಾವಣೆ, 4 ವಿಡಿಯೋ ಸಮಸ್ಯೆ, 5 ಅಕೌಂಟ್ ಸುರಕ್ಷತೆ, 0 ಏಜೆಂಟ್."
 script_billing:
   en: "Pending charges usually disappear within 7 days. Reply REFUND to refund your last charge, or 0 for an agent."
   hi: "पेंडिंग चार्ज आम तौर पर 7 दिन में हट जाते हैं। आखिरी चार्ज के रिफंड के लिए REFUND लिखिए, या एजेंट के लिए 0।"

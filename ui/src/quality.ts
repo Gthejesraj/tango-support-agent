@@ -55,12 +55,12 @@ export async function runTest(home: Backend, test: TestChat, person: Person, tru
 /** A plain text report to paste somewhere, with the failures written out in full. */
 export function asText(run: Run, tests: TestChat[]): string {
   const good = run.results.filter((r) => r.pass).length;
-  return [`StreamCo quality run, ${run.at}: ${good} of ${run.results.length} passed`, ...run.results.map((r) => {
+  return [`Tango quality run, ${run.at}: ${good} of ${run.results.length} passed`, ...run.results.map((r) => {
     const head = `${r.pass ? "PASS" : "FAIL"} ${tests.find((t) => t.id === r.id)?.title ?? r.id} (${r.seconds.toFixed(1)}s a reply)`;
     return r.pass ? head : [head, ...r.checks.flatMap((c, i) => (c.ok === false ? [`  ${CHECKS[i]}: ${c.why}`] : [])), `  Changed: ${r.ledger.join(", ") || "nothing"}`, ...r.steps.map((s) => `  ${s.from}: ${s.text}${s.english && s.english !== s.text ? ` [${s.english}]` : ""}`)].join("\n");
   })].join("\n");
 }
 
-const KEY = "streamco-quality";
+const KEY = "tango-quality";
 export function loadRuns(): Run[] { try { const x = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(x) ? x : []; } catch { return []; } }
 export function saveRuns(runs: Run[]) { try { localStorage.setItem(KEY, JSON.stringify(runs.slice(0, 5))); } catch { /* private window: the page still works */ } }

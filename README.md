@@ -1,4 +1,6 @@
-# StreamCo support agent
+# Tango
+
+*A multilingual AI support agent.*
 
 **A support chat where the member writes in any language, and the person behind it reads everything in theirs.**
 
@@ -63,7 +65,7 @@ Without Docker:
 ```bash
 pip install -e '.[dev]'
 (cd ui && npm ci && npm run build)
-streamco serve
+tango serve
 ```
 
 ### The page with no server
@@ -87,10 +89,10 @@ As Fig. 2 shows, a simulated member plays the customer and a judge reports what 
 <p align="center"><b>Fig. 2.</b> Evaluation method. The judge reports only what was said. It never decides if it was true.</p>
 
 ```bash
-streamco eval --limit 6     # small trial
-streamco eval               # full run
-streamco insights results/<run>  # where chats struggle, and what to read first
-streamco label results/<run>     # check the judge against yourself
+tango eval --limit 6     # small trial
+tango eval               # full run
+tango insights results/<run>  # where chats struggle, and what to read first
+tango label results/<run>     # check the judge against yourself
 ```
 
 ### The Quality page
@@ -130,7 +132,7 @@ pytest
 ```
 design/      sample conversations, policy, quality standard, risks, languages, case study
 knowledge/   help articles (some out of date on purpose) wording, people and test chats
-src/streamco the agent, tools, rules, MCP server, web API and evals
+src/tango the agent, tools, rules, MCP server, web API and evals
 ui/          React app
 docs/        the page with no server, and a walkthrough
 tests/
@@ -138,4 +140,4 @@ tests/
 
 Built with LangGraph, MCP, FastAPI, PostgreSQL and React.
 
-MIT licensed. StreamCo isn't a real company.
+MIT licensed. Tango isn't a real company.

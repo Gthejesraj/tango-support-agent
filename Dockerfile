@@ -7,7 +7,7 @@ RUN npm run build
 
 FROM python:3.13-slim
 WORKDIR /app
-ENV STREAMCO_ROOT=/app PYTHONUNBUFFERED=1
+ENV TANGO_ROOT=/app PYTHONUNBUFFERED=1
 COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install --no-cache-dir .
@@ -16,4 +16,4 @@ COPY --from=ui /ui/dist ./ui/dist
 RUN useradd --create-home app
 USER app
 EXPOSE 8000
-CMD ["streamco", "serve", "--host", "0.0.0.0"]
+CMD ["tango", "serve", "--host", "0.0.0.0"]

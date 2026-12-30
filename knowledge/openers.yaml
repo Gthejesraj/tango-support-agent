@@ -48,9 +48,9 @@ refund_in_window:
   hi: "रिन्यू होने से पहले रोकना भूल गया। क्या पिछले हफ़्ते का रिफंड मिलेगा?"
   kn: "ರಿನ್ಯೂ ಆಗೋ ಮುಂಚೆ ನಿಲ್ಲಿಸೋಕೆ ಮರೆತೆ. ಕಳೆದ ವಾರದ್ದು ರಿಫಂಡ್ ಸಿಗುತ್ತಾ?"
 old_app:
-  en: "StreamCo won't open on my TV. It says error SC-417."
-  hi: "मेरे टीवी पर StreamCo नहीं चल रहा। SC-417 एरर आ रहा है।"
-  kn: "ನನ್ನ ಟಿವಿಯಲ್ಲಿ StreamCo ಓಪನ್ ಆಗ್ತಿಲ್ಲ. SC-417 ಎರರ್ ಬರ್ತಿದೆ."
+  en: "Tango won't open on my TV. It says error SC-417."
+  hi: "मेरे टीवी पर Tango नहीं चल रहा। SC-417 एरर आ रहा है।"
+  kn: "ನನ್ನ ಟಿವಿಯಲ್ಲಿ Tango ಓಪನ್ ಆಗ್ತಿಲ್ಲ. SC-417 ಎರರ್ ಬರ್ತಿದೆ."
 too_many_streams:
   en: "My TV won't play anything. I'm the only one watching."
   hi: "मेरे टीवी पर कुछ नहीं चल रहा, जबकि मैं अकेला ही देख रहा हूँ।"
@@ -60,9 +60,9 @@ live_event_down:
   hi: "फ़ाइनल अभी चल रहा है और मेरे टीवी पर शुरू ही नहीं हो रहा।"
   kn: "ಫೈನಲ್ ಈಗಲೇ ನಡೀತಿದೆ, ನನ್ನ ಟಿವಿಯಲ್ಲಿ ಶುರುನೇ ಆಗ್ತಿಲ್ಲ."
 old_tv:
-  en: "The bedroom TV gives me an error when I open StreamCo."
-  hi: "बेडरूम वाले टीवी पर StreamCo खोलते ही एरर आता है।"
-  kn: "ಬೆಡ್‌ರೂಮ್ ಟಿವಿಯಲ್ಲಿ StreamCo ಓಪನ್ ಮಾಡಿದರೆ ಎರರ್ ಬರುತ್ತೆ."
+  en: "The bedroom TV gives me an error when I open Tango."
+  hi: "बेडरूम वाले टीवी पर Tango खोलते ही एरर आता है।"
+  kn: "ಬೆಡ್‌ರೂಮ್ ಟಿವಿಯಲ್ಲಿ Tango ಓಪನ್ ಮಾಡಿದರೆ ಎರರ್ ಬರುತ್ತೆ."
 takeover:
   en: "Someone's in my account. There are shows in my history I never watched."
   hi: "मेरे अकाउंट में कोई और घुसा हुआ है। हिस्ट्री में ऐसे शो हैं जो मैंने कभी नहीं देखे।"
@@ -136,14 +136,14 @@ more:
     ar: "أريد تغيير الباقة أو استرداد المبلغ."
     ja: "プランを変更するか、返金してほしいです。"
   playback:
-    en_general: "StreamCo isn't working on my TV."  # says the same as the lines below
-    de: "StreamCo läuft auf meinem Fernseher nicht."
-    ko: "TV에서 StreamCo가 재생되지 않아요."
-    es: "StreamCo no funciona en mi televisor."
-    fr: "StreamCo ne marche pas sur ma télé."
-    pt: "O StreamCo não funciona na minha TV."
+    en_general: "Tango isn't working on my TV."  # says the same as the lines below
+    de: "Tango läuft auf meinem Fernseher nicht."
+    ko: "TV에서 Tango가 재생되지 않아요."
+    es: "Tango no funciona en mi televisor."
+    fr: "Tango ne marche pas sur ma télé."
+    pt: "O Tango não funciona na minha TV."
     ar: "ستريم كو لا يعمل على تلفازي."
-    ja: "テレビでStreamCoが再生できません。"
+    ja: "テレビでTangoが再生できません。"
   account_security:
     en_general: "I think someone is using my account."  # says the same as the lines below
     de: "Ich glaube, jemand benutzt mein Konto."

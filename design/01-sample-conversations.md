@@ -75,7 +75,7 @@ The extra charge comes before the yes. Otherwise it's next month's "why was I ch
 
 > **Member:** I barely used it, can I get my money back?
 > *26 days since the charge.*
-> **Agent:** I can't refund this one. The $13.99 charge was on Dec 20, and refunds close after 14 days. If you're done with StreamCo, I can cancel before the next renewal on Jan 20.
+> **Agent:** I can't refund this one. The $13.99 charge was on Dec 20, and refunds close after 14 days. If you're done with Tango, I can cancel before the next renewal on Jan 20.
 
 No "unfortunately". A no, a reason, a way forward.
 
@@ -85,7 +85,7 @@ No "unfortunately". A no, a reason, a way forward.
 
 > **Member:** The final is on RIGHT NOW and it won't start on my TV.
 > *Live events are failing on TVs. Phones work.*
-> **Agent:** Open StreamCo on your phone, the final is playing there right now. The problem is on our side: live events aren't starting on TVs, and engineers are on it. No need to reset anything.
+> **Agent:** Open Tango on your phone, the final is playing there right now. The problem is on our side: live events aren't starting on TVs, and engineers are on it. No need to reset anything.
 
 They have minutes. The way to watch comes first, the explanation second.
 
@@ -99,7 +99,7 @@ They're wrong about being the only one. Show it, don't argue.
 **12. The TV is too old**
 
 > **Member:** The bedroom TV gives me an error.
-> **Agent:** SC-209 means that TV is no longer supported, and an update won't bring it back. You can cast from the StreamCo app on your phone, or plug in a streaming stick.
+> **Agent:** SC-209 means that TV is no longer supported, and an update won't bring it back. You can cast from the Tango app on your phone, or plug in a streaming stick.
 
 ## Someone's in my account
 

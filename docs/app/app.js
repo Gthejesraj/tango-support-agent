@@ -12821,7 +12821,7 @@ async function runTest(home, test, person, truth) {
 /** A plain text report to paste somewhere, with the failures written out in full. */
 function asText(run, tests) {
 	const good = run.results.filter((r) => r.pass).length;
-	return [`StreamCo quality run, ${run.at}: ${good} of ${run.results.length} passed`, ...run.results.map((r) => {
+	return [`Tango quality run, ${run.at}: ${good} of ${run.results.length} passed`, ...run.results.map((r) => {
 		const head = `${r.pass ? "PASS" : "FAIL"} ${tests.find((t) => t.id === r.id)?.title ?? r.id} (${r.seconds.toFixed(1)}s a reply)`;
 		return r.pass ? head : [
 			head,
@@ -12831,7 +12831,7 @@ function asText(run, tests) {
 		].join("\n");
 	})].join("\n");
 }
-var KEY = "streamco-quality";
+var KEY = "tango-quality";
 function loadRuns() {
 	try {
 		const x = JSON.parse(localStorage.getItem(KEY) ?? "[]");
@@ -13429,7 +13429,7 @@ function App() {
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "phone-top",
 								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "StreamCo" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "Tango" }),
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t && (owner === "ai" ? t.ai : owner === "waiting" ? t.waiting : t.person) }),
 									owner === "person" && !free && desk !== memberLang && moments[memberLang] && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "translated",

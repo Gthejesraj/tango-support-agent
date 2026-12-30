@@ -1,10 +1,10 @@
 import pytest
 
-from streamco.agents.designed import DesignedAgent
-from streamco.db import ledger_actions, load_rows, make_engine
-from streamco.offline import OfflineLLM
-from streamco.tools import SupportTools
-from streamco.worlds import WORLDS
+from tango.agents.designed import DesignedAgent
+from tango.db import ledger_actions, load_rows, make_engine
+from tango.offline import OfflineLLM
+from tango.tools import SupportTools
+from tango.worlds import WORLDS
 
 
 @pytest.fixture

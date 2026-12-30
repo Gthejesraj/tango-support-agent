@@ -84,7 +84,7 @@ def architecture():
     f.text(54, 37, "language model", 13.5, "start")
     f.box(24, 50, 22, 16, "")
     f.text(54, 63, "program code", 13.5, "start")
-    f.save("fig1-architecture.svg", "System architecture of the StreamCo support agent")
+    f.save("fig1-architecture.svg", "System architecture of the Tango support agent")
 
 
 def evaluation():

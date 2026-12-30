@@ -2,11 +2,11 @@
 
 import pytest
 
-from streamco.languages import in_language, resolve
-from streamco.offline import OfflineLLM
-from streamco.policy import amounts, check_reply
-from streamco.schemas import Reply, Understanding
-from streamco.translate import Translation, check_translation, translate
+from tango.languages import in_language, resolve
+from tango.offline import OfflineLLM
+from tango.policy import amounts, check_reply
+from tango.schemas import Reply, Understanding
+from tango.translate import Translation, check_translation, translate
 
 
 @pytest.mark.parametrize("text,guess,before,want", [
@@ -19,7 +19,7 @@ def test_language(text, guess, before, want):
 
 
 @pytest.mark.parametrize("text,lang,ok", [
-    ("StreamCoで$13.99を返金しました。", "ja", True), ("Your refund is ready", "ja", False), ("Tu reembolso de 13,99 $ va en camino", "es", True),
+    ("Tangoで$13.99を返金しました。", "ja", True), ("Your refund is ready", "ja", False), ("Tu reembolso de 13,99 $ va en camino", "es", True),
     ("आपका रिफंड", "es", False), ("تم رد المبلغ", "ar", True), ("환불 $13.99 완료", "ko", True),
 ])
 def test_right_letters(text, lang, ok):
@@ -73,8 +73,8 @@ def test_spanish_member_gets_spanish(chat):
 
 
 def test_every_person_has_first_messages_and_labels_in_their_language():
-    from streamco.evals.scenarios import markets, openers
-    from streamco.worlds import WORLDS
+    from tango.evals.scenarios import markets, openers
+    from tango.worlds import WORLDS
 
     m = markets()
     for p in m["people"]:
@@ -86,10 +86,10 @@ def test_every_person_has_first_messages_and_labels_in_their_language():
 
 
 def test_people_match_their_account(world):
-    from streamco.db import load_rows, make_engine
-    from streamco.evals.scenarios import markets
-    from streamco.tools import SupportTools
-    from streamco.worlds import WORLDS, personalise
+    from tango.db import load_rows, make_engine
+    from tango.evals.scenarios import markets
+    from tango.tools import SupportTools
+    from tango.worlds import WORLDS, personalise
 
     asha = next(p for p in markets()["people"] if p["key"] == "asha")
     e = make_engine()
@@ -100,9 +100,9 @@ def test_people_match_their_account(world):
 
 
 def test_quality_chats_are_valid():
-    from streamco.evals.scenarios import markets, test_chats
-    from streamco.tools import SupportTools
-    from streamco.worlds import WORLDS
+    from tango.evals.scenarios import markets, test_chats
+    from tango.tools import SupportTools
+    from tango.worlds import WORLDS
 
     people = {p["key"] for p in markets()["people"]}
     assert len(test_chats()) == 10 and len({c["id"] for c in test_chats()}) == 10

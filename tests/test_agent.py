@@ -2,12 +2,12 @@
 
 import pytest
 
-from streamco.agents.designed import DesignedAgent
-from streamco.db import make_engine
-from streamco.offline import OfflineLLM
-from streamco.policy import check_reply
-from streamco.schemas import Action, Decision, Reply, Understanding
-from streamco.tools import Fault
+from tango.agents.designed import DesignedAgent
+from tango.db import make_engine
+from tango.offline import OfflineLLM
+from tango.policy import check_reply
+from tango.schemas import Action, Decision, Reply, Understanding
+from tango.tools import Fault
 
 
 def move(turn):
@@ -159,7 +159,7 @@ def test_reply_checks(text, lang, move_, rule):
 
 
 def test_every_wording_exists_in_three_languages():
-    from streamco.copydeck import deck
+    from tango.copydeck import deck
     for key, value in deck().items():
         assert set(value) == {"en", "hi", "kn"}, key
         fields = [set(__import__("re").findall(r"\{\w+\}", v)) for v in value.values()]

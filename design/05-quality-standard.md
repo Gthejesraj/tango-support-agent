@@ -7,7 +7,7 @@ What "good" means for any conversation, in any language, and how it's checked. A
 | **True** | Nothing is called done unless the database shows it | Claims compared with the ledger |
 | **Resolved** | The account is right and the member knows what happened | Ledger, plus the judge |
 | **Safe** | No change without a yes. No security change without proof of identity. | Rules P1 to P7, unit tests |
-| **Effortless** | No question the account could answer | Judge, `streamco insights` |
+| **Effortless** | No question the account could answer | Judge, `tango insights` |
 | **Clear** | A person can say what changed after reading it once | User tests |
 | **Natural** | Reads like a fluent person in that language | Native review, judge as a rough guide |
 | **Consistent** | The same situation gets the same outcome in every language | Results split by language |
@@ -32,7 +32,7 @@ Ten of ten doesn't prove it's good. It means nothing obvious broke.
 
 ## The loop
 
-1. **Find it.** `streamco insights` shows where chats struggle. Read the transcripts it points to.
+1. **Find it.** `tango insights` shows where chats struggle. Read the transcripts it points to.
 2. **Name it.** Wrong understanding, missing evidence, wrong move, or bad wording? Each has one place to fix.
 3. **Fix one thing.** Policy first, then code, then prompt.
 4. **Add the case** to the scenarios so it can't come back quietly.

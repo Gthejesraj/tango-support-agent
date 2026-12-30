@@ -2,9 +2,9 @@
 
 import pytest
 
-from streamco.db import ledger_actions
-from streamco.retrieval import HelpIndex, current_only
-from streamco.tools import Fault, ToolError, ToolTimeout
+from tango.db import ledger_actions
+from tango.retrieval import HelpIndex, current_only
+from tango.tools import Fault, ToolError, ToolTimeout
 
 
 def refused(tools, name, **args):

@@ -3,12 +3,12 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-from streamco.db import drop_session, ledger_actions, load_rows, session_engine
-from streamco.mcp_server import McpTools
-from streamco.offline import OfflineLLM
-from streamco.tools import SupportTools, ToolError
-from streamco.translate import Translation
-from streamco.worlds import WORLDS
+from tango.db import drop_session, ledger_actions, load_rows, session_engine
+from tango.mcp_server import McpTools
+from tango.offline import OfflineLLM
+from tango.tools import SupportTools, ToolError
+from tango.translate import Translation
+from tango.worlds import WORLDS
 
 PG = os.getenv("TEST_POSTGRES_URL")
 
@@ -33,7 +33,7 @@ class Translator(OfflineLLM):
 
 
 def test_person_takes_over_and_each_side_reads_their_own_language(monkeypatch):
-    from streamco import api
+    from tango import api
     monkeypatch.setattr(api, "llm", Translator())
     monkeypatch.setattr(api, "OfflineLLM", type("NotThis", (), {}))
     c = TestClient(api.app)
@@ -52,7 +52,7 @@ def test_person_takes_over_and_each_side_reads_their_own_language(monkeypatch):
 
 def test_web_chat(monkeypatch):
     monkeypatch.delenv("AGENT_BASE_URL", raising=False)
-    from streamco import api
+    from tango import api
     c = TestClient(api.app)
     assert len(c.get("/api/info").json()["situations"]) == 20
     a, b = (c.post("/api/chats", json={"situation": "true_duplicate"}).json()["id"] for _ in range(2))

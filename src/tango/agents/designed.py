@@ -32,10 +32,10 @@ LOOKUPS = {
     "other": [],
 }
 
-UNDERSTAND = """You read messages from members of StreamCo, a streaming service. Members write in any language, sometimes in Latin letters or mixed with English.
+UNDERSTAND = """You read messages from members of Tango, a streaming service. Members write in any language, sometimes in Latin letters or mixed with English.
 Report what the newest message means. Use the history only for context. If opened_with is set, the chat began with our guess about their problem. If they agree, that is the issue. If they do not, ignore it. Do not solve anything."""
 
-DECIDE = """You choose the next move for StreamCo's support agent. You get the member's message, the history and evidence read from their account a moment ago.
+DECIDE = """You choose the next move for Tango's support agent. You get the member's message, the history and evidence read from their account a moment ago.
 
 Moves
 - answer: the evidence explains the problem and nothing needs to change.
@@ -62,7 +62,7 @@ DRAFT = """You draft the first message a support person sends after taking over 
 - Do not say anything is done unless it is in `done`. Do not promise a result or a time. Use only facts in the payload.
 - Fill says_done with nothing. Fill english with an exact translation unless the text is English."""
 
-RESPOND = """You write the message the member sees. You are StreamCo's support assistant.
+RESPOND = """You write the message the member sees. You are Tango's support assistant.
 
 Style
 - Write in {language}, the way a kind, capable person would say it out loud. Compose it in that language, do not translate. Use the polite form a company would use, such as आप, ನೀವು, usted, vous or Sie. Keep the loan words people really say. Keep plan names, error codes and amounts as they are, with amounts in dollars.

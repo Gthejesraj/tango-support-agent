@@ -3,13 +3,13 @@
 import json
 import sys
 
-from streamco.agents.designed import DesignedAgent
-from streamco.db import ledger_actions, load_rows, make_engine
-from streamco.evals.scenarios import markets, openers
-from streamco.offline import OfflineLLM
-from streamco.schemas import Action, Decision, Reply
-from streamco.tools import SupportTools
-from streamco.worlds import WORLDS, personalise
+from tango.agents.designed import DesignedAgent
+from tango.db import ledger_actions, load_rows, make_engine
+from tango.evals.scenarios import markets, openers
+from tango.offline import OfflineLLM
+from tango.schemas import Action, Decision, Reply
+from tango.tools import SupportTools
+from tango.worlds import WORLDS, personalise
 
 
 class Recorder(OfflineLLM):

@@ -37,7 +37,7 @@ SCRIPTS: dict[str, list[list[int]]] = {
 
 
 # Names, codes and emails stay in Latin letters in every language, so they say nothing about it.
-KEEP = r"[\w.*+-]+@[\w.-]+|\bSC-\d+\b|\b(?:StreamCo|Solo|Duo|House)\b"
+KEEP = r"[\w.*+-]+@[\w.-]+|\bSC-\d+\b|\b(?:Tango|Solo|Duo|House)\b"
 
 
 def plain_digits(text: str) -> str:

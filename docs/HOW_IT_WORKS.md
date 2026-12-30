@@ -8,12 +8,12 @@ An LLM is good at understanding messy messages and writing kind replies. It's ba
 
 ## One message, step by step
 
-Say the member writes "you charged me twice". Everything below is in [`agents/designed.py`](../src/streamco/agents/designed.py), built as a LangGraph graph.
+Say the member writes "you charged me twice". Everything below is in [`agents/designed.py`](../src/tango/agents/designed.py), built as a LangGraph graph.
 
 1. **`understand`** (model). Turns the message into a small form: language, issue, did they say yes, did they type a code, did they ask for a person.
 2. **`look_up`** (code). Reads the account and what this issue needs. For a charge question that's `list_charges`. It also searches help articles and drops retired ones.
 3. **`decide`** (model). Picks a move: explain, ask, offer, verify, act or hand off.
-4. **`gate`** (code, [`policy.py`](../src/streamco/policy.py)). Checks the move against rules P1 to P7 and changes it if needed. The model says "refund now", the gate turns it into "ask first".
+4. **`gate`** (code, [`policy.py`](../src/tango/policy.py)). Checks the move against rules P1 to P7 and changes it if needed. The model says "refund now", the gate turns it into "ask first".
 5. **`act`** (code). Runs only after a yes. If a tool times out, it reads the account to see whether the change happened anyway. That's what stops a double refund.
 6. **`respond`** (model, then code). Writes the reply. `check_reply` compares it with what happened. One rewrite, then a safe template.
 
@@ -79,7 +79,7 @@ The ranges in the report come from resampling the 20 situations, not the 180 cha
 
 ## Try these
 
-- `streamco chat true_duplicate`, then say no to the offer.
+- `tango chat true_duplicate`, then say no to the offer.
 - In the app, pick "The email was changed by someone else" and see why no code is sent.
 - Take over a chat, write in English, and see what the member gets.
 - Open `tests/test_agent.py` and find `Hostile`, a model that tries to refund without asking and lies about it.

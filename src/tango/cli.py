@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(prog="streamco", description="StreamCo support agent")
+    p = argparse.ArgumentParser(prog="tango", description="Tango support agent")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("serve", help="run the web app")
     s.add_argument("--host", default="127.0.0.1")
@@ -29,7 +29,7 @@ def main() -> None:
 
     if a.cmd == "serve":
         import uvicorn
-        uvicorn.run("streamco.api:app", host=a.host, port=a.port)
+        uvicorn.run("tango.api:app", host=a.host, port=a.port)
     elif a.cmd == "chat":
         _chat(a.situation, a.version)
     elif a.cmd == "eval":
@@ -61,7 +61,7 @@ def _chat(situation: str, version: str) -> None:
     try:
         while True:
             t = agent.reply(input("you      > "))
-            print(f"streamco > {t.text}\n           changed so far: {ledger_actions(engine, 'acc_1') or 'nothing'}")
+            print(f"tango > {t.text}\n           changed so far: {ledger_actions(engine, 'acc_1') or 'nothing'}")
             if t.ended:
                 break
     except (KeyboardInterrupt, EOFError):
