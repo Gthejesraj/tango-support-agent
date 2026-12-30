@@ -14,7 +14,7 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; pad
 h1 { font-size: 21px; margin-right: auto; }
 header label { font-size: 15px; color: var(--soft); }
 header p { flex-basis: 100%; font-size: 15px; color: var(--soft); }
-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); border-block: 1px solid var(--line); grid-template-rows: minmax(0, 1fr); height: calc(100dvh - 190px); min-height: 480px; }
+main { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); border-block: 1px solid var(--line); grid-template-rows: minmax(0, 1fr); height: calc(100dvh - 190px); min-height: 480px; }
 section { display: flex; flex-direction: column; min-height: 0; padding: 14px 20px; }
 .desk { background: var(--desk); }
 .title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; min-height: 42px; }
