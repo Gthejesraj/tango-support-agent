@@ -4,7 +4,6 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Lang = Literal["en", "hi", "kn"]
 Issue = Literal["double_charge", "cancelled_but_billed", "plan_change", "playback", "account_security", "other"]
 Move = Literal["answer", "clarify", "confirm", "act", "verify", "escalate"]
 Why = Literal["asked", "refund_review", "failed", "cannot_verify", "email_changed", "takeover", "stuck"]
@@ -13,7 +12,8 @@ Why = Literal["asked", "refund_review", "failed", "cannot_verify", "email_change
 class Understanding(BaseModel):
     """What the member just said."""
 
-    language: Lang = Field("en", description="Language of the newest message. Romanised Hindi is hi, romanised Kannada is kn.")
+    language: str = Field("en", description="ISO 639-1 code of the newest message, any language. Romanised Hindi is hi. If the message is too short to tell, repeat language_so_far.")
+    english: str = Field("", description="The newest message translated to English, word for word in meaning. Empty if it is English.")
     issue: Issue = Field("other", description="The main problem of the conversation. Keep the earlier one unless they clearly moved on.")
     summary: str = Field("", description="One English sentence: what they want and any facts they gave.")
     help_query: str = Field("", description="English keywords for the help center.")
@@ -58,6 +58,7 @@ class Decision(BaseModel):
 
 class Reply(BaseModel):
     text: str
+    english: str = Field("", description="An exact English translation of text, so the team can check it. Empty if text is English.")
     says_done: list[str] = Field(default_factory=list, description="Tool names of every change the text says is finished.")
 
 

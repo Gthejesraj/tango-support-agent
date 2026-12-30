@@ -102,3 +102,39 @@ lines:
   not_mine: {en: "No, that's not my device.", hi: "नहीं, यह मेरा नहीं है।", kn: "ಇಲ್ಲ, ಅದು ನನ್ನದಲ್ಲ."}
   code: {en: "482913", hi: "482913", kn: "482913"}
   wrong_code: {en: "111111", hi: "111111", kn: "111111"}
+  desk_hello: {en: "Hi, I'm Sam from the support team. I've read your case and I'm looking at it now.", hi: "नमस्ते, मैं सपोर्ट टीम से सैम हूँ। मैंने आपका मामला पढ़ लिया है और अभी देख रहा हूँ।", kn: "ನಮಸ್ಕಾರ, ನಾನು ಸಪೋರ್ಟ್ ತಂಡದ ಸ್ಯಾಮ್. ನಿಮ್ಮ ವಿವರ ಓದಿದ್ದೇನೆ, ಈಗಲೇ ನೋಡುತ್ತಿದ್ದೇನೆ."}
+  desk_wait: {en: "Please give me two minutes.", hi: "कृपया मुझे दो मिनट दीजिए।", kn: "ದಯವಿಟ್ಟು ಎರಡು ನಿಮಿಷ ಕೊಡಿ."}
+  desk_follow: {en: "I'll email you as soon as this is finished.", hi: "यह पूरा होते ही मैं आपको ईमेल करूँगा।", kn: "ಇದು ಮುಗಿದ ತಕ್ಷಣ ನಿಮಗೆ ಇಮೇಲ್ ಮಾಡುತ್ತೇನೆ."}
+
+# First messages in more languages, for the live chat. One per issue.
+more:
+  double_charge:
+    es: "¿Por qué me cobraron dos veces este mes?"
+    fr: "Pourquoi ai-je été débité deux fois ce mois-ci ?"
+    pt: "Por que fui cobrado duas vezes este mês?"
+    ar: "لماذا تم خصم المبلغ مرتين هذا الشهر؟"
+    ja: "今月、二重に請求されているのはなぜですか？"
+  cancelled_but_billed:
+    es: "Cancelé, pero me siguen cobrando."
+    fr: "J'ai résilié, mais on continue à me débiter."
+    pt: "Eu cancelei, mas ainda estão me cobrando."
+    ar: "ألغيت الاشتراك وما زلتم تخصمون مني."
+    ja: "解約したのに、まだ請求されています。"
+  plan_change:
+    es: "Quiero cambiar de plan o que me devuelvan el dinero."
+    fr: "Je voudrais changer de forfait ou être remboursé."
+    pt: "Quero mudar de plano ou receber reembolso."
+    ar: "أريد تغيير الباقة أو استرداد المبلغ."
+    ja: "プランを変更するか、返金してほしいです。"
+  playback:
+    es: "StreamCo no funciona en mi televisor."
+    fr: "StreamCo ne marche pas sur ma télé."
+    pt: "O StreamCo não funciona na minha TV."
+    ar: "ستريم كو لا يعمل على تلفازي."
+    ja: "テレビでStreamCoが再生できません。"
+  account_security:
+    es: "Creo que alguien está usando mi cuenta."
+    fr: "Je crois que quelqu'un utilise mon compte."
+    pt: "Acho que alguém está usando a minha conta."
+    ar: "أعتقد أن شخصًا آخر يستخدم حسابي."
+    ja: "誰かが私のアカウントを使っているようです。"

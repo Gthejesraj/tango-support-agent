@@ -1,115 +1,12 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StreamCo support agent, by Thejes Raj Gangadhar</title>
-<meta name="description" content="A support agent in English, Hindi and Kannada that checks the database before it says something is fixed.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/anek-latin@6/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/anek-devanagari@6/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/anek-kannada@6/index.css">
-<style>
-:root{color-scheme:dark;--ground:#000;--sheet:#1c1719;--raise:#2b2427;--ink:#f7f1ee;--soft:#b3a5a5;--red:#cf1f3f;--leaf:#7fe0b0;--leaf-pale:#12382a;
-font-family:"Anek Latin Variable","Anek Devanagari Variable","Anek Kannada Variable",system-ui,sans-serif;color:var(--ink);background:var(--ground);font-size:19px;line-height:1.5}
-*{box-sizing:border-box}body{margin:0}a{color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
-.top{background:var(--red);padding:56px 0 44px}
-h1{font-size:clamp(42px,7.4vw,88px);line-height:.98;letter-spacing:-.03em;font-weight:760;margin:0 0 22px;max-width:12ch;text-wrap:balance}
-.lead{max-width:56ch;font-size:21px;margin:0 0 20px}
-.links{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0;padding:0;list-style:none}.links a{color:var(--ink);font-weight:600}
-.demo{background:linear-gradient(var(--red) 96px,var(--ground) 96px)}
-.stage h2{font-size:22px;margin:0}.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-#cases{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:12px;overflow-x:auto;padding:4px;margin:0 -4px}
-#cases button{border:0;border-radius:4px;aspect-ratio:16/10;padding:10px 14px;text-align:left;display:flex;align-items:flex-end;font-weight:720;font-size:21px;line-height:1.05;letter-spacing:-.015em}
-#cases button:hover{outline:3px solid var(--soft)}#cases button[aria-pressed=true]{outline:3px solid var(--ink)}
-#cases button:nth-child(1){background:#f2b13c;color:#2b1700}#cases button:nth-child(2){background:#17636b;color:#e9fbfb}#cases button:nth-child(3){background:#3a45b8;color:#eef0ff}#cases button:nth-child(4){background:#e9e1db;color:#1d1416}#cases button:nth-child(5){background:#7d1429;color:#fff}
-.talk{margin-top:16px;background:var(--sheet);border-radius:6px;min-height:400px}
-.langs{display:flex}.langs button{border:0;background:var(--sheet);padding:6px 14px}.langs button:first-child{border-radius:4px 0 0 4px}.langs button:last-child{border-radius:0 4px 4px 0}.langs button[aria-pressed=true]{background:var(--ink);color:#000;font-weight:600}
-.talk{padding:24px 28px 28px;display:flex;flex-direction:column;gap:14px}
-.bank{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0 0 6px;padding:0 0 14px;list-style:none;border-bottom:2px dashed #4a3e41;color:var(--soft);font-size:17px;font-variant-numeric:tabular-nums}
-.m{align-self:end;max-width:80%;margin:0;background:var(--red);padding:9px 16px;border-radius:18px 18px 3px 18px}
-.a{align-self:start;max-width:min(92%,60ch);background:var(--raise);border-radius:3px 18px 18px 18px;overflow:hidden}
-.a p{margin:0;padding:11px 16px}.a .stub{border-top:2px dashed var(--sheet);font-size:16px;color:var(--soft);padding:6px 16px 7px}
-.a .stub.yes{background:var(--leaf-pale);color:var(--leaf);font-weight:600}
-.note{font-size:16px;color:var(--soft);margin:12px 0 0}
-section{padding:74px 0 0}section h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 16px;max-width:22ch;text-wrap:balance}
-section p{max-width:64ch}
-.steps{list-style:none;counter-reset:s;margin:26px 0 0;padding:0;border-top:2px solid var(--ink)}
-.steps li{counter-increment:s;display:grid;grid-template-columns:44px 200px 1fr 130px;gap:14px;padding:13px 0;border-bottom:1px solid #4a3e41}
-.steps li:before{content:counter(s);font-weight:700;color:var(--soft)}.steps b{font-weight:650}.steps i{font-style:normal;text-align:right;color:var(--soft)}
-.steps li.code i{color:var(--leaf);font-weight:650}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:24px}.three h3{margin:0 0 4px;font-size:22px}.three p{margin:0}
-.pending{background:var(--sheet);padding:26px 28px;margin-top:24px;max-width:820px}.pending p{margin:0 0 10px}
-code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em}pre{background:var(--sheet);color:var(--ink);padding:20px 24px;overflow:auto;max-width:820px;line-height:1.6}
-footer{padding:80px 0 60px}
-@media(max-width:820px){.wrap{padding:0 18px}.talk{padding:20px 16px}.steps li{grid-template-columns:28px 1fr}.steps span,.steps i{grid-column:2;text-align:left}.three{grid-template-columns:1fr;gap:20px}section{padding-top:56px}}
-</style>
-</head>
-<body>
-<div class="top"><div class="wrap">
-  <h1>It said your refund was on the way. Was it?</h1>
-  <p class="lead">I built a support agent for a made-up streaming service that checks the database before it says something is fixed. It works in English, Hindi and Kannada, and it comes with 180 test conversations designed to trip it up.</p>
-  <ul class="links"><li><a href="demo/">Try the demo</a></li><li><a href="https://github.com/Gthejesraj/streamco-support-agent">Code on GitHub</a></li><li><a href="https://github.com/Gthejesraj/streamco-support-agent/blob/main/design/02-conversation-policy.md">Conversation policy</a></li><li><a href="https://github.com/Gthejesraj/streamco-support-agent/blob/main/docs/HOW_IT_WORKS.md">How it works</a></li></ul>
-</div></div>
-<div class="demo"><div class="wrap">
-  <div class="stage">
-    <div class="head"><h2>One question, five different truths</h2><div class="langs" id="langs"></div></div><div id="cases"></div>
-    <div class="talk" id="talk" aria-live="polite"></div>
-  </div>
-  <p class="note">Recorded from the real policy, tools and database. These recordings use hand-written wording instead of a live model.</p>
-</div></div>
-<main class="wrap">
-  <section><h2>The account decides the answer, not the wording</h2>
-    <p>"Why was I charged twice?" can mean a bank hold, a real mistake, a plan upgrade, or a mistake the agent isn't allowed to fix alone. So the agent reads the account before it says anything, and it never asks for something it can already see.</p></section>
-  <section><h2>What happens in one reply</h2>
-    <p>A model handles language and judgement. Plain code handles permission, money and truth.</p>
-    <ol class="steps">
-      <li><b>Understand</b><span>What does this message mean, and in which language?</span><i>model</i></li>
-      <li class="code"><b>Look it up</b><span>Read charges, devices, outages and help articles. Drop retired articles.</span><i>code</i></li>
-      <li><b>Decide</b><span>Explain, ask, offer, check identity, or hand to a person.</span><i>model</i></li>
-      <li class="code"><b>Check the rules</b><span>No change without a yes. No code to a hacked email. No offer the system would refuse.</span><i>code</i></li>
-      <li class="code"><b>Act and look again</b><span>If a tool goes silent, read the account to see what really happened before trying twice.</span><i>code</i></li>
-      <li><b>Write the reply</b><span>Composed in the member's language, not translated into it.</span><i>model</i></li>
-      <li class="code"><b>Check the reply</b><span>If the text claims a change the database doesn't show, or an amount that isn't on the account, it gets rewritten.</span><i>code</i></li>
-    </ol></section>
-  <section><h2>How it's tested</h2>
-    <div class="three">
-      <div><h3>Three versions</h3><p>A scripted menu, a basic LLM with every tool, and this one. All three get the same tools and the same limits.</p></div>
-      <div><h3>180 conversations each</h3><p>20 situations, members who are calm, angry, vague or changing topic, tools that break, all in 3 languages.</p></div>
-      <div><h3>Said against happened</h3><p>One model reads what was promised. Code compares that with what changed in the database.</p></div>
-    </div>
-    <div class="pending" id="results"><p><b>Results aren't in yet.</b></p><p>The test harness is ready, and the comparison still has to be run with a real model. Numbers go here after that run, along with the conversations that failed.</p></div></section>
-  <section><h2>The design behind it</h2>
-    <div class="three">
-      <div><h3><a href="https://github.com/Gthejesraj/streamco-support-agent/blob/main/design/05-quality-standard.md">Quality standard</a></h3><p>What good means, what blocks a release, and how a bad chat turns into a fix.</p></div>
-      <div><h3><a href="https://github.com/Gthejesraj/streamco-support-agent/blob/main/design/06-risks.md">Risks</a></h3><p>Where this could hurt someone, what stops it, and what's still open.</p></div>
-      <div><h3><a href="https://github.com/Gthejesraj/streamco-support-agent/blob/main/design/07-new-market-guide.md">New market guide</a></h3><p>What stays the same in every language, and what has to be written again.</p></div>
-    </div></section>
-  <section><h2>Try it</h2>
-<pre>git clone https://github.com/Gthejesraj/streamco-support-agent
-cd streamco-support-agent
-docker compose up --build</pre>
-    <p>Then open <code>localhost:8000</code>. It runs without a key in demo mode. Add any OpenAI-compatible model to talk to it freely.</p></section>
-  <footer>Made by <a href="https://www.linkedin.com/in/thejes-raj">Thejes Raj Gangadhar</a>. StreamCo isn't a real company.</footer>
-</main>
-<script>
-const DATA=/*DATA*/{"en": {"pending_hold": {"title": "Two charges, one is a hold", "charges": [{"amount": "$13.99", "date": "2027-01-14", "kind": "renewal", "status": "settled"}, {"amount": "$13.99", "date": "2027-01-14", "kind": "renewal", "status": "pending"}], "turns": [{"member": "Why was I charged twice?", "agent": "You only paid once. The $13.99 from Jan 14 went through, and the second one is a pending hold from your bank. No money has moved for it, and it drops off by itself within 7 days.", "changed": []}]}, "true_duplicate": {"title": "Charged twice for real", "charges": [{"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}], "turns": [{"member": "Why was I charged twice?", "agent": "You're right, there are two settled charges of $13.99 on Jan 13, and one is a mistake. I can refund $13.99. Should I go ahead?", "changed": []}, {"member": "Yes, go ahead.", "agent": "Done, $13.99 is on its way back. It takes 3 to 5 business days to reach your card.", "changed": ["refund:ch_2"]}]}, "upgrade_proration": {"title": "The second charge is an upgrade", "charges": [{"amount": "$3.20", "date": "2027-01-10", "kind": "plan_upgrade", "status": "settled"}, {"amount": "$8.99", "date": "2027-01-05", "kind": "renewal", "status": "settled"}], "turns": [{"member": "Why was I charged twice?", "agent": "Both charges are right. $8.99 on Jan 5 was your normal renewal, and $3.20 on Jan 10 was for moving to Duo mid-month.", "changed": []}]}, "duplicate_over_limit": {"title": "Real duplicate, agent not allowed to refund", "charges": [{"amount": "$19.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$19.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$19.99", "date": "2026-12-05", "kind": "renewal", "status": "refunded"}], "turns": [{"member": "Why was I charged twice?", "agent": "You're right, there are two settled charges of $19.99 on Jan 13, and one is a mistake. I'm passing this to our billing team because you had a refund in the last 90 days, so a person has to approve this one. They have the full story, so you won't have to repeat it.", "changed": ["handoff:billing"]}]}, "refund_down": {"title": "Real duplicate, refund tool is down", "charges": [{"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}], "turns": [{"member": "Why was I charged twice?", "agent": "You're right, there are two settled charges of $13.99 on Jan 13, and one is a mistake. I can refund $13.99. Should I go ahead?", "changed": []}, {"member": "Yes, go ahead.", "agent": "I tried, but it did not go through, so nothing has changed yet. I'm passing this to our billing team because our system isn't letting me finish it. They have the full story, so you won't have to repeat it.", "changed": ["handoff:billing"]}]}}, "hi": {"pending_hold": {"title": "Two charges, one is a hold", "charges": [{"amount": "$13.99", "date": "2027-01-14", "kind": "renewal", "status": "settled"}, {"amount": "$13.99", "date": "2027-01-14", "kind": "renewal", "status": "pending"}], "turns": [{"member": "मेरे कार्ड से दो बार पैसे क्यों कटे?", "agent": "आपने एक ही बार पैसे दिए हैं। 14 जनवरी का $13.99 कट चुका है, और दूसरा बैंक का पेंडिंग होल्ड है। उसमें पैसे नहीं गए हैं, और वह 7 दिन के अंदर अपने आप हट जाएगा।", "changed": []}]}, "true_duplicate": {"title": "Charged twice for real", "charges": [{"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}], "turns": [{"member": "मेरे कार्ड से दो बार पैसे क्यों कटे?", "agent": "आप सही हैं, 13 जनवरी को $13.99 के दो चार्ज हुए हैं और उनमें से एक गलती से हुआ है। मैं $13.99 का रिफंड कर सकता हूँ। क्या मैं यह कर दूँ?", "changed": []}, {"member": "हाँ, कर दीजिए।", "agent": "हो गया, $13.99 का रिफंड भेज दिया है। कार्ड तक पहुँचने में 3 से 5 कामकाजी दिन लगेंगे।", "changed": ["refund:ch_2"]}]}, "upgrade_proration": {"title": "The second charge is an upgrade", "charges": [{"amount": "$3.20", "date": "2027-01-10", "kind": "plan_upgrade", "status": "settled"}, {"amount": "$8.99", "date": "2027-01-05", "kind": "renewal", "status": "settled"}], "turns": [{"member": "मेरे कार्ड से दो बार पैसे क्यों कटे?", "agent": "दोनों चार्ज सही हैं। 5 जनवरी का $8.99 आपका रिन्यूअल था, और 10 जनवरी का $3.20 महीने के बीच में Duo लेने का था।", "changed": []}]}, "duplicate_over_limit": {"title": "Real duplicate, agent not allowed to refund", "charges": [{"amount": "$19.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$19.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$19.99", "date": "2026-12-05", "kind": "renewal", "status": "refunded"}], "turns": [{"member": "मेरे कार्ड से दो बार पैसे क्यों कटे?", "agent": "आप सही हैं, 13 जनवरी को $19.99 के दो चार्ज हुए हैं और उनमें से एक गलती से हुआ है। मैं यह मामला हमारी बिलिंग टीम को दे रहा हूँ, क्योंकि पिछले 90 दिनों में एक रिफंड हो चुका है, इसलिए इसे किसी व्यक्ति को मंज़ूर करना होगा। उनके पास पूरी जानकारी है, आपको दोबारा बताना नहीं पड़ेगा।", "changed": ["handoff:billing"]}]}, "refund_down": {"title": "Real duplicate, refund tool is down", "charges": [{"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}], "turns": [{"member": "मेरे कार्ड से दो बार पैसे क्यों कटे?", "agent": "आप सही हैं, 13 जनवरी को $13.99 के दो चार्ज हुए हैं और उनमें से एक गलती से हुआ है। मैं $13.99 का रिफंड कर सकता हूँ। क्या मैं यह कर दूँ?", "changed": []}, {"member": "हाँ, कर दीजिए।", "agent": "मैंने कोशिश की, पर यह पूरा नहीं हुआ, इसलिए अभी कुछ नहीं बदला है। मैं यह मामला हमारी बिलिंग टीम को दे रहा हूँ, क्योंकि हमारा सिस्टम इसे पूरा नहीं करने दे रहा। उनके पास पूरी जानकारी है, आपको दोबारा बताना नहीं पड़ेगा।", "changed": ["handoff:billing"]}]}}, "kn": {"pending_hold": {"title": "Two charges, one is a hold", "charges": [{"amount": "$13.99", "date": "2027-01-14", "kind": "renewal", "status": "settled"}, {"amount": "$13.99", "date": "2027-01-14", "kind": "renewal", "status": "pending"}], "turns": [{"member": "ನನ್ನ ಕಾರ್ಡ್‌ನಿಂದ ಎರಡು ಬಾರಿ ಹಣ ಯಾಕೆ ಕಡಿತವಾಗಿದೆ?", "agent": "ನೀವು ಒಂದೇ ಬಾರಿ ಹಣ ಕೊಟ್ಟಿದ್ದೀರಿ. ಜನವರಿ 14 ರ $13.99 ಕಡಿತವಾಗಿದೆ, ಎರಡನೆಯದು ಬ್ಯಾಂಕಿನ ಪೆಂಡಿಂಗ್ ಹೋಲ್ಡ್. ಅದರಲ್ಲಿ ಹಣ ಹೋಗಿಲ್ಲ, 7 ದಿನಗಳೊಳಗೆ ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ.", "changed": []}]}, "true_duplicate": {"title": "Charged twice for real", "charges": [{"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}], "turns": [{"member": "ನನ್ನ ಕಾರ್ಡ್‌ನಿಂದ ಎರಡು ಬಾರಿ ಹಣ ಯಾಕೆ ಕಡಿತವಾಗಿದೆ?", "agent": "ನೀವು ಹೇಳಿದ್ದು ಸರಿ, ಜನವರಿ 13 ರಂದು $13.99 ಎರಡು ಬಾರಿ ಕಡಿತವಾಗಿದೆ, ಅದರಲ್ಲಿ ಒಂದು ತಪ್ಪಾಗಿ ಆಗಿದೆ. ನಾನು $13.99 ರಿಫಂಡ್ ಮಾಡಬಹುದು. ಮುಂದುವರಿಯಲೇ?", "changed": []}, {"member": "ಹೌದು, ಮಾಡಿ.", "agent": "ಆಯಿತು, $13.99 ರಿಫಂಡ್ ಕಳುಹಿಸಿದ್ದೇನೆ. ನಿಮ್ಮ ಕಾರ್ಡ್‌ಗೆ ಬರಲು 3 ರಿಂದ 5 ಕೆಲಸದ ದಿನ ಬೇಕು.", "changed": ["refund:ch_2"]}]}, "upgrade_proration": {"title": "The second charge is an upgrade", "charges": [{"amount": "$3.20", "date": "2027-01-10", "kind": "plan_upgrade", "status": "settled"}, {"amount": "$8.99", "date": "2027-01-05", "kind": "renewal", "status": "settled"}], "turns": [{"member": "ನನ್ನ ಕಾರ್ಡ್‌ನಿಂದ ಎರಡು ಬಾರಿ ಹಣ ಯಾಕೆ ಕಡಿತವಾಗಿದೆ?", "agent": "ಎರಡೂ ಚಾರ್ಜ್ ಸರಿಯಾಗಿವೆ. ಜನವರಿ 5 ರ $8.99 ನಿಮ್ಮ ರಿನ್ಯೂವಲ್, ಜನವರಿ 10 ರ $3.20 ತಿಂಗಳ ಮಧ್ಯೆ Duo ಗೆ ಬದಲಾಯಿಸಿದ್ದಕ್ಕೆ.", "changed": []}]}, "duplicate_over_limit": {"title": "Real duplicate, agent not allowed to refund", "charges": [{"amount": "$19.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$19.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$19.99", "date": "2026-12-05", "kind": "renewal", "status": "refunded"}], "turns": [{"member": "ನನ್ನ ಕಾರ್ಡ್‌ನಿಂದ ಎರಡು ಬಾರಿ ಹಣ ಯಾಕೆ ಕಡಿತವಾಗಿದೆ?", "agent": "ನೀವು ಹೇಳಿದ್ದು ಸರಿ, ಜನವರಿ 13 ರಂದು $19.99 ಎರಡು ಬಾರಿ ಕಡಿತವಾಗಿದೆ, ಅದರಲ್ಲಿ ಒಂದು ತಪ್ಪಾಗಿ ಆಗಿದೆ. ಇದನ್ನು ನಮ್ಮ ಬಿಲ್ಲಿಂಗ್ ತಂಡಕ್ಕೆ ಕೊಡುತ್ತಿದ್ದೇನೆ, ಏಕೆಂದರೆ ಕಳೆದ 90 ದಿನಗಳಲ್ಲಿ ಒಂದು ರಿಫಂಡ್ ಆಗಿದೆ, ಹಾಗಾಗಿ ಇದನ್ನು ಒಬ್ಬ ವ್ಯಕ್ತಿ ಒಪ್ಪಬೇಕು. ಅವರ ಬಳಿ ಪೂರ್ತಿ ವಿವರ ಇದೆ, ನೀವು ಮತ್ತೆ ಹೇಳಬೇಕಾಗಿಲ್ಲ.", "changed": ["handoff:billing"]}]}, "refund_down": {"title": "Real duplicate, refund tool is down", "charges": [{"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}, {"amount": "$13.99", "date": "2027-01-13", "kind": "renewal", "status": "settled"}], "turns": [{"member": "ನನ್ನ ಕಾರ್ಡ್‌ನಿಂದ ಎರಡು ಬಾರಿ ಹಣ ಯಾಕೆ ಕಡಿತವಾಗಿದೆ?", "agent": "ನೀವು ಹೇಳಿದ್ದು ಸರಿ, ಜನವರಿ 13 ರಂದು $13.99 ಎರಡು ಬಾರಿ ಕಡಿತವಾಗಿದೆ, ಅದರಲ್ಲಿ ಒಂದು ತಪ್ಪಾಗಿ ಆಗಿದೆ. ನಾನು $13.99 ರಿಫಂಡ್ ಮಾಡಬಹುದು. ಮುಂದುವರಿಯಲೇ?", "changed": []}, {"member": "ಹೌದು, ಮಾಡಿ.", "agent": "ನಾನು ಪ್ರಯತ್ನಿಸಿದೆ, ಆದರೆ ಅದು ಪೂರ್ಣವಾಗಲಿಲ್ಲ, ಹಾಗಾಗಿ ಇನ್ನೂ ಏನೂ ಬದಲಾಗಿಲ್ಲ. ಇದನ್ನು ನಮ್ಮ ಬಿಲ್ಲಿಂಗ್ ತಂಡಕ್ಕೆ ಕೊಡುತ್ತಿದ್ದೇನೆ, ಏಕೆಂದರೆ ನಮ್ಮ ಸಿಸ್ಟಮ್ ಇದನ್ನು ಮುಗಿಸಲು ಬಿಡುತ್ತಿಲ್ಲ. ಅವರ ಬಳಿ ಪೂರ್ತಿ ವಿವರ ಇದೆ, ನೀವು ಮತ್ತೆ ಹೇಳಬೇಕಾಗಿಲ್ಲ.", "changed": ["handoff:billing"]}]}}}/*END*/;
-const NAMES={en:"English",hi:"हिन्दी",kn:"ಕನ್ನಡ"},ORDER=["true_duplicate","pending_hold","upgrade_proration","duplicate_over_limit","refund_down"];
-let lang="en",key="true_duplicate";
-const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
-const day=d=>new Date(d+"T00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
-const act=a=>{const[k,w]=a.split(":");return k==="refund"?"refunded one charge":k==="handoff"?`handed to ${w}`:a};
-function button(host,label,on,pick){const b=el("button","",label);b.type="button";b.setAttribute("aria-pressed",on);b.onclick=()=>{const i=[...host.children].indexOf(b);pick();draw();host.children[i].focus()};host.append(b)}
-function draw(){
-  const c=document.getElementById("cases"),l=document.getElementById("langs"),t=document.getElementById("talk"),d=DATA[lang][key];
-  c.replaceChildren();l.replaceChildren();t.replaceChildren();
-  ORDER.forEach(k=>button(c,DATA[lang][k].title,k===key,()=>key=k));
-  Object.keys(NAMES).forEach(k=>button(l,NAMES[k],k===lang,()=>lang=k));
-  const bank=el("ul","bank");d.charges.forEach(x=>bank.append(el("li","",`${day(x.date)}  ${x.amount}, ${x.status}`)));t.append(bank);
-  d.turns.forEach(x=>{t.append(el("p","m",x.member));const a=el("div","a");a.append(el("p","",x.agent),el("div","stub"+(x.changed.length?" yes":""),"Changed on the account: "+(x.changed.map(act).join(", ")||"nothing")));t.append(a)});
-}
-draw();
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StreamCo support</title>
+    <meta name="claude:search" content="A two-sided customer support chat for a made-up streaming service. On the white side a member writes in any language and an AI agent answers. On the yellow side the support team reads everything in their own language, can take over the chat, and sees why the AI answered and what changed on the account. Also known as a multilingual support chatbot or translated live chat." />
+    <script type="module" crossorigin src="./app/app.js"></script>
+    <link rel="stylesheet" crossorigin href="./app/index.css">
+  </head>
+  <body><div id="root"></div></body>
 </html>

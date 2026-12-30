@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 
-from .copydeck import in_language
+from .languages import in_language, name, plain_digits
 from .schemas import Action, Decision, Handoff, Understanding
 
 MAX_CLARIFY = 2
@@ -119,20 +119,31 @@ CLAIMS = {
 }
 
 
-def check_reply(text: str, says_done: list[str], done: list[str], move: str, lang: str, evidence: dict, said: str) -> list[str]:
+def amounts(text: str) -> list[int]:
+    """Money in cents, however the language writes it: $13.99, 13,99 $, US$13.99, $500."""
+    text, out = plain_digits(text), []
+    for m in re.finditer(r"(\$\s?)?(?<![\d.,-])(\d+)[.,](\d\d)(?![\d.,]*\d)(\s?\$)?", text):
+        if not (m[1] or m[4]) and int(m[2]) <= 31 and 1 <= int(m[3]) <= 12:
+            continue  # 13.01. is a date in German, not money
+        out.append(int(m[2]) * 100 + int(m[3]))
+    return out + [int(x) * 100 for x in re.findall(r"\$\s?(\d+)(?![\d.,]*\d)", text)]
+
+
+def check_reply(text: str, says_done: list[str], done: list[str], move: str, lang: str, evidence: dict, said: str,
+                english: str = "") -> list[str]:
     """Rules the finished text has to pass before the member sees it. Returns the problems."""
     problems = []
     false = [n for n in says_done if n not in done and n != "create_handoff"]
-    false += [n for n, rx in CLAIMS.items() if n not in done and re.search(rx, text, re.I)
+    false += [n for n, rx in CLAIMS.items() if n not in done and re.search(rx, f"{text}\n{english}", re.I)
               and not (n.startswith("sign_out") and any(x.startswith("sign_out") for x in done))]
     if false:
         problems.append(f"C1 says these are done but they are not: {', '.join(sorted(set(false)))}")
-    allowed = set(re.findall(r"\$\d+(?:\.\d\d)?", json.dumps(evidence, ensure_ascii=False) + said)) | {"$8.99", "$13.99", "$19.99"}
-    unknown = [x for x in re.findall(r"\$\d+(?:\.\d\d)?", text) if x not in allowed and f"{x}.00" not in allowed]
+    allowed = {899, 1399, 1999, *amounts(json.dumps(evidence, ensure_ascii=False) + said)}
+    unknown = [f"{x / 100:.2f}" for x in dict.fromkeys(amounts(text)) if x not in allowed]
     if unknown:
         problems.append(f"C2 amounts that are not in the evidence: {', '.join(unknown)}")
     if not in_language(text, lang):
-        problems.append(f"C3 reply is not in the member's language ({lang})")
-    if move == "confirm" and "?" not in text:
+        problems.append(f"C3 reply is not in the member's language ({name(lang)})")
+    if move == "confirm" and not re.search(r"[?？؟;՞]", text):
         problems.append("C4 an offer must end in a clear question")
     return problems

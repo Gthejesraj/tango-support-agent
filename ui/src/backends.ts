@@ -1,0 +1,122 @@
+import { Agent, Languages, translate, type Kit, type Model } from "./engine";
+import type { Account, Backend, Choice, OnStep, Owner, Reply, Seen, Sent, Situation, Trace } from "./types";
+
+async function json<T>(url: string, body?: unknown): Promise<T> {
+  const r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  if (!r.ok) throw new Error((await r.json().catch(() => null))?.detail ?? "That didn't load. Refresh the page and try again.");
+  return r.json();
+}
+
+// ---- 1. The Python server ----
+export async function server(): Promise<Backend> {
+  const info = await json<{ model: string; offline: boolean; languages: Record<string, string>; situations: Situation[] }>("/api/info");
+  let id = "";
+  return {
+    kind: "server", situations: info.situations, deskLanguages: Object.keys(info.languages),
+    note: info.offline ? "Demo mode. No model is connected, so it only knows English, Hindi and Kannada, and nothing gets translated. Add a model in .env for any language." : `Running on ${info.model}.`,
+    async start(situation) { const r = await json<{ id: string; account: Account }>("/api/chats", { situation }); id = r.id; return r.account; },
+    async member(text, desk) {
+      const r = await json<{ language: string; owner: Owner; account: Account; member_seen: Seen | null; reply: { text: string; trace: Trace; seen: Seen | null } | null }>(`/api/chats/${id}/messages`, { text, desk_lang: desk });
+      const seen = (s: Seen | null) => (s ? { [desk]: s } : undefined);
+      return { ...r, memberSeen: seen(r.member_seen), reply: r.reply && { ...r.reply, seen: seen(r.reply.seen) } };
+    },
+    async owner(owner) { await json(`/api/chats/${id}/owner`, { owner }); },
+    async person(text, desk) { const r = await json<{ text: string; problems: string[]; reads_back: string | null }>(`/api/chats/${id}/desk`, { text, desk_lang: desk }); return { ...r, readsBack: r.reads_back }; },
+    async translate(text, to) { return (await json<{ lines: Seen[] }>("/api/translate", { texts: [text], to })).lines[0]; },
+  };
+}
+
+// ---- 2. Claude, live, when this page is opened as a Claude artifact ----
+type Sample = { json(prompt: string, opts?: object): Promise<Record<string, unknown>> };
+const WHY: Record<string, string> = {
+  not_granted: "The chat needs your OK to use Claude. Send the message again and allow it.",
+  rate_limited: "You've hit your Claude usage limit for now. Try again a bit later.",
+};
+
+export async function live(sample: Sample, onStep: OnStep): Promise<Backend> {
+  const kit = await json<Kit>("./kit.json"), L = new Languages(kit);
+  const model: Model = async (_task, system, payload, schema) => {
+    const prompt = `${system}\n\nReply with one JSON object that fits this schema and nothing else:\n${JSON.stringify(schema)}\n\nInput:\n${JSON.stringify(payload)}`;
+    for (let i = 0; ; i++) {
+      try {
+        const out = await sample.json(prompt, { cache: false });
+        if (out && typeof out === "object" && !Array.isArray(out)) return out;
+        throw { code: "bad_json" };
+      } catch (e) {
+        const code = (e as { code?: string }).code ?? "";
+        if (i || WHY[code]) throw new Error(WHY[code] ?? "Claude didn't answer that one. Send it again.");
+      }
+    }
+  };
+  let agent: Agent, owner: Owner = "ai";
+  const same = (text: string): Seen => ({ text, problems: [] });
+  return {
+    kind: "live", situations: kit.situations, deskLanguages: Object.keys(kit.languages),
+    note: "Live. Claude answers and translates, using your own Claude account. The company and accounts are made up.",
+    async start(situation) { owner = "ai"; agent = new Agent(kit, model, kit.situations.find((s: Situation) => s.key === situation).rows, onStep); return agent.tools.view() as Account; },
+    async member(text) {
+      const mine = agent;
+      if (owner !== "ai") {
+        mine.lang = L.resolve(text, mine.lang, mine.lang); mine.note("member", text);
+        return { language: mine.lang, owner, account: mine.tools.view() as Account, reply: null };
+      }
+      const r = await mine.reply(text);
+      if (r.handoff && mine === agent) owner = "waiting";
+      const english = (s: string) => (r.language !== "en" && s ? { en: same(s) } : undefined);
+      return { language: r.language, owner: r.handoff ? "waiting" : "ai", account: mine.tools.view() as Account, memberSeen: english(r.understood.english), reply: { text: r.text, trace: r.trace as Trace, seen: english(r.english) } };
+    },
+    async owner(o) { owner = o; },
+    async person(text, desk, member): Promise<Sent> {
+      const mine = agent;
+      if (desk === member) { mine.note("agent", text); return { text, problems: [], readsBack: null }; }
+      const t = await translate(kit, model, text, member, "support");
+      const back = await translate(kit, model, t.text, desk, "support").catch(() => null);
+      mine.note("agent", t.text);
+      return { ...t, readsBack: back?.text ?? null };
+    },
+    translate: (text, to, speaker) => translate(kit, model, text, to, speaker),
+  };
+}
+
+// ---- 3. Recorded answers, for a plain web page with no model ----
+type Stored = { text: string; ended: boolean; account: number; trace: Trace & { tools: unknown } };
+type Data = {
+  info: { situations: Situation[] }; lines: Record<string, Record<string, string>>; pool: unknown[];
+  chats: Record<string, { start: number; nodes: Record<string, [number, string[]]> }>;
+};
+export async function recorded(): Promise<Backend> {
+  const d = await json<Data>("./demo-data.json"), langs = ["en", "hi", "kn"];
+  let situation = "", lang = "en", path: string[] = [], owner: Owner = "ai", account: Account;
+  const each = (f: (l: string) => string) => Object.fromEntries(langs.map((l) => [l, { text: f(l), problems: [] }]));
+  const at = (l: string) => d.chats[`${situation}.${l}`].nodes[path.join("/")];
+  const stored = (l: string) => d.pool[at(l)[0]] as Stored;
+  const choice = (key: string): Choice => ({ key, text: d.lines[key][lang] });
+  return {
+    kind: "recorded", situations: d.info.situations, deskLanguages: langs,
+    note: "Recorded demo. Pick a reply and you'll see what the real agent answered, in English, Hindi or Kannada. Any other language needs the live version.",
+    async start(s) { situation = s; path = []; owner = "ai"; account = d.pool[d.chats[`${s}.en`].start] as Account; return account; },
+    async member(text, _desk, key): Promise<Reply> {
+      const words = key?.startsWith("open:") ? d.info.situations.find((s) => s.key === situation)!.openers : d.lines[key!];
+      if (key?.startsWith("open:")) lang = key.slice(5);
+      if (owner !== "ai") return { language: lang, owner, account, memberSeen: each((l) => words[l]), reply: null, choices: [choice("thanks")] };
+      if (!key?.startsWith("open:")) path.push(key!);
+      const [, next] = at(lang), a = stored(lang);
+      account = d.pool[a.account] as Account;
+      if (account.handoffs.length) owner = "waiting";
+      const trace = { ...a.trace, tools: (a.trace.tools as unknown as number[]).map((i) => d.pool[i]) } as Trace;
+      return { language: lang, owner, account, memberSeen: each((l) => words[l] ?? text), reply: { text: a.text, trace, seen: each((l) => stored(l).text) }, choices: next.map(choice) };
+    },
+    async owner(o) { owner = o; },
+    personChoices: (desk) => ["desk_hello", "desk_wait", "desk_follow"].map((key) => ({ key, text: d.lines[key][desk] })),
+    async person(_text, desk, member, key) { return { text: d.lines[key!][member], problems: [], readsBack: member === desk ? null : d.lines[key!][desk], seen: each((l) => d.lines[key!][l]) }; },
+    async translate(text) { return { text, problems: ["Not translated in the recorded demo."] }; },
+  };
+}
+
+/** Pick the best one available here. */
+export async function connect(onStep: OnStep): Promise<Backend> {
+  if (import.meta.env.MODE !== "demo") return server();
+  const claude = (window as unknown as { claude?: { use?: (name: string) => Promise<Sample | null> } }).claude;
+  const sample = await claude?.use?.("sample").catch(() => null);
+  return sample ? live(sample, onStep) : recorded();
+}

@@ -29,10 +29,22 @@ LangGraph's checkpointer keeps the state between messages: the problem, the offe
 | `mcp_server.py` | The same tools over MCP |
 | `policy.py` | The rules the model can't break |
 | `schemas.py` | The forms the model fills in |
+| `languages.py` | Which language is this, and did we answer in it |
+| `translate.py` | Translation for the support side, with checks on every number |
 | `llm.py` | A small client for any OpenAI-compatible model |
 | `offline.py` | Hand-written rules that stand in for the model in demo mode |
 | `agents/` | Version A, B and C |
 | `evals/` | Scenarios, simulated member, judge, scorer, report, insights |
+
+## The person behind the chat
+
+Each chat has an owner: the AI, waiting for a person, or a person. A handoff moves it to waiting. While a person has it, the AI stays quiet but keeps listening, so it can pick the chat up again with the full history.
+
+The support side never sees only a translation. The original is always underneath, because the person may know the language better than the model.
+
+**Why not translate everything to English and back?** Because then every reply sounds translated. The agent writes straight in the member's language. Translation is only for the team's view, and for messages a person writes.
+
+**How are false "done" claims caught in a language the phrase list doesn't know?** Each reply comes with its own English version, and the same check runs on that.
 
 ## The agents
 
@@ -69,4 +81,5 @@ The ranges in the report come from resampling the 20 situations, not the 180 cha
 
 - `streamco chat true_duplicate`, then say no to the offer.
 - In the app, pick "The email was changed by someone else" and see why no code is sent.
+- Take over a chat, write in English, and see what the member gets.
 - Open `tests/test_agent.py` and find `Hostile`, a model that tries to refund without asking and lies about it.

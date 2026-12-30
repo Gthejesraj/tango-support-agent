@@ -12,12 +12,15 @@ from typing import Any, TypedDict
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
-from ..copydeck import LANGS, detect_language, in_language, say
+from .. import languages
+from ..copydeck import LANGS, say
+from ..languages import in_language, resolve
 from ..llm import LLM
 from ..policy import check_reply, gate
 from ..retrieval import current_only
 from ..schemas import Action, Decision, Reply, Turn, Understanding
 from ..tools import SupportTools, ToolError, ToolTimeout
+from ..translate import translate
 
 LOOKUPS = {
     "double_charge": ["list_charges"],
@@ -28,7 +31,7 @@ LOOKUPS = {
     "other": [],
 }
 
-UNDERSTAND = """You read messages from members of StreamCo, a streaming service. Members write in English, Hindi or Kannada, sometimes in Latin letters or mixed.
+UNDERSTAND = """You read messages from members of StreamCo, a streaming service. Members write in any language, sometimes in Latin letters or mixed with English.
 Report what the newest message means. Use the history only for context. Do not solve anything."""
 
 DECIDE = """You choose the next move for StreamCo's support agent. You get the member's message, the history and evidence read from their account a moment ago.
@@ -53,7 +56,7 @@ How to think
 RESPOND = """You write the message the member sees. You are StreamCo's support assistant.
 
 Style
-- Write in {language}, the way a kind, capable person would say it out loud. Compose it in that language, do not translate. In Hindi use आप, in Kannada use ನೀವು. Keep common loan words like refund and plan.
+- Write in {language}, the way a kind, capable person would say it out loud. Compose it in that language, do not translate. Use the polite form a company would use, such as आप, ನೀವು, usted, vous or Sie. Keep the loan words people really say. Keep plan names, error codes and amounts as they are, with amounts in dollars.
 - Lead with the answer. Two to four short sentences. One question at most.
 - If they are upset, own the problem in a few words and get to the fix. Do not lecture or over-apologise.
 - No lists, no markdown, no emoji, no "I understand your frustration".
@@ -63,7 +66,7 @@ Truth
 - If something is in `failed`, say it did not go through.
 - If `handoff` is set, say which team is taking it and why, and that they won't need to repeat themselves.
 - If `side_question` is set, answer it in one sentence from `help`, or say you're not sure.
-- Use only facts, amounts and dates in the payload. Fill says_done with the tool names of changes your text says are finished."""
+- Use only facts, amounts and dates in the payload. Fill says_done with the tool names of changes your text says are finished. Fill english with an exact translation unless the text is English."""
 
 
 class State(TypedDict, total=False):
@@ -84,6 +87,7 @@ class State(TypedDict, total=False):
     outcomes: list[dict]
     tools: list[dict]
     reply: str
+    english: str
     checks: list[str]
     ended: bool
 
@@ -115,9 +119,14 @@ class DesignedAgent:
         trace = {
             "understood": s["u"], "issue": s["issue"], "decision": s["decision"], "rules": s["notes"], "tools": s["tools"],
             "sources": [{k: a[k] for k in ("id", "title", "updated")} for a in s["evidence"]["help"]],
-            "offer": s["pending"], "outcomes": s["outcomes"], "checks": s["checks"], "done": s["done"],
+            "offer": s["pending"], "outcomes": s["outcomes"], "checks": s["checks"], "done": s["done"], "english": s["english"],
         }
         return Turn(text=s["reply"], language=s["lang"], trace=trace, ended=s["ended"])
+
+    def note(self, role: str, text: str) -> None:
+        """Remember what was said while a person had the chat, so the agent can pick it up again."""
+        s = self.graph.get_state(self.config).values
+        self.graph.update_state(self.config, {"history": [*s.get("history", []), {"role": role, "text": text}], "pending": []}, as_node="respond")
 
     # ---- tools ----
     def _read(self, name: str, log: list, args: dict | None = None) -> dict:
@@ -162,9 +171,7 @@ class DesignedAgent:
         u = self.llm.structured("understand", Understanding, UNDERSTAND, {
             "history": history[-8:], "message": s["said"], "issue_so_far": s.get("issue", "other"),
             "offer_waiting": s.get("pending") or None, "language_so_far": prev})
-        seen = detect_language(s["said"], default=prev)
-        # Native script is certain. Latin letters could be romanised Hindi, so there the model decides.
-        lang = seen if seen != "en" else (u.language if any(c.isalpha() for c in s["said"]) else prev)
+        lang = resolve(s["said"], u.language, prev)
         before = s.get("issue", "other")
         return {"u": u.model_dump(), "lang": lang, "issue": u.issue if u.issue != "other" else before,
                 "pending": s.get("pending") or [], "done": s.get("done") or [], "clarify_streak": s.get("clarify_streak", 0),
@@ -226,11 +233,14 @@ class DesignedAgent:
             handoff = Decision(move="escalate", handoff={"queue": "security", "priority": "urgent", "why": "takeover",
                                "open_question": "How did they get in, and is anything else affected?"}).handoff
         if handoff:
-            tried = "; ".join(f"{r['tool']} {' '.join(r['args'].values())}".strip() + f": {r['status']}" for r in out) or "Read the account. Changed nothing."
+            hidden = ("create_handoff", "send_verification_code", "verify_code")
+            earlier = [x for x in s["done"] if x not in hidden]
+            nothing = "Read the account." if earlier else "Read the account. Changed nothing."
+            tried = (f"Done earlier: {', '.join(earlier)}. " if earlier else "") + ("; ".join(f"{r['tool']} {' '.join(r['args'].values())}".strip() + f": {r['status']}" for r in out) or nothing)
             latest = "" if s["u"]["summary"] == s["problem"] else f" Latest: {s['u']['summary']}"
             out.append(self._write("create_handoff", {
                 "queue": handoff.queue, "priority": handoff.priority, "tried": tried, "open_question": handoff.open_question,
-                "summary": f"{s['problem'] or s['u']['summary']}{latest} Speaks {LANGS[s['lang']]}. {_facts(ev)}"}, log))
+                "summary": f"{s['problem'] or s['u']['summary']}{latest} Speaks {languages.name(s['lang'])}. {_facts(ev)}"}, log))
             if out[-1]["status"] == "failed":  # never say a person has it when nobody does
                 handoff = None
         names = [r["tool"] for r in out if r["status"] == "done"]
@@ -241,7 +251,7 @@ class DesignedAgent:
         d, u, lang = s["decision"], s["u"], s["lang"]
         shown = [r for r in s["outcomes"] if r["tool"] not in ("create_handoff", "send_verification_code", "verify_code")]
         payload = {
-            "language": LANGS[lang], "history": s["history"][-6:], "move": d["move"], "point": d["draft"], "upset": u["upset"],
+            "language": languages.name(lang), "history": s["history"][-6:], "move": d["move"], "point": d["draft"], "upset": u["upset"],
             "finished": [r for r in shown if r["status"] == "done"], "failed": [r for r in shown if r["status"] == "failed"],
             "offer": s["pending"], "handoff": d["handoff"], "side_question": u["side_question"], "evidence": s["evidence"],
             "template": template_reply(s), "problems": [],
@@ -256,18 +266,21 @@ class DesignedAgent:
         facts = {**s["evidence"], "outcomes": s["outcomes"]}
         checks: list[str] = []
         for _ in range(2):
-            r = self.llm.structured("respond", Reply, RESPOND.format(language=LANGS[lang]), payload)
-            problems = check_reply(r.text, r.says_done, s["done"], d["move"], lang, facts, said)
+            r = self.llm.structured("respond", Reply, RESPOND.format(language=languages.name(lang)), payload)
+            problems = check_reply(r.text, r.says_done, s["done"], d["move"], lang, facts, said, r.english)
             if not problems:
-                text = r.text
+                text, english = r.text, r.english
                 break
             checks += problems
             payload["problems"] = problems
         else:
-            text = payload["template"]
+            text, english = payload["template"], template_reply({**s, "lang": "en"})
             checks.append("used the safe template instead")
+            if lang not in LANGS:  # the template is English, so translate it with the number checks on
+                t = translate(self.llm, text, lang, "support")
+                text = t["text"] if not t["problems"] else text
         ended = bool(d["handoff"]) or (u["finished"] and not s["pending"])
-        return {"reply": text, "checks": checks, "ended": ended, "history": [*s["history"], {"role": "agent", "text": text}]}
+        return {"reply": text, "english": english, "checks": checks, "ended": ended, "history": [*s["history"], {"role": "agent", "text": text}]}
 
 
 def _facts(ev: dict) -> str:
@@ -319,7 +332,7 @@ def template_reply(s: State) -> str:
     """Plain wording built only from what the database shows. The fallback when the model's text fails a check."""
     d, ev, lang, parts = s["decision"], s["evidence"], s["lang"], []
     draft = d["draft"] if d["draft"] and in_language(d["draft"], lang) else ""
-    and_ = {"en": " and ", "hi": " और ", "kn": " ಮತ್ತು "}[lang]
+    and_ = {"en": " and ", "hi": " और ", "kn": " ಮತ್ತು "}.get(lang, " and ")
     if s["u"]["finished"] and d["move"] == "answer":
         return say("goodbye", lang)
     shown = [r for r in s["outcomes"] if r["tool"] not in ("create_handoff", "send_verification_code", "verify_code")]

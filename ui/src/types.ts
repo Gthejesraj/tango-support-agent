@@ -1,16 +1,38 @@
-export type Lang = "en" | "hi" | "kn";
 export type ToolCall = { tool: string; args: Record<string, string>; ok: boolean; result: unknown };
-export type Charge = { id: string; amount: string; date: string; kind: string; status: string };
-export type Device = { id: string; name: string; city: string };
+export type Trace = {
+  decision?: { move: string; reason: string }; rules?: string[]; tools?: ToolCall[]; checks?: string[];
+  sources?: { id: string; title: string; updated: string }[];
+};
 export type Account = {
-  plan: string; next_plan: string | null; status: string; renews_on: string | null; access_until: string | null;
-  charges: Charge[]; devices: Device[]; ledger: string[];
+  plan: string; next_plan: string | null; status: string; renews_on: string | null; access_until: string | null; note: string | null;
+  charges: { id: string; amount: string; date: string; status: string }[]; devices: { id: string; name: string; city: string }[]; ledger: string[];
   handoffs: { queue: string; priority: string; packet: { summary: string; tried: string; open_question: string } }[];
 };
-export type Trace = {
-  issue?: string; decision?: { move: string; reason: string }; rules?: string[]; tools?: ToolCall[];
-  sources?: { id: string; title: string; updated: string }[]; checks?: string[];
+export type Situation = { key: string; issue: string; title: string; truth: string; openers: Record<string, string> };
+export type Owner = "ai" | "waiting" | "person";
+export type Seen = { text: string; problems: string[] };
+export type Choice = { key: string; text: string };
+
+export type Reply = {
+  language: string; owner: Owner; account: Account;
+  memberSeen?: Record<string, Seen>;
+  reply: { text: string; trace: Trace; seen?: Record<string, Seen> } | null;
+  choices?: Choice[];
 };
-export type Situation = { key: string; issue: string; title: string; truth: string; openers: Record<Lang, string> };
-export type Info = { model: string; offline: boolean; versions: string[]; languages: Record<Lang, string>; situations: Situation[] };
-export type Entry = { from: "member"; text: string } | { from: "agent"; text: string; trace: Trace; changed: string[]; ended: boolean };
+export type Sent = { text: string; problems: string[]; readsBack: string | null; seen?: Record<string, Seen> };
+
+/** Three ways to run the same page: a server, a live model in the browser, or recorded answers. */
+export interface Backend {
+  kind: "server" | "live" | "recorded";
+  note: string;
+  situations: Situation[];
+  /** Languages the support person can read in. */
+  deskLanguages: string[];
+  start(situation: string): Promise<Account>;
+  member(text: string, desk: string, choice?: string): Promise<Reply>;
+  owner(owner: "ai" | "person"): Promise<void>;
+  person(text: string, desk: string, member: string, choice?: string): Promise<Sent>;
+  translate(text: string, to: string, speaker: "member" | "support"): Promise<Seen>;
+  personChoices?(desk: string): Choice[];
+}
+export type OnStep = (step: "read" | "check" | "write") => void;

@@ -29,3 +29,14 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci && npm run build
         working-directory: ui
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install .
+        env: { STREAMCO_ROOT: "${{ github.workspace }}" }
+      - name: The browser agent does what the Python agent does
+        env: { STREAMCO_ROOT: "${{ github.workspace }}" }
+        run: |
+          python scripts/build_kit.py
+          git diff --exit-code ui/demo/kit.json
+          python scripts/parity_cases.py > parity.json
+          node ui/parity.ts parity.json

@@ -1,18 +1,14 @@
 # StreamCo support agent
 
-**A support agent that checks the database before it says "you're all set".**
+**A support chat where the member writes in any language, and the person behind it reads everything in theirs.**
 
-It works in English, Hindi and Kannada for a made-up streaming service, and comes with the conversation design and the evals behind it.
+An AI agent answers first. It reads the account, asks before it changes anything, and checks that a change really happened before it says "done". When it needs a person, they take over in their own language.
 
-[Try the demo](https://gthejesraj.github.io/streamco-support-agent/demo/) | [Project page](https://gthejesraj.github.io/streamco-support-agent/) | [Conversation policy](design/02-conversation-policy.md) | [How it works](docs/HOW_IT_WORKS.md) | [Sample conversations](design/01-sample-conversations.md)
+[Try the demo](https://gthejesraj.github.io/streamco-support-agent/) | [Conversation policy](design/02-conversation-policy.md) | [How it works](docs/HOW_IT_WORKS.md) | [Any language, both ways](design/07-new-market-guide.md)
 
-![Home screen: pick a situation the way you'd pick something to watch](docs/img/home.png)
+![Member's chat in Kannada on the left, the support team's view in English on the right](docs/img/app.png)
 
-Pick a situation, then chat as the member.
-
-![A chat on the left, the reasons and the account on the right](docs/img/app.png)
-
-Under every reply is what really changed on the account. The panel on the right shows why the agent answered that way.
+White is the member's side. Yellow is the support team's side: the same chat in their language, why the AI answered that way, and what changed on the account.
 
 ## The problem
 
@@ -47,6 +43,8 @@ Yellow is the model. Green is plain code. The model handles language and judgeme
 - **No code is sent to a hacked email**, and nothing changes until the member is verified
 - **If a tool goes silent**, the agent checks what really happened before trying again
 - **Handoffs carry the whole story**, so nobody has to repeat it
+- **A person can take over at any point**, and hand the chat back to the AI
+- **Translations are checked**: if an amount, code, email or plan name changes, the team gets a warning
 
 ## The design work
 
@@ -56,7 +54,7 @@ Yellow is the model. Green is plain code. The model handles language and judgeme
 | When should it explain, ask, act or hand off? What does it remember? | [Conversation policy](design/02-conversation-policy.md) |
 | What does "good" mean, and what blocks a release? | [Quality standard](design/05-quality-standard.md) |
 | Where could it hurt someone? | [Risks](design/06-risks.md) |
-| How does it grow to a new language or country? | [New market guide](design/07-new-market-guide.md) |
+| How does it work in any language, for both sides? | [Any language, both ways](design/07-new-market-guide.md) |
 | Do real people understand it? | [User testing plan](design/04-user-testing.md), not run yet |
 | What did the evidence change? | [Case study](design/03-case-study.md), waiting for the first real run |
 
@@ -66,7 +64,7 @@ Yellow is the model. Green is plain code. The model handles language and judgeme
 docker compose up --build
 ```
 
-Open http://localhost:8000. No key needed: demo mode uses hand-written rules in place of a model.
+Open http://localhost:8000. No key needed: demo mode uses hand-written rules in place of a model. It knows English, Hindi and Kannada, and doesn't translate. Any other language needs a model.
 
 Without Docker:
 
@@ -76,7 +74,14 @@ pip install -e '.[dev]'
 streamco serve
 ```
 
-The browser demo in `docs/demo` needs no server. It replays the real agent's answers for a set of member replies. Rebuild it with `python scripts/build_demo.py`, then `npm run build:demo` in `ui/`.
+### The page with no server
+
+`docs/` is a static page, served by GitHub Pages. The whole agent also runs in the browser (`ui/src/engine.ts`), fed by prompts, rules data and wording exported from Python. A test replays 600 recorded chats through both and fails if one reply differs.
+
+- Opened as a Claude artifact, it runs on Claude live and handles any language.
+- Anywhere else, it plays recorded answers in English, Hindi and Kannada.
+
+Rebuild it with `python scripts/build_kit.py`, `python scripts/build_demo.py`, then `npm run build:demo` in `ui/`.
 
 To talk to it freely, copy `.env.example` to `.env` and add any OpenAI-compatible model (OpenAI, Ollama, vLLM and others).
 
@@ -108,6 +113,8 @@ They cover the refund and security rules, all 180 scenarios in demo mode, the sc
 ## Limits
 
 - Everything is simulated: the company, the accounts and the members.
+- Languages other than English, Hindi and Kannada rely on the model alone. None has been through a native review.
+- Translation checks catch changed numbers and codes, not a wrong word.
 - Demo mode only understands the built-in situations.
 - The check for false "done" claims relies on the model's own list plus known phrases, so unusual wording can get past it. The evals measure how often.
 - The Hindi and Kannada wording still needs a full native review.
@@ -116,11 +123,11 @@ They cover the refund and security rules, all 180 scenarios in demo mode, the sc
 ## What's inside
 
 ```
-design/      sample conversations, policy, quality standard, risks, new market guide, case study
+design/      sample conversations, policy, quality standard, risks, languages, case study
 knowledge/   help articles (some out of date on purpose) and wording in 3 languages
 src/streamco the agent, tools, rules, MCP server, web API and evals
 ui/          React app
-docs/        project page and walkthrough
+docs/        the page with no server, and a walkthrough
 tests/
 ```
 

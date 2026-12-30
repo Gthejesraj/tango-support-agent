@@ -64,6 +64,12 @@ def test_handoff_tells_the_whole_story(chat, world):
     assert packet["priority"] == "urgent" and "sign_out_all_devices: done" in packet["tried"]
 
 
+def test_handoff_mentions_what_was_already_done(chat):
+    turns, _ = chat("true_duplicate", ["charged twice", "yes", "let me talk to a person"])
+    packet = next(t["args"] for t in turns[-1].trace["tools"] if t["tool"] == "create_handoff")
+    assert packet["tried"] == "Done earlier: refund_charge. Read the account."
+
+
 def test_question_limit(chat):
     turns, _ = chat("pending_hold", ["hello", "hmm", "well"])
     assert [move(t) for t in turns] == ["clarify", "clarify", "escalate"]

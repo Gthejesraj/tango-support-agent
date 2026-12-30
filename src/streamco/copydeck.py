@@ -5,8 +5,10 @@ from functools import lru_cache
 
 import yaml
 
+from .languages import default_for, script_of
 from .paths import ROOT
 
+# Languages with hand-written wording. Every other language is written by the model.
 LANGS = {"en": "English", "hi": "Hindi", "kn": "Kannada"}
 
 
@@ -23,6 +25,7 @@ MONTHS = {
 
 
 def say(key: str, lang: str, **values) -> str:
+    lang = lang if lang in LANGS else "en"
     text = deck()[key][lang].format(**values)
 
     def date(m: re.Match) -> str:  # nobody says 2027-01-14 out loud
@@ -33,17 +36,6 @@ def say(key: str, lang: str, **values) -> str:
 
 
 def detect_language(text: str, default: str = "en") -> str:
-    """By script. Romanised Hindi or Kannada looks like English here, so the model gets a say too."""
-    if re.search(r"[\u0C80-\u0CFF]", text):
-        return "kn"
-    if re.search(r"[\u0900-\u097F]", text):
-        return "hi"
-    return "en" if re.search(r"[A-Za-z]{2}", text) else default
-
-
-def in_language(text: str, lang: str) -> bool:
-    """Is the reply mostly in the right script? Plan names and amounts stay in Latin letters."""
-    indic = len(re.findall(r"[\u0C80-\u0CFF]" if lang == "kn" else r"[\u0900-\u097F]", text))
-    latin = len(re.findall(r"[A-Za-z]", text))
-    other = len(re.findall(r"[\u0900-\u097F\u0C80-\u0CFF]", text)) - (indic if lang != "en" else 0)
-    return latin > 0 and other == 0 if lang == "en" else indic > latin and other == 0
+    """By writing system only. For the scripted bot and offline mode, which have no model to ask."""
+    script = script_of(text)
+    return default if script is None else default_for(script)

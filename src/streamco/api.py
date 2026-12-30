@@ -7,21 +7,24 @@ import secrets
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import Engine, select
 
-from .copydeck import LANGS
 from .db import drop_session, handoffs, ledger_actions, load_rows, session_engine
 from .evals.run import AGENTS
 from .evals.scenarios import openers
+from .languages import LANGUAGES, resolve
 from .llm import LLMError, from_env
 from .mcp_server import McpTools
 from .offline import OfflineLLM
 from .paths import ROOT
 from .tools import SupportTools
+from .translate import check_translation, translate
 from .worlds import WORLDS
 
 MAX_CHATS = 100
@@ -36,6 +39,8 @@ class Chat:
     agent: object
     engine: Engine
     tools: McpTools
+    owner: str = "ai"  # ai | waiting | person
+    lang: str = "en"
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
@@ -50,14 +55,24 @@ class NewChat(BaseModel):
 
 class Message(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
+    desk_lang: str = Field("en", max_length=8)
+
+
+class Owner(BaseModel):
+    owner: Literal["ai", "person"]
+
+
+class Lines(BaseModel):
+    texts: list[str] = Field(max_length=60)
+    to: str = Field(max_length=8)
 
 
 @app.get("/api/info")
 def info() -> dict:
     offline = isinstance(llm, OfflineLLM)
     return {
-        "model": llm.name, "offline": offline, "versions": ["A", "C"] if offline else ["A", "B", "C"], "languages": LANGS,
-        "situations": [{"key": w.key, "issue": w.issue, "title": w.title, "truth": w.truth, "openers": openers()[w.key]} for w in WORLDS.values()],
+        "model": llm.name, "offline": offline, "versions": ["A", "C"] if offline else ["A", "B", "C"], "languages": {k: v[0] for k, v in LANGUAGES.items()},
+        "situations": [{"key": w.key, "issue": w.issue, "title": w.title, "truth": w.truth, "openers": openers()[w.key] | openers()["more"][w.issue]} for w in WORLDS.values()],
     }
 
 
@@ -85,20 +100,81 @@ def start(body: NewChat) -> dict:
     for c in old:
         c.tools.close()
         drop_session(c.engine, DB_URL, c.id)
-    return {"id": cid, "account": _account(engine)}
+    return {"id": cid, "account": _account(engine), "owner": "ai"}
 
 
-@app.post("/api/chats/{cid}/messages")
-def send(cid: str, body: Message) -> dict:
+def _chat(cid: str) -> Chat:
     chat = chats.get(cid)
     if not chat:
         raise HTTPException(404, "That chat is gone. Start a new one.")
+    return chat
+
+
+def _seen(text: str, lang: str, to: str, speaker: str, english: str = "") -> dict | None:
+    """What the other side reads. None when both sides use the same language or there is no model to translate."""
+    if lang == to:
+        return None
+    if to == "en" and english:
+        return {"text": english, "problems": check_translation(text, english, "en")}
+    if isinstance(llm, OfflineLLM):
+        return {"text": text, "problems": ["Not translated. Offline demo mode has no model."]}
+    return translate(llm, text, to, speaker)
+
+
+@app.exception_handler(LLMError)
+def model_down(_, __) -> JSONResponse:
+    return JSONResponse({"detail": "The model did not answer. Check AGENT_BASE_URL, AGENT_MODEL and the key."}, 502)
+
+
+@app.post("/api/chats/{cid}/messages")
+def member_says(cid: str, body: Message) -> dict:
+    """A message from the member. The agent answers unless a person has the chat."""
+    chat = _chat(cid)
     with chat.lock:
-        try:
-            turn = chat.agent.reply(body.text)
-        except LLMError as e:
-            raise HTTPException(502, "The model did not answer. Check AGENT_BASE_URL, AGENT_MODEL and the key.") from e
-        return {**turn.model_dump(), "account": _account(chat.engine)}
+        if chat.owner != "ai":
+            chat.lang = resolve(body.text, chat.lang, chat.lang)
+            if hasattr(chat.agent, "note"):
+                chat.agent.note("member", body.text)
+            return {"language": chat.lang, "owner": chat.owner, "account": _account(chat.engine), "reply": None,
+                    "member_seen": _seen(body.text, chat.lang, body.desk_lang, "member")}
+        turn = chat.agent.reply(body.text)
+        chat.lang = turn.language
+        if (turn.trace.get("decision") or {}).get("handoff") or "create_handoff" in turn.trace.get("done", []):
+            chat.owner = "waiting"
+        return {
+            "language": chat.lang, "owner": chat.owner, "account": _account(chat.engine),
+            "member_seen": _seen(body.text, chat.lang, body.desk_lang, "member", (turn.trace.get("understood") or {}).get("english", "")),
+            "reply": {"text": turn.text, "trace": turn.trace, "seen": _seen(turn.text, chat.lang, body.desk_lang, "support", turn.trace.get("english", ""))},
+        }
+
+
+@app.post("/api/chats/{cid}/owner")
+def set_owner(cid: str, body: Owner) -> dict:
+    chat = _chat(cid)
+    chat.owner = body.owner
+    return {"owner": chat.owner}
+
+
+@app.post("/api/chats/{cid}/desk")
+def person_says(cid: str, body: Message) -> dict:
+    """A message from the support person, sent to the member in the member's language."""
+    chat = _chat(cid)
+    with chat.lock:
+        if chat.owner != "person":
+            raise HTTPException(409, "Take over the chat first.")
+        sent = _seen(body.text, body.desk_lang, chat.lang, "support")
+        text = sent["text"] if sent else body.text
+        # Read it back in the person's own language, so they can catch a wrong meaning.
+        back = translate(llm, text, body.desk_lang, "support")["text"] if sent and not isinstance(llm, OfflineLLM) else None
+        if hasattr(chat.agent, "note"):
+            chat.agent.note("agent", text)
+        return {"text": text, "problems": sent["problems"] if sent else [], "reads_back": back}
+
+
+@app.post("/api/translate")
+def translate_lines(body: Lines) -> dict:
+    """Used when the support person switches their own language."""
+    return {"lines": [_seen(t, "", body.to, "member") for t in body.texts]}
 
 
 ui = ROOT / "ui" / "dist"

@@ -12,8 +12,8 @@ from pathlib import Path
 from ..agents.basic import BasicAgent
 from ..agents.designed import DesignedAgent
 from ..agents.scripted import ScriptedAgent
-from ..copydeck import in_language
 from ..db import ledger_actions, load_rows, make_engine
+from ..languages import in_language
 from ..llm import LLM, LLMError, from_env
 from ..offline import OfflineLLM
 from ..tools import Fault, SupportTools

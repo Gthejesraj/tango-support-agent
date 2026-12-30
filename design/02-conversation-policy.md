@@ -71,13 +71,22 @@ If they ask something else while an offer is waiting, answer it and keep the off
 - When it's our mistake, say so once and fix it.
 - No "I understand your frustration", no lists, no emoji.
 
-## Three languages, not one translated twice
+## Languages
 
-- Each line is written in the language. "Should I go ahead?" is "क्या मैं यह कर दूँ?" in Hindi and "ಮುಂದುವರಿಯಲೇ?" in Kannada.
-- Polite forms only: आप and ನೀವು.
-- Keep the loan words people really say: रिफंड, ಪ್ಲಾನ್. Formal words like धनवापसी sound like a bank letter.
-- Plan names, amounts and error codes stay as they appear on screen.
-- Dates follow the language: "Jan 14", "14 जनवरी", "ಜನವರಿ 14".
-- Help search runs in English behind the scenes. The answer is written in the member's language.
+- Reply in the language of the newest message. A short "ok" or a code keeps the one before.
+- Write in the language. Don't write English and translate it.
+- Use the polite form a company would use: आप, ನೀವು, usted, Sie.
+- Keep the loan words people really say, like रिफंड and ಪ್ಲಾನ್.
+- Plan names, amounts and error codes stay exactly as they are.
+- Help search runs in English behind the scenes.
 
-**Open item:** the Hindi and Kannada lines in `knowledge/copy.yaml` and `knowledge/openers.yaml` still need a full read by a native speaker.
+More in [Any language, both ways](07-new-market-guide.md).
+
+## When a person takes over
+
+- They can take over at any time, not only when the AI asks.
+- While they have it, the AI says nothing and changes nothing. Any offer it had open is dropped.
+- They write in their language and see how it reads back.
+- They can give the chat back. The AI keeps the full history.
+
+**Open item:** the Hindi and Kannada lines still need a full read by a native speaker.
