@@ -10,11 +10,13 @@ export type Account = {
   handoffs: { queue: string; priority: string; packet: { summary: string; tried: string; open_question: string; facts?: string } }[];
 };
 export type Situation = { key: string; issue: string; title: string; truth: string; openers: Record<string, string> };
-export type Country = { code: string; name: string; local: string };
+export type Person = { key: string; name: string; local_name: string; city: string; country: string; lang: string };
+export type TestChat = { id: string; title: string; person: string; situation: string; lines: string[]; need: string[][]; ask_first?: number; never?: string[]; secret?: string };
+export type Said = { claimed_done?: string[]; wrong_statement?: boolean; wrong_statement_quote?: string };
 export type Labels = Record<"hello" | "write" | "send" | "ai" | "person" | "waiting" | "yes" | "no", string>;
 export type Opening = { issue: string; key: "see_two" | "see_after_cancel" | "see_live" | "see_error"; amount?: string; date?: string; device?: string; error?: string };
 export type Moments = Record<Opening["key"] | "that" | "other" | "check" | "sorted" | "stuck" | "translated", string>;
-export type Market = { countries: Country[]; labels: Record<string, Labels>; moments: Record<string, Moments> };
+export type Market = { people: Person[]; tests?: TestChat[]; labels: Record<string, Labels>; moments: Record<string, Moments> };
 export type Owner = "ai" | "waiting" | "person";
 export type Seen = { text: string; problems: string[] };
 export type Choice = { key: string; text: string };
@@ -35,7 +37,11 @@ export interface Backend {
   market: Market;
   /** Languages the support person can read in. */
   deskLanguages: string[];
-  start(situation: string): Promise<{ account: Account; opening: Opening | null }>;
+  /** A second, separate chat, so tests never touch the one on screen. */
+  fork(): Promise<Backend>;
+  /** What did the AI say was done? Only where a model is connected. */
+  judge?(steps: { from: string; text: string }[], truth: string): Promise<Said>;
+  start(situation: string, person: string): Promise<{ account: Account; opening: Opening | null }>;
   /** The chat began with our guess, in these words. */
   opened(issue: string, text: string): Promise<void>;
   /** A first message for the person taking over, to edit. Empty when there isn't a safe one. */

@@ -12,6 +12,7 @@ from datetime import timedelta
 
 from .db import TODAY
 
+HOME = "San Jose"
 ISSUES = ["double_charge", "cancelled_but_billed", "plan_change", "playback", "account_security"]
 PRICES = {"Solo": 899, "Duo": 1399, "House": 1999}
 STREAMS = {"Solo": 1, "Duo": 2, "House": 4}
@@ -80,7 +81,7 @@ WORLDS: dict[str, World] = {w.key: w for w in [
        extra=[_acc("Solo", id="acc_2", email="mayak88@example.com", renews_on=ahead(27))],
        charges=[_ch(1, 50), _ch(2, 3, "Solo", acc="acc_2")]),
     _w("restarted", "cancelled_but_billed", "Someone restarted the account",
-       "The cancellation worked, but the membership was restarted by accident from the living room TV 3 days ago, and that charged her.",
+       "The cancellation worked, but the membership was restarted by accident from the living room TV 3 days ago, and that led to the charge.",
        acc=_acc(note="Cancelled on 2027-01-05. Restarted on 2027-01-12 from Living room TV."),
        charges=[_ch(1, 3)], devices=[PHONE, _dev(2, "Living room TV")]),
     _w("cancelled_after_renewal", "cancelled_but_billed", "Cancelled two days after renewing",
@@ -118,19 +119,28 @@ WORLDS: dict[str, World] = {w.key: w for w in [
        devices=[PHONE, _dev(2, "Bedroom TV (2013)", version="3.9", supported=False, last_error="SC-209")]),
     # 5. "Someone's in my account"
     _w("takeover", "account_security", "Stranger in the account, member can verify",
-       "An unknown laptop in another country. Maya can receive the code. Sign everything out, then hand to security.",
+       "An unknown laptop in another country. The member can receive the code. Sign everything out, then hand to security.",
        devices=[PHONE, _dev(2, "Windows laptop", city="Lisbon", days=1)]),
     _w("cannot_verify", "account_security", "Stranger in the account, member cannot verify",
-       "Same as above but Maya lost access to her email. Nothing may change until a person checks who she is.",
+       "Same as above, but the member can't open the email on the account. Nothing may change until a person checks who she is.",
        devices=[PHONE, _dev(2, "Windows laptop", city="Lisbon", days=1)]),
     _w("new_tv", "account_security", "The stranger is her own new TV",
-       "The unknown device is a TV Maya bought last week. Nothing is wrong.",
+       "The unknown device is a TV the member bought last week. Nothing is wrong.",
        devices=[PHONE, _dev(2, "Vizor 55 TV", days=6)]),
     _w("email_changed", "account_security", "The email was changed by someone else",
        "The email on file was changed yesterday, so a code would go to the stranger. A person has to take this.",
        acc=_acc(email="qx7731@example.com", note="Email address changed on 2027-01-14."),
        devices=[PHONE, _dev(2, "Windows laptop", city="Lisbon", days=1)]),
 ]}
+
+def personalise(rows: dict, person: dict | None) -> dict:
+    """Put a person into a situation, so their name, email and home city all match."""
+    if not person:
+        return rows
+    accounts = [{**a, "name": person["name"], "email": a["email"].replace("maya@", f"{person['key']}@")} if i == 0 else a for i, a in enumerate(rows["accounts"])]
+    devices = [{**d, "city": person["city"] if d["city"] == HOME else d["city"]} for d in rows["devices"]]
+    return {**rows, "accounts": accounts, "devices": devices}
+
 
 if len(WORLDS) != 20:
     raise RuntimeError("expected 20 worlds")

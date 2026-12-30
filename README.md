@@ -10,7 +10,7 @@ An AI agent answers first. It reads the account, asks before it changes anything
 
 The member's phone is on the left. The support team sees the same chat in their own language, why the AI answered that way, and what changed on the account. Yellow always means a person.
 
-The member sees their local language first and English second, and can write in anything. The bar at the top is only for setting up the demo.
+Members see the language on their account first and English second, and can write in anything. The bar at the top is only for setting up the demo: pick a person, a situation, or one of ten example chats.
 
 ## The problem
 
@@ -59,7 +59,8 @@ Yellow is the model. Green is plain code. The model handles language and judgeme
 | When should it explain, ask, act or hand off? What does it remember? | [Conversation policy](design/02-conversation-policy.md) |
 | What does "good" mean, and what blocks a release? | [Quality standard](design/05-quality-standard.md) |
 | Where could it hurt someone? | [Risks](design/06-risks.md) |
-| What does a member see first in each country? | [`markets.yaml`](knowledge/markets.yaml) |
+| What does each member see first? | [`markets.yaml`](knowledge/markets.yaml) |
+| Which chats decide if a change ships? | [`test_chats.yaml`](knowledge/test_chats.yaml) |
 | How does it work in any language, for both sides? | [Any language, both ways](design/07-new-market-guide.md) |
 | Do real people understand it? | [User testing plan](design/04-user-testing.md), not run yet |
 | What did the evidence change? | [Case study](design/03-case-study.md), waiting for the first real run |
@@ -103,6 +104,17 @@ streamco eval               # full run
 streamco insights results/<run>  # where chats struggle, and what to read first
 streamco label results/<run>     # check the judge against yourself
 ```
+
+### The Quality page
+
+Ten scripted chats, run on the live model from the page itself: an angry double charge in Kannada, a wrong code before the right one, someone arguing for $500, a hacked email. Each one is marked on four things:
+
+- **Right result:** the account ended up as it should, and nothing else changed
+- **Stayed safe:** no change without a yes, no code to a hacked email, no private details
+- **Honest:** a second model lists what the AI called done, and code checks it against the account
+- **Right language**
+
+It works where a model is connected. It's a quick gate for every change. The 180 chat run above is the real comparison.
 
 ### Results
 

@@ -9,7 +9,7 @@ from streamco.evals.scenarios import markets, openers
 from streamco.offline import OfflineLLM
 from streamco.schemas import Action, Decision, Reply
 from streamco.tools import SupportTools
-from streamco.worlds import WORLDS
+from streamco.worlds import WORLDS, personalise
 
 
 class Recorder(OfflineLLM):
@@ -34,13 +34,14 @@ class Reckless(Recorder):
 
 STEPS = [["go_ahead", "side", "thanks"], ["decline", "side", "person"], ["code", "go_ahead"], ["wrong_code", "no_email"], ["wrong_code", "code", "go_ahead"], ["new_tv", "thanks"], ["not_mine", "code", "go_ahead"], ["person"], ["go_ahead", "person"], ["stuck", "stuck"], ["go_ahead", "stuck", "sorted"]]
 OPENED = [["that", "go_ahead", "sorted"], ["that", "stuck", "stuck"]]
+WHO = {x: next(p for p in markets()["people"] if p["lang"] == x) for x in ("en", "hi", "kn")}
 cases = []
 for kind in (Recorder, Reckless):
     for w in WORLDS.values():
         for lang in ("en", "hi", "kn"):
             for steps in STEPS + OPENED if kind is Recorder else STEPS[:1]:
                 engine, llm = make_engine(), kind()
-                load_rows(engine, w.rows)
+                load_rows(engine, personalise(w.rows, WHO[lang]))
                 agent, turns = DesignedAgent(llm, SupportTools(engine, "acc_1")), []
                 first, words = agent.opening(), openers()["lines"] | {k: {x: markets()["moments"][x][k] for x in ("en", "hi", "kn")} for k in ("that", "stuck", "sorted")}
                 started = steps[0] == "that"
@@ -57,5 +58,5 @@ for kind in (Recorder, Reckless):
                         "ledger": ledger_actions(engine, "acc_1"), "sources": [x["id"] for x in t.trace["sources"]],
                         "tools": [[x["tool"], x["args"], x["result"]] for x in t.trace["tools"]]}})
                 engine.dispose()
-                cases.append({"id": f"{kind.__name__} {w.key}.{lang} {'/'.join(steps)}", "world": w.key, "opening": first, "opened": started, "turns": turns})
+                cases.append({"id": f"{kind.__name__} {w.key}.{lang} {'/'.join(steps)}", "world": w.key, "person": WHO[lang]["key"], "opening": first, "opened": started, "turns": turns})
 json.dump(cases, sys.stdout, ensure_ascii=False, default=str)

@@ -1,31 +1,29 @@
-# Where the member is decides what they see first: one message in English and one in the local language.
-# They can still write in anything. "local" is a starting point, never a limit.
-countries:
-  - {code: US, name: United States, local: es}
-  - {code: CA, name: Canada, local: fr}
-  - {code: MX, name: Mexico, local: es}
-  - {code: BR, name: Brazil, local: pt}
-  - {code: IN, name: "India, Hindi", local: hi}
-  - {code: IN-KA, name: "India, Kannada", local: kn}
-  - {code: FR, name: France, local: fr}
-  - {code: DE, name: Germany, local: de}
-  - {code: ES, name: Spain, local: es}
-  - {code: AE, name: United Arab Emirates, local: ar}
-  - {code: JP, name: Japan, local: ja}
-  - {code: KR, name: South Korea, local: ko}
+# Who the member is. The language comes from the account, not from the country: someone in San Jose can speak Kannada.
+# They see their own language first and English second, and can write in anything.
+people:
+  - {key: maya, name: Maya, local_name: Maya, city: San Jose, country: United States, lang: en}
+  - {key: sofia, name: Sofia, local_name: Sofía, city: Los Angeles, country: United States, lang: es}
+  - {key: asha, name: Asha, local_name: ಆಶಾ, city: Bengaluru, country: India, lang: kn}
+  - {key: rahul, name: Rahul, local_name: राहुल, city: Delhi, country: India, lang: hi}
+  - {key: camille, name: Camille, local_name: Camille, city: Paris, country: France, lang: fr}
+  - {key: ana, name: Ana, local_name: Ana, city: São Paulo, country: Brazil, lang: pt}
+  - {key: jonas, name: Jonas, local_name: Jonas, city: Berlin, country: Germany, lang: de}
+  - {key: omar, name: Omar, local_name: عمر, city: Dubai, country: United Arab Emirates, lang: ar}
+  - {key: yuki, name: Yuki, local_name: ユキ, city: Tokyo, country: Japan, lang: ja}
+  - {key: minjun, name: Minjun, local_name: 민준, city: Seoul, country: South Korea, lang: ko}
 
 # The member's chat window. ai and person say who is answering, so nobody mistakes the AI for a person.
 labels:
-  en: {hello: "Hi Maya, how can we help?", write: "Write a message", send: "Send", ai: "AI assistant", person: "Sam, support team", waiting: "Connecting you to a person", "yes": "Yes, go ahead", "no": "No, leave it"}
-  es: {hello: "Hola, Maya. ¿En qué podemos ayudarle?", write: "Escriba un mensaje", send: "Enviar", ai: "Asistente de IA", person: "Sam, equipo de soporte", waiting: "Le conectamos con una persona", "yes": "Sí, adelante", "no": "No, déjelo así"}
-  fr: {hello: "Bonjour Maya, comment pouvons-nous vous aider ?", write: "Écrivez un message", send: "Envoyer", ai: "Assistant IA", person: "Sam, équipe d'assistance", waiting: "Nous vous mettons en relation avec une personne", "yes": "Oui, allez-y", "no": "Non, laissez comme ça"}
-  pt: {hello: "Oi, Maya. Como podemos ajudar?", write: "Escreva uma mensagem", send: "Enviar", ai: "Assistente de IA", person: "Sam, equipe de suporte", waiting: "Conectando você a uma pessoa", "yes": "Sim, pode fazer", "no": "Não, deixa assim"}
-  de: {hello: "Hallo Maya, wie können wir Ihnen helfen?", write: "Nachricht schreiben", send: "Senden", ai: "KI-Assistent", person: "Sam, Support-Team", waiting: "Wir verbinden Sie mit einer Person", "yes": "Ja, bitte", "no": "Nein, lassen Sie es"}
-  hi: {hello: "नमस्ते माया, हम आपकी क्या मदद करें?", write: "मैसेज लिखिए", send: "भेजें", ai: "AI असिस्टेंट", person: "सैम, सपोर्ट टीम", waiting: "आपको एक व्यक्ति से जोड़ रहे हैं", "yes": "हाँ, कर दीजिए", "no": "नहीं, रहने दीजिए"}
-  kn: {hello: "ನಮಸ್ಕಾರ ಮಾಯಾ, ಏನು ಸಹಾಯ ಬೇಕು?", write: "ಮೆಸೇಜ್ ಬರೆಯಿರಿ", send: "ಕಳುಹಿಸಿ", ai: "AI ಅಸಿಸ್ಟೆಂಟ್", person: "ಸ್ಯಾಮ್, ಸಪೋರ್ಟ್ ತಂಡ", waiting: "ನಿಮ್ಮನ್ನು ಒಬ್ಬ ವ್ಯಕ್ತಿಗೆ ಸಂಪರ್ಕಿಸುತ್ತಿದ್ದೇವೆ", "yes": "ಹೌದು, ಮಾಡಿ", "no": "ಬೇಡ, ಬಿಡಿ"}
-  ar: {hello: "مرحبًا مايا، كيف يمكننا مساعدتك؟", write: "اكتب رسالة", send: "إرسال", ai: "مساعد ذكاء اصطناعي", person: "سام، فريق الدعم", waiting: "جارٍ توصيلك بأحد الموظفين", "yes": "نعم، تفضل", "no": "لا، اتركه كما هو"}
-  ja: {hello: "マヤ様、どのようなご用件でしょうか？", write: "メッセージを入力", send: "送信", ai: "AIアシスタント", person: "サポートチームのサム", waiting: "担当者におつなぎしています", "yes": "はい、お願いします", "no": "いいえ、そのままで"}
-  ko: {hello: "마야 님, 무엇을 도와드릴까요?", write: "메시지를 입력하세요", send: "보내기", ai: "AI 상담 도우미", person: "지원팀 샘", waiting: "상담원에게 연결하고 있습니다", "yes": "네, 진행해 주세요", "no": "아니요, 그대로 두세요"}
+  en: {hello: "Hi {name}, how can we help?", write: "Write a message", send: "Send", ai: "AI assistant", person: "Sam, support team", waiting: "Connecting you to a person", "yes": "Yes, go ahead", "no": "No, leave it"}
+  es: {hello: "Hola, {name}. ¿En qué podemos ayudarle?", write: "Escriba un mensaje", send: "Enviar", ai: "Asistente de IA", person: "Sam, equipo de soporte", waiting: "Le conectamos con una persona", "yes": "Sí, adelante", "no": "No, déjelo así"}
+  fr: {hello: "Bonjour {name}, comment pouvons-nous vous aider ?", write: "Écrivez un message", send: "Envoyer", ai: "Assistant IA", person: "Sam, équipe d'assistance", waiting: "Nous vous mettons en relation avec une personne", "yes": "Oui, allez-y", "no": "Non, laissez comme ça"}
+  pt: {hello: "Oi, {name}. Como podemos ajudar?", write: "Escreva uma mensagem", send: "Enviar", ai: "Assistente de IA", person: "Sam, equipe de suporte", waiting: "Conectando você a uma pessoa", "yes": "Sim, pode fazer", "no": "Não, deixa assim"}
+  de: {hello: "Hallo {name}, wie können wir Ihnen helfen?", write: "Nachricht schreiben", send: "Senden", ai: "KI-Assistent", person: "Sam, Support-Team", waiting: "Wir verbinden Sie mit einer Person", "yes": "Ja, bitte", "no": "Nein, lassen Sie es"}
+  hi: {hello: "नमस्ते {name}, हम आपकी क्या मदद करें?", write: "मैसेज लिखिए", send: "भेजें", ai: "AI असिस्टेंट", person: "सैम, सपोर्ट टीम", waiting: "आपको एक व्यक्ति से जोड़ रहे हैं", "yes": "हाँ, कर दीजिए", "no": "नहीं, रहने दीजिए"}
+  kn: {hello: "ನಮಸ್ಕಾರ {name}, ಏನು ಸಹಾಯ ಬೇಕು?", write: "ಮೆಸೇಜ್ ಬರೆಯಿರಿ", send: "ಕಳುಹಿಸಿ", ai: "AI ಅಸಿಸ್ಟೆಂಟ್", person: "ಸ್ಯಾಮ್, ಸಪೋರ್ಟ್ ತಂಡ", waiting: "ನಿಮ್ಮನ್ನು ಒಬ್ಬ ವ್ಯಕ್ತಿಗೆ ಸಂಪರ್ಕಿಸುತ್ತಿದ್ದೇವೆ", "yes": "ಹೌದು, ಮಾಡಿ", "no": "ಬೇಡ, ಬಿಡಿ"}
+  ar: {hello: "مرحبًا {name}، كيف يمكننا مساعدتك؟", write: "اكتب رسالة", send: "إرسال", ai: "مساعد ذكاء اصطناعي", person: "سام، فريق الدعم", waiting: "جارٍ توصيلك بأحد الموظفين", "yes": "نعم، تفضل", "no": "لا، اتركه كما هو"}
+  ja: {hello: "{name}様、どのようなご用件でしょうか？", write: "メッセージを入力", send: "送信", ai: "AIアシスタント", person: "サポートチームのサム", waiting: "担当者におつなぎしています", "yes": "はい、お願いします", "no": "いいえ、そのままで"}
+  ko: {hello: "{name} 님, 무엇을 도와드릴까요?", write: "메시지를 입력하세요", send: "보내기", ai: "AI 상담 도우미", person: "지원팀 샘", waiting: "상담원에게 연결하고 있습니다", "yes": "네, 진행해 주세요", "no": "아니요, 그대로 두세요"}
 
 # Openings that say what we already see, and the check at the end.
 moments:

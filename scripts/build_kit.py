@@ -10,7 +10,8 @@ from streamco import languages, policy, tools, translate, worlds
 from streamco.agents import designed
 from streamco.copydeck import MONTHS, deck
 from streamco.db import TODAY, meta
-from streamco.evals.scenarios import markets, openers
+from streamco.evals import judge
+from streamco.evals.scenarios import markets, openers, test_chats
 from streamco.retrieval import STOP, HelpIndex
 from streamco.schemas import Decision, Reply, Understanding
 
@@ -26,7 +27,7 @@ def full_rows(w):
 
 
 kit = {
-    **markets(), "today": TODAY, "prices": worlds.PRICES, "streams": worlds.STREAMS,
+    **markets(), "tests": test_chats(), "home": worlds.HOME, "today": TODAY, "prices": worlds.PRICES, "streams": worlds.STREAMS,
     "situations": [{"key": w.key, "issue": w.issue, "title": w.title, "truth": w.truth, "rows": full_rows(w),
                     "openers": openers()[w.key] | openers()["more"][w.issue]} for w in worlds.WORLDS.values()],
     "limits": {"window": tools.REFUND_WINDOW_DAYS, "duplicate": tools.DUPLICATE_WINDOW_DAYS, "cooldown": tools.REFUND_COOLDOWN_DAYS,
@@ -34,8 +35,8 @@ kit = {
     "articles": HelpIndex.default().articles, "stop": sorted(STOP), "copy": deck(), "months": MONTHS,
     "languages": languages.LANGUAGES, "scripts": languages.SCRIPTS, "keep": languages.KEEP,
     "lookups": designed.LOOKUPS, "queues": policy.QUEUES, "needsPerson": sorted(policy.NEEDS_PERSON), "claims": policy.CLAIMS,
-    "prompts": {"understand": designed.UNDERSTAND, "decide": designed.DECIDE, "respond": designed.RESPOND, "draft": designed.DRAFT, "translate": translate.TRANSLATE},
-    "schemas": {"understand": Understanding.model_json_schema(), "decide": Decision.model_json_schema(), "respond": Reply.model_json_schema(), "draft": Reply.model_json_schema(),
+    "prompts": {"understand": designed.UNDERSTAND, "decide": designed.DECIDE, "respond": designed.RESPOND, "draft": designed.DRAFT, "judge": judge.PROMPT, "translate": translate.TRANSLATE},
+    "schemas": {"understand": Understanding.model_json_schema(), "decide": Decision.model_json_schema(), "respond": Reply.model_json_schema(), "draft": Reply.model_json_schema(), "judge": judge.Verdict.model_json_schema(),
                 "translate": translate.Translation.model_json_schema()},
 }
 out = Path(__file__).parents[1] / "ui" / "demo" / "kit.json"

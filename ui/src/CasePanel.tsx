@@ -2,7 +2,7 @@ import type { Account, Line } from "./types";
 import { day, describe, MOVES } from "./words";
 
 /** What the team needs beside the chat: why the AI said that, the account, and what changed. */
-export function CasePanel({ account: a, line, sorted, open }: { account?: Account; line?: Line; sorted?: "yes" | "no" | null; open: boolean }) {
+export function CasePanel({ name, account: a, line, sorted, open }: { name: string; account?: Account; line?: Line; sorted?: "yes" | "no" | null; open: boolean }) {
   const t = line?.trace, note = a?.handoffs.at(-1);
   const looked = [...new Set((t?.tools ?? []).filter((x) => x.ok && LOOKED[x.tool]).map((x) => LOOKED[x.tool]))];
   const failed = (t?.tools ?? []).filter((x) => !x.ok);
@@ -12,7 +12,7 @@ export function CasePanel({ account: a, line, sorted, open }: { account?: Accoun
         <h2>For {note.queue}{note.priority === "urgent" && ", urgent"}</h2>
         <dl><dt>What happened</dt><dd dir="auto">{note.packet.summary}</dd><dt>Done so far</dt><dd>{note.packet.tried}</dd><dt>What you need to do</dt><dd>{note.packet.open_question}</dd></dl>
       </section>}
-      {sorted && <section className={`outcome ${sorted}`}><h2>{sorted === "yes" ? "Maya says it's sorted" : "Maya says it isn't fixed yet"}</h2></section>}
+      {sorted && <section className={`outcome ${sorted}`}><h2>{name} {sorted === "yes" ? "says it's sorted" : "says it isn't fixed yet"}</h2></section>}
       {!line && <section><h2>Nothing to review yet</h2><p className="quiet">Once the AI replies, you'll see what it looked at, what it decided and what changed.</p></section>}
       {t?.decision && <section>
         <h2>Why the AI said that</h2>

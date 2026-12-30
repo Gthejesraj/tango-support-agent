@@ -13,7 +13,7 @@ export const STEPS = { read: "The AI is reading the message", check: "The AI is 
 export const day = (d: string) => new Date(`${d}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 /** A date the way that language writes it: "13 de enero", "1月13日". */
-export const whenIn = (lang: string, d: string) => new Intl.DateTimeFormat(lang, { month: lang === "en" ? "short" : "long", day: "numeric" }).format(new Date(`${d}T00:00`));
+export const whenIn = (lang: string, d: string) => lang === "kn" ? `${new Intl.DateTimeFormat("kn", { month: "long" }).format(new Date(`${d}T00:00`))} ${+d.slice(8)}` : new Intl.DateTimeFormat(lang, { month: lang === "en" ? "short" : "long", day: "numeric" }).format(new Date(`${d}T00:00`));
 
 const name = (code: string, inLang: string) => { try { return new Intl.DisplayNames([inLang], { type: "language" }).of(code) ?? code; } catch { return code; } };
 export const language = (code: string) => name(code, "en");

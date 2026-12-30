@@ -2,7 +2,7 @@
  *  python scripts/parity_cases.py > /tmp/parity.json && node ui/parity.ts /tmp/parity.json */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Agent } from "./src/engine.ts";
+import { Agent, personalise } from "./src/engine.ts";
 
 const kit = JSON.parse(readFileSync(new URL("./demo/kit.json", import.meta.url), "utf8"));
 const cases = JSON.parse(readFileSync(process.argv[2], "utf8"));
@@ -13,7 +13,7 @@ for (const c of cases) {
     const [t, out] = queue.shift() ?? ["nothing"];
     assert.equal(task, t);
     return structuredClone(out);
-  }, kit.situations.find((s: any) => s.key === c.world).rows);
+  }, personalise(kit, kit.situations.find((s: any) => s.key === c.world).rows, c.person));
   assert.deepEqual(JSON.parse(JSON.stringify(agent.opening())), c.opening);
   if (c.opened) agent.setOpened(c.opening.issue, "Is that it?");
   for (const t of c.turns) {

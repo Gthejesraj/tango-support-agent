@@ -93,8 +93,13 @@ GLITCH = {
 
 @lru_cache(maxsize=1)
 def markets() -> dict:
-    """Countries, and the member chat's own wording per language."""
+    """People, and the member chat's own wording per language."""
     return yaml.safe_load((ROOT / "knowledge" / "markets.yaml").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def test_chats() -> list[dict]:
+    return yaml.safe_load((ROOT / "knowledge" / "test_chats.yaml").read_text(encoding="utf-8"))
 
 
 @dataclass(frozen=True)

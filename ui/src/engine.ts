@@ -5,7 +5,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 export type Kit = Row;
-export type Model = (task: "understand" | "decide" | "respond" | "translate" | "draft", system: string, payload: Row, schema: Row) => Promise<Row>;
+export type Model = (task: "understand" | "decide" | "respond" | "translate" | "draft" | "judge", system: string, payload: Row, schema: Row) => Promise<Row>;
 
 class Refused extends Error { code: string; constructor(code: string) { super(code); this.code = code; } }
 
@@ -14,6 +14,14 @@ const mask = (email: string) => { const [u, d] = email.split("@"); return `${u[0
 const days = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 const uniq = <T,>(x: T[]) => [...new Set(x)];
 const last = (code: string) => code.toLowerCase().split("-")[0];
+
+/** Put a person into a situation, so their name, email and home city all match. */
+export function personalise(kit: Kit, rows: Row, key: string): Row {
+  const p = kit.people.find((x: Row) => x.key === key);
+  if (!p) return rows;
+  return { ...rows, accounts: rows.accounts.map((a: Row, i: number) => (i ? a : { ...a, name: p.name, email: a.email.replace("maya@", `${p.key}@`) })),
+    devices: rows.devices.map((d: Row) => ({ ...d, city: d.city === kit.home ? p.city : d.city })) };
+}
 
 // ---- languages.py ----
 export class Languages {

@@ -14,11 +14,12 @@ from streamco.db import load_rows, make_engine
 from streamco.evals.scenarios import markets, openers
 from streamco.offline import OfflineLLM
 from streamco.tools import SupportTools
-from streamco.worlds import WORLDS
+from streamco.worlds import WORLDS, personalise
 
 MOMENTS = markets()["moments"]
 LINES = openers()["lines"] | {k: {x: MOMENTS[x][k] for x in LANGS} for k in ("that", "sorted", "stuck")}
 DEPTH = 5
+WHO = {lang: next(p for p in markets()["people"] if p["lang"] == lang) for lang in LANGS}
 
 
 def choices(turn, issue, path):
@@ -36,7 +37,7 @@ def choices(turn, issue, path):
 
 def play(world, lang, path):
     engine = make_engine()
-    load_rows(engine, world.rows)
+    load_rows(engine, personalise(world.rows, WHO[lang]))
     start = _account(engine)
     agent = DesignedAgent(OfflineLLM(), SupportTools(engine, "acc_1"))
     first = agent.opening()
@@ -77,7 +78,7 @@ for world in WORLDS.values():
         chats[f"{world.key}.{lang}"] = {"start": keep(start), "opening": first, "nodes": nodes}
 
 info = {
-    **markets(), "model": "offline demo rules", "offline": True, "versions": ["C"], "languages": LANGS,
+    **markets(), "tests": [], "model": "offline demo rules", "offline": True, "versions": ["C"], "languages": LANGS,
     "situations": [{"key": w.key, "issue": w.issue, "title": w.title, "truth": w.truth, "openers": openers()[w.key]} for w in WORLDS.values()],
 }
 out = Path(__file__).parents[1] / "ui" / "demo" / "demo-data.json"

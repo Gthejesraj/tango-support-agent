@@ -108,8 +108,8 @@ class State(TypedDict, total=False):
 class DesignedAgent:
     name = "C"
 
-    def __init__(self, llm: LLM, tools: SupportTools):
-        self.llm, self.tools = llm, tools
+    def __init__(self, llm: LLM, tools: SupportTools, lang: str = "en"):
+        self.llm, self.tools, self.account_lang = llm, tools, lang  # the language set on the account, until they write in another
         self.graph = self._build()
         self.config: dict[str, Any] = {"configurable": {"thread_id": "conversation"}}
 
@@ -200,7 +200,7 @@ class DesignedAgent:
 
     # ---- nodes ----
     def _understand(self, s: State) -> dict:
-        history, prev = s.get("history", []), s.get("lang", "en")
+        history, prev = s.get("history", []), s.get("lang", self.account_lang)
         u = self.llm.structured("understand", Understanding, UNDERSTAND, {
             "history": history[-8:], "message": s["said"], "issue_so_far": s.get("issue", "other"),
             "offer_waiting": s.get("pending") or None, "language_so_far": prev, "opened_with": s.get("opened") or None})

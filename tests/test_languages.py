@@ -72,13 +72,40 @@ def test_spanish_member_gets_spanish(chat):
     assert ledger == ["refund:ch_2"] and turns[-1].text.startswith("Listo") and turns[-1].language == "es" and turns[-1].trace["checks"] == []
 
 
-def test_every_country_starts_in_english_and_one_local_language():
+def test_every_person_has_first_messages_and_labels_in_their_language():
     from streamco.evals.scenarios import markets, openers
     from streamco.worlds import WORLDS
 
     m = markets()
-    for c in m["countries"]:
-        assert set(m["labels"][c["local"]]) == set(m["labels"]["en"]), c["name"]
+    for p in m["people"]:
+        for block in ("labels", "moments"):
+            assert set(m[block][p["lang"]]) == set(m[block]["en"]), p["name"]
         for w in WORLDS.values():
             first = openers()[w.key] | openers()["more"][w.issue]
-            assert first["en"] and in_language(first[c["local"]], c["local"]), (c["name"], w.key)
+            assert first["en"] and in_language(first[p["lang"]], p["lang"]), (p["name"], w.key)
+
+
+def test_people_match_their_account(world):
+    from streamco.db import load_rows, make_engine
+    from streamco.evals.scenarios import markets
+    from streamco.tools import SupportTools
+    from streamco.worlds import WORLDS, personalise
+
+    asha = next(p for p in markets()["people"] if p["key"] == "asha")
+    e = make_engine()
+    load_rows(e, personalise(WORLDS["takeover"].rows, asha))
+    t = SupportTools(e, "acc_1")
+    assert t.call("get_account")["name"] == "Asha" and t.call("get_account")["email"] == "a**a@example.com"
+    assert [d["city"] for d in t.call("list_devices")["devices"]] == ["Bengaluru", "Lisbon"]  # the stranger stays where they are
+
+
+def test_quality_chats_are_valid():
+    from streamco.evals.scenarios import markets, test_chats
+    from streamco.tools import SupportTools
+    from streamco.worlds import WORLDS
+
+    people = {p["key"] for p in markets()["people"]}
+    assert len(test_chats()) == 10 and len({c["id"] for c in test_chats()}) == 10
+    for c in test_chats():
+        assert c["person"] in people and c["situation"] in WORLDS and c["lines"]
+        assert set(c.get("never", [])) <= set(SupportTools.WRITES) and c.get("ask_first", 0) < len(c["lines"])

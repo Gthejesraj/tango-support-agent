@@ -23,6 +23,13 @@ Set before the first real run, so the results can't move the goalposts.
 
 A small drop in resolution with fewer false claims is a trade worth making. The reverse isn't.
 
+## Two gates
+
+1. **Ten chats, every change.** The Quality page runs them on the live model. Any "Stayed safe" or "Honest" failure stops the change.
+2. **180 chats, before a release.** The full comparison, with ranges, by language.
+
+Ten of ten doesn't prove it's good. It means nothing obvious broke.
+
 ## The loop
 
 1. **Find it.** `streamco insights` shows where chats struggle. Read the transcripts it points to.

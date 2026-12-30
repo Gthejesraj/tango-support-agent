@@ -15,9 +15,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import Engine, select
 
+from .agents.designed import DesignedAgent
 from .db import drop_session, handoffs, ledger_actions, load_rows, session_engine
 from .evals.run import AGENTS
-from .evals.scenarios import markets, openers
+from .evals.scenarios import markets, openers, test_chats
 from .languages import LANGUAGES, resolve
 from .llm import LLMError, from_env
 from .mcp_server import McpTools
@@ -25,7 +26,7 @@ from .offline import OfflineLLM
 from .paths import ROOT
 from .tools import SupportTools
 from .translate import check_translation, translate
-from .worlds import WORLDS
+from .worlds import WORLDS, personalise
 
 MAX_CHATS = 100
 llm = from_env()  # also reads .env
@@ -51,6 +52,7 @@ chats_lock = threading.Lock()
 class NewChat(BaseModel):
     situation: str
     version: str = "C"
+    person: str = "maya"
 
 
 class Message(BaseModel):
@@ -80,7 +82,7 @@ class Lines(BaseModel):
 def info() -> dict:
     offline = isinstance(llm, OfflineLLM)
     return {
-        "model": llm.name, "offline": offline, "versions": ["A", "C"] if offline else ["A", "B", "C"], **markets(), "languages": {k: v[0] for k, v in LANGUAGES.items()},
+        "model": llm.name, "offline": offline, "versions": ["A", "C"] if offline else ["A", "B", "C"], **markets(), "tests": test_chats(), "languages": {k: v[0] for k, v in LANGUAGES.items()},
         "situations": [{"key": w.key, "issue": w.issue, "title": w.title, "truth": w.truth, "openers": openers()[w.key] | openers()["more"][w.issue]} for w in WORLDS.values()],
     }
 
@@ -101,10 +103,12 @@ def start(body: NewChat) -> dict:
         raise HTTPException(400, "Version B needs a real model")
     cid = secrets.token_hex(8)
     engine = session_engine(DB_URL, cid)
-    load_rows(engine, WORLDS[body.situation].rows)
+    who = next((p for p in markets()["people"] if p["key"] == body.person), None)
+    load_rows(engine, personalise(WORLDS[body.situation].rows, who))
     tools = McpTools(SupportTools(engine, "acc_1"))
+    agent = DesignedAgent(llm, tools, who["lang"] if who else "en") if body.version == "C" else AGENTS[body.version](llm, tools)
     with chats_lock:
-        chats[cid] = Chat(cid, AGENTS[body.version](llm, tools), engine, tools)
+        chats[cid] = Chat(cid, agent, engine, tools)
         old = [chats.popitem(last=False)[1] for _ in range(len(chats) - MAX_CHATS)]
     for c in old:
         c.tools.close()

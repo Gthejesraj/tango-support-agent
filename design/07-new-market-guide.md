@@ -4,15 +4,15 @@ A member can write in any language. The person behind the chat reads everything 
 
 ## What the member sees first
 
-The local language first, then English, based on the country. Not a list of languages.
+The language on their account first, then English. Not a list of languages, and not a guess from the country.
 
 - **Two is enough.** A long list makes people hunt for theirs, and it says "demo", not "for you".
 - **It's a starting point, not a limit.** A Hindi speaker in Germany can just write in Hindi.
 - **The window follows the member.** The greeting, buttons and quick replies switch to the language they write in. Languages without written labels fall back to English for the buttons only.
 - **It always says who is answering:** the AI, or Sam from the support team.
-- **A country isn't a language.** India has two entries here and needs many more. In a real product the account's language setting should win over the country.
+- **A country isn't a language.** Someone in San Jose can speak Kannada. The first version of this picked the language from the country, and it fell apart the first time someone tried it. The account's language setting decides now.
 
-Adding a country is one line in `markets.yaml`, plus labels and first messages if the language is new. A test checks that nothing is missing.
+Adding a language means labels and moments in `markets.yaml` and first messages in `openers.yaml`. A test checks that nothing is missing.
 
 ## What happens to one message
 
