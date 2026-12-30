@@ -70,8 +70,8 @@ streamco serve
 
 `docs/` is a static page, served by GitHub Pages. The whole agent also runs in the browser (`ui/src/engine.ts`), fed by prompts, rules data and wording exported from Python. A test replays 774 recorded chats through both and fails if one reply differs.
 
-- Opened as a Claude artifact, it runs on Claude live and handles any language.
-- Anywhere else, it plays recorded answers in English, Hindi and Kannada.
+- If the site hosting it provides a model through `window.hostModel`, it runs live and handles any language.
+- Otherwise, it plays recorded answers in English, Hindi and Kannada.
 
 Rebuild it with `python scripts/build_kit.py`, `python scripts/build_demo.py`, then `npm run build:demo` in `ui/`.
 

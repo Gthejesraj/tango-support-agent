@@ -12118,8 +12118,8 @@ async function json(url, body) {
 	return r.json();
 }
 var WHY = {
-	not_granted: "The chat needs your OK to use Claude. Send the message again and allow it.",
-	rate_limited: "You've hit your Claude usage limit for now. Try again a bit later."
+	not_granted: "The chat needs your OK to use the AI model. Send the message again and allow it.",
+	rate_limited: "You've hit your AI usage limit for now. Try again a bit later."
 };
 async function live(sample, onStep) {
 	const kit = await json("./kit.json"), L = new Languages(kit);
@@ -12131,7 +12131,7 @@ async function live(sample, onStep) {
 			throw { code: "bad_json" };
 		} catch (e) {
 			const code = e.code ?? "";
-			if (i || WHY[code]) throw new Error(WHY[code] ?? "Claude didn't answer that one. Send it again.");
+			if (i || WHY[code]) throw new Error(WHY[code] ?? "The AI didn't answer that one. Send it again.");
 		}
 	};
 	let agent, owner = "ai";
@@ -12144,7 +12144,7 @@ async function live(sample, onStep) {
 		situations: kit.situations,
 		market: kit,
 		deskLanguages: Object.keys(kit.languages),
-		note: "Live on Claude, using your account. The company and the member are made up.",
+		note: "Live AI, using your own account's limits. The company and the member are made up.",
 		fork: () => live(sample, () => {}),
 		judge: async (steps, truth) => await model("judge", kit.prompts.judge, {
 			transcript: steps.map((s) => ({
@@ -12327,7 +12327,7 @@ async function recorded() {
 }
 /** Pick the best one available here. */
 async function connect(onStep) {
-	const sample = await window.claude?.use?.("sample").catch(() => null);
+	const sample = await (0, window.hostModel)?.().catch(() => null);
 	return sample ? live(sample, onStep) : recorded();
 }
 // src/words.ts
@@ -12725,7 +12725,7 @@ function Quality({ backend, open }) {
 							onClick: () => void copy(),
 							children: copied || "Copy results"
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: !live ? "Needs the live version." : `About ${calls} Claude calls from your account.` })
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: !live ? "Needs the live version." : `About ${calls} AI calls from your account.` })
 					]
 				})]
 			}),

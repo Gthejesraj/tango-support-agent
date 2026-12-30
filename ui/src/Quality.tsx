@@ -48,7 +48,7 @@ export function Quality({ backend, open }: { backend: Backend; open: (t: TestCha
         <div className="act">
           {now ? <button type="button" onClick={() => { stop.current = true; }}>Stop after this one</button> : <button type="button" disabled={!live} onClick={() => void run(tests)}>Run all {tests.length} chats</button>}
           {!!latest?.results.length && !now && <button type="button" className="plain" onClick={() => void copy()}>{copied || "Copy results"}</button>}
-          <p>{!live ? "Needs the live version." : `About ${calls} Claude calls from your account.`}</p>
+          <p>{!live ? "Needs the live version." : `About ${calls} AI calls from your account.`}</p>
         </div>
       </div>
       {error && <p className="fail" role="alert">{error}</p>}

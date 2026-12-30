@@ -29,11 +29,11 @@ export async function server(): Promise<Backend> {
   };
 }
 
-// ---- 2. Claude, live, when this page is opened as a Claude artifact ----
+// ---- 2. A live model, when the site hosting this page provides one ----
 type Sample = { json(prompt: string, opts?: object): Promise<Record<string, unknown>> };
 const WHY: Record<string, string> = {
-  not_granted: "The chat needs your OK to use Claude. Send the message again and allow it.",
-  rate_limited: "You've hit your Claude usage limit for now. Try again a bit later.",
+  not_granted: "The chat needs your OK to use the AI model. Send the message again and allow it.",
+  rate_limited: "You've hit your AI usage limit for now. Try again a bit later.",
 };
 
 export async function live(sample: Sample, onStep: OnStep): Promise<Backend> {
@@ -47,7 +47,7 @@ export async function live(sample: Sample, onStep: OnStep): Promise<Backend> {
         throw { code: "bad_json" };
       } catch (e) {
         const code = (e as { code?: string }).code ?? "";
-        if (i || WHY[code]) throw new Error(WHY[code] ?? "Claude didn't answer that one. Send it again.");
+        if (i || WHY[code]) throw new Error(WHY[code] ?? "The AI didn't answer that one. Send it again.");
       }
     }
   };
@@ -55,7 +55,7 @@ export async function live(sample: Sample, onStep: OnStep): Promise<Backend> {
   const same = (text: string): Seen => ({ text, problems: [] });
   return {
     kind: "live", situations: kit.situations, market: kit as unknown as Market, deskLanguages: Object.keys(kit.languages),
-    note: "Live on Claude, using your account. The company and the member are made up.",
+    note: "Live AI, using your own account's limits. The company and the member are made up.",
     fork: () => live(sample, () => {}),
     judge: async (steps, truth) => (await model("judge", kit.prompts.judge, { transcript: steps.map((s) => ({ role: s.from === "ai" ? "support" : "member", text: s.text })), truth, facts: [], account: {} }, kit.schemas.judge)) as Said,
     async start(situation, person) { owner = "ai"; agent = new Agent(kit, model, personalise(kit, kit.situations.find((s: Situation) => s.key === situation).rows, person), onStep); agent.lang = kit.people.find((p: { key: string }) => p.key === person)?.lang ?? "en"; return { account: agent.tools.view() as Account, opening: agent.opening() as Opening | null }; },
@@ -128,7 +128,8 @@ export async function recorded(): Promise<Backend> {
 /** Pick the best one available here. */
 export async function connect(onStep: OnStep): Promise<Backend> {
   if (import.meta.env.MODE !== "demo") return server();
-  const claude = (window as unknown as { claude?: { use?: (name: string) => Promise<Sample | null> } }).claude;
-  const sample = await claude?.use?.("sample").catch(() => null);
+  // A host page can set window.hostModel to a function that returns { json(prompt) }.
+  const host = (window as unknown as { hostModel?: () => Promise<Sample | null> }).hostModel;
+  const sample = await host?.().catch(() => null);
   return sample ? live(sample, onStep) : recorded();
 }
